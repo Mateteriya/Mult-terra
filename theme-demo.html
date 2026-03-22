@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Выбор темы — Редактор мультиков</title>
+  <link rel="stylesheet" href="themes.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #1a1b23;
+      color: #e6e6eb;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    .demo-page {
+      padding: 1.5rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .demo-page h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    .demo-page .lead {
+      color: #9090a0;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+    .theme-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .theme-card {
+      border: 2px solid #3d3e4a;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #25262e;
+      display: grid;
+      grid-template-columns: 1fr 200px;
+      gap: 0;
+      min-height: 0;
+    }
+    @media (max-width: 560px) {
+      .theme-card { grid-template-columns: 1fr; }
+    }
+    .theme-card:hover {
+      border-color: #7c6ef6;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+    .theme-card-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .theme-card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .theme-card p {
+      margin: 0 0 0.75rem;
+      font-size: 0.88rem;
+      color: #9090a0;
+      line-height: 1.35;
+    }
+    .theme-card .btn-pick {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      text-decoration: none;
+      text-align: center;
+      align-self: flex-start;
+    }
+    .theme-card .btn-pick:hover { opacity: 0.92; }
+    .theme-card[data-theme="theme-child-soft"] .btn-pick { background: #e07c5c; color: #fff; }
+    .theme-card[data-theme="theme-child-bright"] .btn-pick { background: #ffb347; color: #2d2a4a; }
+    .theme-card[data-theme="theme-universal-warm"] .btn-pick { background: #c9a227; color: #1a1a1a; }
+    .theme-card[data-theme="theme-universal-neutral"] .btn-pick { background: #6b9bd1; color: #fff; }
+    .theme-card[data-theme="theme-strict-dark"] .btn-pick { background: #5c7cfa; color: #fff; }
+    .theme-card[data-theme="theme-strict-light"] .btn-pick { background: #3d5afe; color: #fff; }
+
+    .preview-box {
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      justify-content: center;
+      min-height: 100px;
+    }
+    .preview-box .preview-caption {
+      font-size: 0.7rem;
+      opacity: 0.8;
+      margin-bottom: 0.25rem;
+    }
+    .preview-box .preview-bar {
+      height: 20px;
+      border-radius: 6px;
+    }
+    .preview-box .preview-btn {
+      width: 70px;
+      height: 26px;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.75rem;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .theme-child-soft .preview-box { background: #f5f0eb; color: #3d3a36; }
+    .theme-child-soft .preview-bar { background: #fef6ed; }
+    .theme-child-soft .preview-btn { background: #e07c5c; color: #fff; }
+
+    .theme-child-bright .preview-box { background: #2d2a4a; color: #f0ede8; }
+    .theme-child-bright .preview-bar { background: #4a4670; }
+    .theme-child-bright .preview-btn { background: #ffb347; color: #2d2a4a; }
+
+    .theme-universal-warm .preview-box { background: #2c2825; color: #ebe8e4; }
+    .theme-universal-warm .preview-bar { background: #45413c; }
+    .theme-universal-warm .preview-btn { background: #c9a227; color: #1a1a1a; }
+
+    .theme-universal-neutral .preview-box { background: #2a2d33; color: #e8eaf0; }
+    .theme-universal-neutral .preview-bar { background: #42464f; }
+    .theme-universal-neutral .preview-btn { background: #6b9bd1; color: #fff; }
+
+    .theme-strict-dark .preview-box { background: #1a1a1c; color: #e4e4e6; }
+    .theme-strict-dark .preview-bar { background: #2e2e32; }
+    .theme-strict-dark .preview-btn { background: #5c7cfa; color: #fff; }
+
+    .theme-strict-light .preview-box { background: #f2f2f4; color: #1a1a1c; }
+    .theme-strict-light .preview-bar { background: #f8f8fa; }
+    .theme-strict-light .preview-btn { background: #3d5afe; color: #fff; }
+
+    .footer-note {
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: #9090a0;
+    }
+    .current-badge {
+      font-size: 0.75rem;
+      background: #7c6ef6;
+      color: #fff;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      margin-left: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-page">
+    <h1>Выбор темы оформления</h1>
+    <p class="lead">На этой странице можно выбрать, как будет выглядеть редактор мультиков: цвета фона, кнопок и панелей. Ниже шесть вариантов. Нажми зелёную кнопку «Открыть редактор в этой теме» — откроется сам редактор с выбранным оформлением.</p>
+
+    <div class="theme-list" id="theme-grid">
+      <div class="theme-card" data-theme="theme-child-soft">
+        <div class="theme-child-soft preview-box">
+          <span class="preview-caption">Пример: так будут выглядеть панели</span>
+          <div class="preview-bar"></div>
+          <div class="preview-bar"></div>
+          <div class="preview-btn">Кнопка</div>
+        </div>
+        <div class="theme-card-body">
+          <h3>Детская — мягкая <span class="current-badge" id="badge-child-soft" style="display:none;">выбрана</span></h3>
+          <p>Светлый фон, пастельные цвета, округлые формы. Уютно и спокойно.</p>
+          <a href="index.html" class="btn-pick" data-apply-theme="theme-child-soft">Открыть редактор в этой теме</a>
+        </div>
+      </div>
+
+      <div class="theme-card" data-theme="theme-child-bright">
+        <div class="theme-child-bright preview-box">
+          <span class="preview-caption">Пример: так будут выглядеть панели</span>
+          <div class="preview-bar"></div>
+          <div class="preview-bar"></div>
+          <div class="preview-btn">Кнопка</div>
+        </div>
+        <div class="theme-card-body">
+          <h3>Детская — яркая <span class="current-badge" id="badge-child-bright" style="display:none;">выбрана</span></h3>
+          <p>Тёмный фон, яркий акцент (оранжевый/жёлтый). Игровой настрой.</p>
+          <a href="index.html" class="btn-pick" data-apply-theme="theme-child-bright">Открыть редактор в этой теме</a>
+        </div>
+      </div>
+
+      <div class="theme-card" data-theme="theme-universal-warm">
+        <div class="theme-universal-warm preview-box">
+          <span class="preview-caption">Пример: так будут выглядеть панели</span>
+          <div class="preview-bar"></div>
+          <div class="preview-bar"></div>
+          <div class="preview-btn">Кнопка</div>
+        </div>
+        <div class="theme-card-body">
+          <h3>Универсальная — тёплая <span class="current-badge" id="badge-universal-warm" style="display:none;">выбрана</span></h3>
+          <p>Тёмный интерфейс с тёплым золотистым акцентом. Подходит для всех.</p>
+          <a href="index.html" class="btn-pick" data-apply-theme="theme-universal-warm">Открыть редактор в этой теме</a>
+        </div>
+      </div>
+
+      <div class="theme-card" data-theme="theme-universal-neutral">
+        <div class="theme-universal-neutral preview-box">
+          <span class="preview-caption">Пример: так будут выглядеть панели</span>
+          <div class="preview-bar"></div>
+          <div class="preview-bar"></div>
+          <div class="preview-btn">Кнопка</div>
+        </div>
+        <div class="theme-card-body">
+          <h3>Универсальная — нейтральная <span class="current-badge" id="badge-universal-neutral" style="display:none;">выбрана</span></h3>
+          <p>Сдержанные синие акценты, нейтральный тёмный фон.</p>
+          <a href="index.html" class="btn-pick" data-apply-theme="theme-universal-neutral">Открыть редактор в этой теме</a>
+        </div>
+      </div>
+
+      <div class="theme-card" data-theme="theme-strict-dark">
+        <div class="theme-strict-dark preview-box">
+          <span class="preview-caption">Пример: так будут выглядеть панели</span>
+          <div class="preview-bar"></div>
+          <div class="preview-bar"></div>
+          <div class="preview-btn">Кнопка</div>
+        </div>
+        <div class="theme-card-body">
+          <h3>Строгая — тёмная <span class="current-badge" id="badge-strict-dark" style="display:none;">выбрана</span></h3>
+          <p>Минимум округлостей, чёткие линии, тёмный фон. Профессиональный вид.</p>
+          <a href="index.html" class="btn-pick" data-apply-theme="theme-strict-dark">Открыть редактор в этой теме</a>
+        </div>
+      </div>
+
+      <div class="theme-card" data-theme="theme-strict-light">
+        <div class="theme-strict-light preview-box">
+          <span class="preview-caption">Пример: так будут выглядеть панели</span>
+          <div class="preview-bar"></div>
+          <div class="preview-bar"></div>
+          <div class="preview-btn">Кнопка</div>
+        </div>
+        <div class="theme-card-body">
+          <h3>Строгая — светлая <span class="current-badge" id="badge-strict-light" style="display:none;">выбрана</span></h3>
+          <p>Светлый фон, синий акцент, строгие формы. Классический редактор.</p>
+          <a href="index.html" class="btn-pick" data-apply-theme="theme-strict-light">Открыть редактор в этой теме</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">Выбранная тема сохраняется в браузере. В редакторе тему можно сменить через выпадающий список «Тема» в верхней панели.</p>
+  </div>
+
+  <script>
+    (function() {
+      var KEY = 'cartoon-editor-theme';
+      document.querySelectorAll('[data-apply-theme]').forEach(function(a) {
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          var theme = a.getAttribute('data-apply-theme');
+          try { localStorage.setItem(KEY, theme); } catch (err) {}
+          window.location.href = a.getAttribute('href');
+        });
+      });
+      var saved = localStorage.getItem(KEY);
+      if (saved) {
+        document.querySelectorAll('.theme-card').forEach(function(card) {
+          if (card.getAttribute('data-theme') === saved) {
+            card.style.borderColor = '#7c6ef6';
+            card.style.boxShadow = '0 0 0 2px #7c6ef6';
+            var badge = card.querySelector('.current-badge');
+            if (badge) badge.style.display = 'inline';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

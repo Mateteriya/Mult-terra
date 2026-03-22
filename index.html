@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Редактор мультиков</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="themes.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="header">
+      <div class="toolbar">
+        <span class="toolbar-item toolbar-title">
+          <h1>Редактор мультиков</h1>
+        </span>
+        <span class="toolbar-item">
+          <button type="button" id="btn-play" title="Смотреть мультик">&#9658;</button>
+          <span class="toolbar-label">Смотреть</span>
+        </span>
+        <span class="toolbar-item">
+          <button type="button" id="btn-pause" title="Остановить">&#9208;</button>
+          <span class="toolbar-label">Стоп</span>
+        </span>
+        <span class="toolbar-item">
+          <button type="button" id="btn-add-frame" title="Добавить новый кадр">+ Кадр</button>
+          <span class="toolbar-label">Новый кадр</span>
+        </span>
+        <span class="toolbar-item">
+          <button type="button" id="btn-clear-frame" title="Стереть всё в этом кадре">Очистить кадр</button>
+          <span class="toolbar-label">Стереть кадр</span>
+        </span>
+        <span class="toolbar-item">
+          <button type="button" id="btn-insert-prev-frame" title="Взять предыдущий кадр в этот">Вставить предыдущий кадр</button>
+          <span class="toolbar-label">Вставить прошлый кадр</span>
+        </span>
+        <span class="toolbar-item fps-item">
+          <span class="fps-label">Скорость (FPS):</span>
+          <input type="number" id="fps" value="12" min="1" max="60" title="Чем больше число, тем быстрее мультик">
+        </span>
+        <span class="toolbar-item">
+          <button type="button" id="btn-new-project" title="Начать новый мультфильм">Новый мультфильм</button>
+          <span class="toolbar-label">Новый проект</span>
+        </span>
+        <span class="toolbar-item theme-switch">
+          <span class="theme-label">Тема:</span>
+          <select id="theme-select" title="Выбор темы оформления">
+            <option value="theme-child-soft">Детская — мягкая</option>
+            <option value="theme-child-bright">Детская — яркая</option>
+            <option value="theme-universal-warm">Универсальная — тёплая</option>
+            <option value="theme-universal-neutral">Универсальная — нейтральная</option>
+            <option value="theme-strict-dark">Строгая — тёмная</option>
+            <option value="theme-strict-light">Строгая — светлая</option>
+          </select>
+        </span>
+      </div>
+    </header>
+
+    <div class="editor-wrap">
+      <aside class="panel panel-left">
+        <h3>Инструменты</h3>
+        <details class="hint-details">
+          <summary>Подсказка</summary>
+          <div class="hint-body">Кисть/карандаш/ручка рисуют, ластик стирает, пипетка забирает цвет. <strong>Рука</strong> — найти нарисованный объект на слое и подвинуть/повернуть как фигуру. Фигура — готовые формы, заливка — закрасить область, <strong>убрать фон</strong> — сделать похожий цвет прозрачным (от клика или везде на слое, см. допуск под кнопкой), вырезать — очистить прямоугольную область.</div>
+        </details>
+        <div class="tool-buttons">
+          <span class="tool-wrap tool-wrap-shape tool-dropdown-wrap">
+            <span class="tool-shape-anchor tool-dropdown-wrap">
+              <button type="button" id="tool-shape-main" class="tool-btn" title="Рисовать фигуры"><span id="tool-shape-label" aria-hidden="true">□</span> <span class="tool-dropdown-arrow">▾</span></button>
+              <div class="tool-dropdown tool-dropdown-shapes" id="shape-submenu" aria-label="Фигуры и способ отображения">
+                <div class="shape-menu-shapes">
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="rect" title="Прямоугольник"><span class="shape-icon">□</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="ellipse" title="Овал"><span class="shape-icon">○</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="line" title="Линия"><span class="shape-icon">∕</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="triangle" title="Треугольник"><span class="shape-icon">△</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="star" title="Звезда (5 лучей)"><span class="shape-icon">★</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="starVertical" title="Четырёхлучевая звезда — луч вверх"><span class="shape-icon">✦</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="starMany" title="Многолучевая звезда (16 лучей)"><span class="shape-icon">✴</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="heart" title="Сердце"><span class="shape-icon">♥</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="arrow" title="Стрелка (контур)"><span class="shape-icon">→</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="arrow3d" title="Объёмная стрелка (3D): грани и «толщина»"><span class="shape-icon">➤</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="polygon" title="Шестиугольник"><span class="shape-icon">⬡</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="curve" title="Кривая линия: проведите прямую, затем клик — добавить изгиб (1 или 2), правый клик — применить"><span class="shape-icon">∿</span></button>
+                </div>
+                <div class="shape-fill-mode" id="shape-fill-mode" aria-label="Способ отображения">
+                  <button type="button" class="shape-fill-btn active" id="shape-fill-stroke" title="Только контур (без заливки)">Контур</button>
+                  <button type="button" class="shape-fill-btn" id="shape-fill-fill" title="Контур и заливка">Заливка фигуры</button>
+                </div>
+              </div>
+            </span>
+          </span>
+          <span class="tool-wrap tool-dropdown-wrap">
+            <button type="button" id="tool-brush-main" class="tool-btn active" title="Инструменты рисования"><span id="tool-brush-label">Кисть</span> <span class="tool-dropdown-arrow">▾</span></button>
+            <div class="tool-dropdown" id="brush-submenu" aria-label="Тип кисти">
+              <button type="button" class="tool-dropdown-item active" data-draw-mode="brush" title="Мягкая кисть">Кисть</button>
+              <button type="button" class="tool-dropdown-item" data-draw-mode="pencil" title="Карандаш">Карандаш</button>
+              <button type="button" class="tool-dropdown-item" data-draw-mode="pen" title="Ручка">Ручка</button>
+            </div>
+          </span>
+          <span class="tool-wrap tool-wrap-fill-row tool-dropdown-wrap">
+            <button type="button" id="tool-fill" class="tool-btn" title="Залить область цветом кисти (см. градиент справа)">Заливка</button>
+            <span id="fill-tool-extra" class="fill-tool-extra hidden" title="Параметры заливки">
+              <label class="fill-tool-follow-label">
+                <input type="checkbox" id="fill-follow-gradient" />
+                <span><strong>По шагу цвета</strong> — как «Рука»: заливает связную область без резких скачков RGB (удобно для <strong>градиентной звезды/фигуры</strong> на градиентном фоне). Допуск ниже не используется.</span>
+              </label>
+              <label class="fill-tool-opacity-label">
+                <input type="checkbox" id="fill-opacity-region" />
+                <span><strong>По непрозрачности</strong> — только если на слое есть <strong>прозрачные разрывы</strong> между областями. Если фон целиком непрозрачен, редактор сам переключит на «по шагу цвета» (иначе залился бы весь холст).</span>
+              </label>
+              <span class="fill-tool-tolerance-wrap">
+                <label class="fill-tolerance-label" for="fill-tolerance">Допуск (по цвету) <span id="fill-tolerance-value">32</span></label>
+                <input type="range" id="fill-tolerance" min="0" max="150" value="32" aria-describedby="fill-tolerance-hint" title="По цвету клика и при автопереходе с «по непрозрачности»: малый допуск — уже полосы на градиенте. Вместе с толщиной линии кисти задаёт «шаг» по RGB." />
+              </span>
+              <label class="fill-tool-gradient-label"><input type="checkbox" id="fill-gradient-enable" /> Градиент</label>
+              <input type="color" id="fill-gradient-color2" value="#fbcfe8" title="Второй цвет заливки" />
+              <label class="fill-tool-gradient-label fill-tool-radial-label"><input type="checkbox" id="fill-gradient-radial" title="Радиальный градиент от точки клика" disabled /> Радиальный</label>
+              <p class="fill-tool-visible-hint" id="fill-tolerance-hint"><strong>По цвету (допуск):</strong> границы по «похожести на цвет в точке клика» — на градиенте это полосы, не контур фигуры. При <strong>«По непрозрачности»</strong>, если слой почти весь непрозрачен, допуск и <strong>толщина линии</strong> кисти влияют на резервный режим <strong>шаг цвета</strong> (границы на градиентном фоне). <strong>Радиальный</strong> градиент заливки даёт <strong>круг</strong> от клика — для формы звезды выключите «Радиальный». <strong>Средний допуск 25–45</strong> часто удобен.</p>
+            </span>
+          </span>
+          <span class="tool-wrap tool-wrap-remove-bg">
+            <button type="button" id="tool-remove-bg" class="tool-btn" title="Сделать похожий цвет прозрачным (режим и допуск — ниже)">Убрать фон</button>
+            <div id="remove-bg-options" class="remove-bg-options hidden" aria-label="Параметры: убрать фон">
+              <div class="remove-bg-tolerance-row">
+                <label class="remove-bg-tolerance-label" title="Насколько близкие оттенки RGB тоже убирать (евклидово расстояние, как при замене цвета)">Допуск <span id="remove-bg-tolerance-value">40</span></label>
+                <input type="range" id="remove-bg-tolerance" min="0" max="150" value="40" title="Чем больше — тем шире диапазон похожих цветов">
+              </div>
+              <div class="remove-bg-mode-row" role="radiogroup" aria-label="Где убирать цвет">
+                <label class="remove-bg-mode-opt"><input type="radio" name="remove-bg-mode" value="connected" checked> От клика</label>
+                <label class="remove-bg-mode-opt"><input type="radio" name="remove-bg-mode" value="all"> Везде на слое</label>
+              </div>
+            </div>
+          </span>
+          <span class="tool-wrap">
+            <button type="button" id="tool-cut" class="tool-btn" title="Вырезать прямоугольную область">Вырезать</button>
+          </span>
+          <span class="tool-wrap">
+            <button type="button" id="tool-eraser" class="tool-btn" title="Стирать">Ластик</button>
+          </span>
+          <span class="tool-wrap">
+            <button type="button" id="tool-pipette" class="tool-btn" title="Взять цвет с рисунка">Пипетка</button>
+          </span>
+          <span class="tool-wrap tool-wrap-pick-pair">
+            <button type="button" id="tool-pick" class="tool-btn" title="Рука: клик по рисунку — выделить связную область на текущем слое и редактировать как фигуру">✋ Рука</button>
+            <button type="button" id="btn-pick-scan-all" class="tool-btn hidden" title="Показать все связные области непрозрачности на слое (если фигуры слились — это одна область)">🔍 Все области</button>
+          </span>
+        </div>
+        <button type="button" id="btn-undo" class="action-btn" title="Вернуть последний штрих (рисунок или стирание)">Отменить</button>
+
+        <h3>Цвет кисти</h3>
+        <details class="hint-details">
+          <summary>Подсказка</summary>
+          <div class="hint-body">Нажми на квадратик — откроется окно выбора цвета. Там можно сохранить понравившийся цвет в «Моя палитра».</div>
+        </details>
+        <label class="control-group">
+          <span>Текущий цвет</span>
+          <input type="color" id="brush-color" value="#000000" class="hidden-color-input">
+          <button type="button" id="brush-color-swatch" class="color-swatch" title="Нажми, чтобы выбрать цвет"> </button>
+        </label>
+        <label class="control-group">
+          <span>Толщина линии <span id="brush-size-value">4</span></span>
+          <input type="range" id="brush-size" min="1" max="50" value="4" title="Тонкая или толстая линия">
+        </label>
+
+        <h3>Слои</h3>
+        <details class="hint-details">
+          <summary>Подсказка</summary>
+          <div class="hint-body">Как листочки друг на друге. Рисуешь на одном — другой не трогается. Галочка — слой виден, без галочки — спрятан.</div>
+        </details>
+        <div class="layers-list" id="layers-list"></div>
+        <div class="layer-actions">
+          <button type="button" id="btn-add-layer" title="Добавить новый слой">+ Слой</button>
+        </div>
+      </aside>
+
+      <section class="canvas-wrap">
+        <div class="canvas-area" id="canvas-area">
+          <div class="canvas-top-row">
+            <div class="curve-apply-bar hidden" id="curve-apply-bar" aria-label="Кривая линия">
+              <button type="button" id="btn-curve-apply" class="action-btn action-btn-curve primary">Применить кривую</button>
+              <button type="button" id="btn-curve-cancel" class="action-btn action-btn-curve">Отмена</button>
+            </div>
+            <div class="shape-fix-bar hidden" id="shape-fix-bar" aria-label="Фигура">
+              <div class="shape-fix-bar-row">
+                <button type="button" id="btn-shape-fix" class="action-btn action-btn-shape primary">Зафиксировать фигуру</button>
+                <button type="button" id="btn-shape-cancel" class="action-btn action-btn-shape">Отмена</button>
+              </div>
+              <div class="shape-edit-tools hidden" id="shape-edit-tools">
+                <div class="shape-edit-group shape-edit-group-fill" aria-label="Заливка">
+                  <span class="shape-edit-group-title">Заливка</span>
+                  <div class="shape-edit-group-inner">
+                    <button type="button" id="shape-edit-stroke" class="shape-edit-btn" title="Только контур">Контур</button>
+                    <button type="button" id="shape-edit-fill" class="shape-edit-btn" title="Контур и заливка">Заливка</button>
+                    <input type="color" id="shape-edit-color" class="shape-edit-color" title="Цвет заливки" value="#7c6ef6">
+                    <label class="shape-edit-gradient-label" title="Линейный градиент по прямоугольнику фигуры (от цвета заливки ко второму)">
+                      <input type="checkbox" id="shape-gradient-enable" /> Градиент
+                    </label>
+                    <input type="color" id="shape-gradient-color2" class="shape-edit-color" title="Второй цвет градиента" value="#fbcfe8" />
+                  </div>
+                </div>
+                <div class="shape-edit-group shape-edit-group-frame" aria-label="Рамка">
+                  <span class="shape-edit-group-title">Рамка</span>
+                  <div class="shape-edit-group-inner">
+                    <input type="number" id="shape-edit-stroke-width" class="shape-edit-number" min="1" max="24" value="2" title="Толщина контура (для фигуры с заливкой)">
+                    <input type="color" id="shape-edit-stroke-color" class="shape-edit-color" title="Цвет контура (для фигуры с заливкой)" value="#4c1d95">
+                  </div>
+                </div>
+                <button type="button" id="btn-shape-duplicate" class="shape-edit-btn" title="Зафиксировать и создать копию">Размножить</button>
+              </div>
+            </div>
+            <p class="canvas-label">Холст для рисования</p>
+            <div class="canvas-glow-side" title="Подсветка холста" aria-label="Подсветка холста">
+              <span class="canvas-glow-icon" aria-hidden="true">💡</span>
+              <button type="button" class="canvas-glow-btn" data-glow="purple" title="Фиолетовая неон"></button>
+              <button type="button" class="canvas-glow-btn" data-glow="white" title="Белая неон"></button>
+              <button type="button" class="canvas-glow-btn" data-glow="blue" title="Голубая неон"></button>
+              <button type="button" class="canvas-glow-btn" data-glow="red" title="Красная неон"></button>
+              <button type="button" class="canvas-glow-btn" data-glow="yellow" title="Жёлтая неон"></button>
+            </div>
+            <button type="button" id="btn-canvas-hint" class="canvas-hint-btn" title="Подсказка по рисованию и масштабу">Подсказка</button>
+            <div class="canvas-zoom-tools canvas-zoom-tools-top zoom-style-glass" id="canvas-zoom-tools" aria-label="Масштаб холста">
+              <button type="button" class="canvas-zoom-btn" id="btn-canvas-zoom-out" title="Отдалить" aria-label="Отдалить">
+                <svg class="zoom-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+              </button>
+              <span class="canvas-zoom-label" id="canvas-zoom-label">100%</span>
+              <button type="button" class="canvas-zoom-btn" id="btn-canvas-zoom-in" title="Приблизить" aria-label="Приблизить">
+                <svg class="zoom-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              </button>
+              <button type="button" class="canvas-zoom-btn" id="btn-canvas-zoom-reset" title="Сбросить масштаб и прокрутку" aria-label="Сброс масштаба">
+                <svg class="zoom-icon zoom-icon-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M7.5 10.5V19h9v-8.5M10.2 19v-4.8h3.6V19" /></svg>
+              </button>
+            </div>
+            <button type="button" id="btn-canvas-expand" class="canvas-expand-btn" title="Открыть большой холст в новой вкладке">Расширить</button>
+          </div>
+          <div id="expanded-lock-banner" class="expanded-lock-banner hidden" role="status" aria-live="polite">
+            Кадр открыт в расширенной вкладке. Здесь редактирование временно заблокировано.
+          </div>
+          <div class="canvas-viewport" id="canvas-viewport" title="Колёсико — масштаб к курсору. Пробел + левая кнопка — сдвинуть вид. Средняя кнопка — тоже сдвиг.">
+            <div class="canvas-zoom-sizer" id="canvas-zoom-sizer">
+              <div class="canvas-zoom-inner" id="canvas-zoom-inner">
+                <div class="canvas-wrapper">
+                  <canvas id="canvas" width="800" height="450"></canvas>
+                  <canvas id="canvas-preview" class="canvas-preview" width="800" height="450" aria-hidden="true"></canvas>
+                  <div id="shape-compass-tooltip" class="shape-compass-tooltip" role="tooltip" hidden>Потяни фиолетовый круг или оранжевую точку с ↻. В центре «0» — сброс угла. Alt — без прилипания к 90°.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel panel-right">
+        <div class="correction-panel" id="correction-panel">
+          <h3>Коррекция кадра</h3>
+          <details class="hint-details">
+            <summary>Подсказка</summary>
+            <div class="hint-body">Повернуть или перекрасить то, что нарисовано на текущем слое.</div>
+          </details>
+          <label class="control-group">
+            <span>Поворот (градусы)</span>
+            <input type="number" id="rotate-angle" value="0" min="-180" max="180" step="1" title="Угол наклона">
+          </label>
+          <button type="button" id="btn-apply-rotate">Применить поворот</button>
+          <label class="control-group">
+            <span>Цвет, который заменить (исходный)</span>
+            <details class="hint-details tolerance-hint">
+              <summary>Какие оттенки на рисунке заменять</summary>
+              <div class="hint-body">Кнопка «Допуск» справа от пипетки: там можно настроить, насколько похожие оттенки тоже менять. Маленький допуск — меняется только один оттенок; большой — много похожих цветов сразу.</div>
+            </details>
+            <div class="color-with-pipette">
+              <input type="color" id="color-from" value="#000000" class="hidden-color-input">
+              <button type="button" id="color-from-swatch" class="color-swatch" title="Нажми — выбрать цвет"> </button>
+              <button type="button" id="btn-pipette-from" class="pipette-btn" title="Взять цвет с рисунка">Пипетка</button>
+              <button type="button" id="btn-tolerance-toggle" class="pipette-btn tolerance-btn" title="Настроить, какие оттенки заменять">Допуск</button>
+            </div>
+            <div class="tolerance-slider-wrap hidden" id="tolerance-slider-wrap">
+              <span class="tolerance-current">Допуск: <span id="tolerance-value">40</span></span>
+              <input type="range" id="color-tolerance" min="0" max="150" value="40" title="Чем больше — тем больше оттенков попадёт под замену">
+            </div>
+          </label>
+          <label class="control-group">
+            <span>Заменить на этот цвет</span>
+            <div class="color-to-row">
+              <input type="color" id="color-to" value="#ff0000" class="hidden-color-input">
+              <button type="button" id="color-to-swatch" class="color-swatch" title="Нажми — выбрать цвет"> </button>
+              <button type="button" id="btn-replace-color" class="btn-replace-half">Заменить цвет</button>
+            </div>
+          </label>
+        </div>
+
+        <h3>Звук</h3>
+        <details class="hint-details">
+          <summary>Подсказка</summary>
+          <div class="hint-body">Музыка или озвучка к мультику. Можно загрузить файл или записать голос с микрофона — нажми «Записать озвучку», говори, затем нажми «Остановить запись». При «Смотреть» звук играет вместе с мультиком.</div>
+        </details>
+        <div class="sound-controls">
+          <div class="sound-mic-block">
+            <span class="sound-mic-caption">Микрофон</span>
+            <div class="sound-mic-row">
+              <div class="sound-mic-select-wrap">
+                <select id="audio-input-select" class="sound-mic-select" title="Микрофон для записи">
+                  <option value="">По умолчанию</option>
+                </select>
+              </div>
+              <button type="button" id="btn-refresh-mics" class="btn-refresh-mics" title="Обновить список">Обновить</button>
+            </div>
+          </div>
+          <input type="file" id="audio-file" accept="audio/*" hidden>
+          <button type="button" id="btn-load-audio">Загрузить музыку</button>
+          <button type="button" id="btn-record-voice" title="Записать голос с микрофона в реальном времени">Записать озвучку</button>
+          <p id="audio-name" class="audio-name"></p>
+        </div>
+
+        <h3>Экспорт (сохранить мультик)</h3>
+        <details class="hint-details">
+          <summary>Подсказка</summary>
+          <div class="hint-body">Скачать мультик на компьютер. GIF — анимированная картинка, видео — файл для просмотра в плеере.</div>
+        </details>
+        <div class="export-controls">
+          <button type="button" id="btn-export-gif">Сохранить как GIF</button>
+          <button type="button" id="btn-export-video">Сохранить как видео</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="timeline-audio-scroll-wrap">
+      <section class="timeline-row">
+        <h2>Таймлайн</h2>
+        <details class="hint-details timeline-hint-details">
+          <summary>Подсказка</summary>
+          <div class="hint-body">Здесь все кадры. Нажми на кадр — его можно редактировать. Подсвеченный кадр — тот, над которым ты сейчас работаешь.</div>
+        </details>
+        <p class="frame-count">Кадров: <span id="frame-count">0</span></p>
+        <div class="timeline" id="timeline">
+          <div class="frames" id="frames"></div>
+          <div class="playhead" id="playhead"></div>
+        </div>
+      </section>
+      <section class="audio-timeline-row">
+        <h3 class="audio-timeline-title">Озвучка</h3>
+        <div class="audio-timeline-wrap">
+          <div class="audio-tracks" id="audio-tracks"></div>
+          <button type="button" id="btn-add-audio-track" class="btn-add-track">+ Дорожка</button>
+        </div>
+        <div class="audio-clip-actions hidden" id="audio-clip-actions">
+          <label class="audio-clip-field">
+            <span>Начать с кадра</span>
+            <input type="number" id="audio-clip-start-frame" min="1" step="1" title="Номер кадра, с которого начинается клип">
+          </label>
+          <label class="audio-clip-field">
+            <span>Скорость</span>
+            <input type="number" id="audio-clip-speed" min="0.25" max="4" step="0.05" value="1" title="1 = нормально, &lt;1 = растянуть, &gt;1 = сжать">
+          </label>
+          <button type="button" id="btn-audio-clip-delete">Удалить</button>
+          <button type="button" id="btn-audio-clip-replace">Заменить</button>
+          <button type="button" id="btn-audio-clip-duplicate" title="Добавить копию клипа на текущий кадр">Дублировать</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="color-picker-modal" class="modal hidden">
+    <div class="modal-box color-picker-box">
+      <p class="modal-title" id="color-modal-title">Выбери цвет</p>
+      <details class="hint-details modal-hint-details">
+        <summary>Как пользоваться</summary>
+        <div class="hint-body">Выбери цвет в палитре слева. Квадратик справа показывает, как он выглядит. Когда понравится — нажми «Ок», чтобы применить. Можно сохранить цвет в «Моя палитра».</div>
+      </details>
+      <div class="color-picker-row">
+        <label class="color-picker-field">
+          <span class="color-picker-caption">Палитра (нажми, чтобы открыть)</span>
+          <input type="color" id="color-modal-input" value="#000000" title="Палитра">
+        </label>
+        <label class="color-picker-field">
+          <span class="color-picker-caption">Твой цвет</span>
+          <div class="color-picker-preview" id="color-modal-preview"></div>
+        </label>
+      </div>
+      <p class="palette-label">Моя палитра — сохранённые цвета</p>
+      <details class="hint-details">
+        <summary>Зачем нужна палитра</summary>
+        <div class="hint-body">Сюда можно сохранить цвет, который нравится, чтобы потом быстро его взять. Нажми «Добавить в палитру» — цвет появится в ряду квадратиков. Нажимай на квадратик — этот цвет подставится выше.</div>
+      </details>
+      <div class="palette-swatches" id="palette-swatches"></div>
+      <div class="color-modal-actions">
+        <button type="button" id="color-modal-add-palette">Добавить этот цвет в палитру</button>
+        <button type="button" id="color-modal-ok" class="primary">Ок — применить цвет</button>
+        <button type="button" id="color-modal-cancel">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="export-status" class="export-status hidden"></div>
+  <div id="curve-instruction-toast" class="curve-instruction-toast hidden" aria-live="polite"></div>
+  <div id="shape-instruction-toast" class="shape-instruction-toast hidden" aria-live="polite"></div>
+
+  <div id="new-project-modal" class="modal hidden">
+    <div class="modal-box">
+      <p class="modal-title">Новый мультфильм</p>
+      <p class="modal-subtitle">Что сделать с текущим проектом?</p>
+      <div class="modal-buttons">
+        <button type="button" id="new-project-save">Сохранить и начать новый</button>
+        <button type="button" id="new-project-discard">Удалить и начать новый</button>
+        <button type="button" id="new-project-new-tab">Открыть новый в другой вкладке</button>
+      </div>
+      <button type="button" class="modal-cancel" id="new-project-cancel">Отмена</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var KEY = 'cartoon-editor-theme';
+      var app = document.getElementById('app');
+      var select = document.getElementById('theme-select');
+      function applyTheme(theme) {
+        if (!app) return;
+        app.classList.remove('theme-child-soft','theme-child-bright','theme-universal-warm','theme-universal-neutral','theme-strict-dark','theme-strict-light');
+        if (theme) app.classList.add(theme);
+        document.body.classList.remove('theme-child-soft','theme-child-bright','theme-universal-warm','theme-universal-neutral','theme-strict-dark','theme-strict-light');
+        if (theme) document.body.classList.add(theme);
+        try { localStorage.setItem(KEY, theme); } catch (e) {}
+        if (select) select.value = theme || '';
+      }
+      var saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (e) {}
+      if (saved) applyTheme(saved);
+      if (select) {
+        select.addEventListener('change', function() { applyTheme(select.value); });
+        if (saved) select.value = saved;
+      }
+    })();
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gifshot/0.4.5/gifshot.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
