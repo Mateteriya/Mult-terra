@@ -14,6 +14,13 @@
       <div class="toolbar">
         <span class="toolbar-item toolbar-title">
           <h1>Редактор мультиков</h1>
+          <span class="mimimitr-mascot-row" aria-hidden="true">
+            <span class="mimimitr-mascot">🧸</span>
+            <span class="mimimitr-mascot">🐧</span>
+            <span class="mimimitr-mascot">🧸</span>
+            <span class="mimimitr-mascot">🐧</span>
+            <span class="mimimitr-mascot">🧸</span>
+          </span>
         </span>
         <span class="toolbar-item">
           <button type="button" id="btn-play" title="Смотреть мультик">&#9658;</button>
@@ -46,13 +53,20 @@
         <span class="toolbar-item theme-switch">
           <span class="theme-label">Тема:</span>
           <select id="theme-select" title="Выбор темы оформления">
-            <option value="theme-child-soft">Детская — мягкая</option>
-            <option value="theme-child-bright">Детская — яркая</option>
+            <option value="theme-mimimitr">mimimitr</option>
+            <option value="theme-terra">terra</option>
             <option value="theme-universal-warm">Универсальная — тёплая</option>
             <option value="theme-universal-neutral">Универсальная — нейтральная</option>
             <option value="theme-strict-dark">Строгая — тёмная</option>
             <option value="theme-strict-light">Строгая — светлая</option>
           </select>
+          <span class="mimimitr-labels-wrap" id="mimimitr-labels-wrap" hidden>
+            <span class="theme-label mimimitr-labels-caption" title="Только для темы mimimitr">Подписи:</span>
+            <select id="mimimitr-labels-select" title="Насыщенность цветных подписей и заголовков в теме mimimitr">
+              <option value="bright">Ярко</option>
+              <option value="soft">Мягко</option>
+            </select>
+          </span>
         </span>
       </div>
     </header>
@@ -67,11 +81,11 @@
         <div class="tool-buttons">
           <span class="tool-wrap tool-wrap-shape tool-dropdown-wrap">
             <span class="tool-shape-anchor tool-dropdown-wrap">
-              <button type="button" id="tool-shape-main" class="tool-btn" title="Рисовать фигуры"><span id="tool-shape-label" aria-hidden="true">□</span> <span class="tool-dropdown-arrow">▾</span></button>
+              <button type="button" id="tool-shape-main" class="tool-btn" title="Рисовать фигуры"><span id="tool-shape-label" aria-hidden="true">▢</span> <span class="tool-dropdown-arrow">▾</span></button>
               <div class="tool-dropdown tool-dropdown-shapes" id="shape-submenu" aria-label="Фигуры и способ отображения">
                 <div class="shape-menu-shapes">
-                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="rect" title="Прямоугольник"><span class="shape-icon">□</span></button>
-                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="ellipse" title="Овал"><span class="shape-icon">○</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="rect" title="Прямоугольник"><span class="shape-icon">▢</span></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="ellipse" title="Овал"><span class="shape-icon">◯</span></button>
                   <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="line" title="Линия"><span class="shape-icon">∕</span></button>
                   <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="triangle" title="Треугольник"><span class="shape-icon">△</span></button>
                   <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="star" title="Звезда (5 лучей)"><span class="shape-icon">★</span></button>
@@ -120,8 +134,8 @@
             </span>
           </span>
           <span class="tool-wrap tool-wrap-remove-bg">
-            <button type="button" id="tool-remove-bg" class="tool-btn" title="Сделать похожий цвет прозрачным (режим и допуск — ниже)">Убрать фон</button>
-            <div id="remove-bg-options" class="remove-bg-options hidden" aria-label="Параметры: убрать фон">
+            <button type="button" id="tool-remove-bg" class="tool-btn" title="Применение прозрачности: сделать похожий цвет прозрачным. Ниже можно выбрать режим и допуск.">Прозрачность</button>
+            <div id="remove-bg-options" class="remove-bg-options hidden" aria-label="Параметры прозрачности">
               <div class="remove-bg-tolerance-row">
                 <label class="remove-bg-tolerance-label" title="Насколько близкие оттенки RGB тоже убирать (евклидово расстояние, как при замене цвета)">Допуск <span id="remove-bg-tolerance-value">40</span></label>
                 <input type="range" id="remove-bg-tolerance" min="0" max="150" value="40" title="Чем больше — тем шире диапазон похожих цветов">
@@ -134,6 +148,13 @@
           </span>
           <span class="tool-wrap">
             <button type="button" id="tool-cut" class="tool-btn" title="Вырезать прямоугольную область">Вырезать</button>
+            <div id="cut-options" class="remove-bg-options hidden" aria-label="Что делать с выделенной областью">
+              <div class="remove-bg-mode-row" role="radiogroup" aria-label="Действие с областью">
+                <label class="remove-bg-mode-opt"><input type="radio" name="cut-mode" value="move" checked> Переместить</label>
+                <label class="remove-bg-mode-opt"><input type="radio" name="cut-mode" value="copy"> Копировать</label>
+                <label class="remove-bg-mode-opt"><input type="radio" name="cut-mode" value="erase"> Очистить</label>
+              </div>
+            </div>
           </span>
           <span class="tool-wrap">
             <button type="button" id="tool-eraser" class="tool-btn" title="Стирать">Ластик</button>
@@ -142,7 +163,7 @@
             <button type="button" id="tool-pipette" class="tool-btn" title="Взять цвет с рисунка">Пипетка</button>
           </span>
           <span class="tool-wrap tool-wrap-pick-pair">
-            <button type="button" id="tool-pick" class="tool-btn" title="Рука: клик по рисунку — выделить связную область на текущем слое и редактировать как фигуру">✋ Рука</button>
+            <button type="button" id="tool-pick" class="tool-btn" title="Рука: клик по рисунку — выделить область и перемещать/поворачивать как фигуру">Рука</button>
             <button type="button" id="btn-pick-scan-all" class="tool-btn hidden" title="Показать все связные области непрозрачности на слое (если фигуры слились — это одна область)">🔍 Все области</button>
           </span>
         </div>
@@ -411,23 +432,121 @@
   <script>
     (function() {
       var KEY = 'cartoon-editor-theme';
+      var LABEL_KEY = 'cartoon-editor-mimimitr-labels';
       var app = document.getElementById('app');
       var select = document.getElementById('theme-select');
+      var mimimitrLabelsWrap = document.getElementById('mimimitr-labels-wrap');
+      var mimimitrLabelsSelect = document.getElementById('mimimitr-labels-select');
+      function enhanceMiniSelect(nativeSelect, size) {
+        if (!nativeSelect || nativeSelect.dataset.miniEnhanced === '1') return null;
+        nativeSelect.dataset.miniEnhanced = '1';
+        nativeSelect.classList.add('mini-native-hidden');
+
+        var wrap = document.createElement('span');
+        wrap.className = 'mini-select';
+        wrap.setAttribute('data-size', size || 'theme');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mini-select-btn';
+        var menu = document.createElement('ul');
+        menu.className = 'mini-select-menu';
+
+        function syncFromNative() {
+          var selectedOption = nativeSelect.options[nativeSelect.selectedIndex];
+          btn.textContent = selectedOption ? selectedOption.textContent : '';
+          var items = menu.querySelectorAll('.mini-select-option');
+          for (var i = 0; i < items.length; i++) {
+            var isActive = items[i].dataset.value === nativeSelect.value;
+            items[i].classList.toggle('is-active', isActive);
+          }
+        }
+
+        for (var i = 0; i < nativeSelect.options.length; i++) {
+          (function(opt) {
+            var li = document.createElement('li');
+            var item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'mini-select-option';
+            item.textContent = opt.textContent;
+            item.dataset.value = opt.value;
+            item.addEventListener('click', function() {
+              nativeSelect.value = opt.value;
+              nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+              wrap.classList.remove('open');
+              syncFromNative();
+            });
+            li.appendChild(item);
+            menu.appendChild(li);
+          })(nativeSelect.options[i]);
+        }
+
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var isOpen = wrap.classList.contains('open');
+          var all = document.querySelectorAll('.mini-select.open');
+          for (var j = 0; j < all.length; j++) all[j].classList.remove('open');
+          if (!isOpen) wrap.classList.add('open');
+        });
+
+        nativeSelect.addEventListener('change', syncFromNative);
+        wrap.appendChild(btn);
+        wrap.appendChild(menu);
+        nativeSelect.parentNode.insertBefore(wrap, nativeSelect.nextSibling);
+        syncFromNative();
+        return { nativeSelect: nativeSelect, wrap: wrap, sync: syncFromNative };
+      }
+
+      var miniTheme = enhanceMiniSelect(select, 'theme');
+      var miniLabels = enhanceMiniSelect(mimimitrLabelsSelect, 'labels');
+      document.addEventListener('click', function() {
+        var all = document.querySelectorAll('.mini-select.open');
+        for (var i = 0; i < all.length; i++) all[i].classList.remove('open');
+      });
+
+      function getMimimitrLabelMode() {
+        try {
+          var v = localStorage.getItem(LABEL_KEY);
+          if (v === 'soft' || v === 'bright') return v;
+        } catch (e) {}
+        return 'bright';
+      }
+      function syncMimimitrLabels() {
+        var isMimi = document.body.classList.contains('theme-mimimitr');
+        document.body.classList.toggle('mimimitr-labels-soft', isMimi && getMimimitrLabelMode() === 'soft');
+        if (mimimitrLabelsWrap) mimimitrLabelsWrap.hidden = !isMimi;
+        if (mimimitrLabelsSelect) mimimitrLabelsSelect.value = getMimimitrLabelMode();
+        if (miniLabels && miniLabels.wrap) miniLabels.wrap.hidden = !isMimi;
+        if (miniLabels && miniLabels.sync) miniLabels.sync();
+      }
       function applyTheme(theme) {
         if (!app) return;
-        app.classList.remove('theme-child-soft','theme-child-bright','theme-universal-warm','theme-universal-neutral','theme-strict-dark','theme-strict-light');
+        app.classList.remove('theme-mimimitr','theme-terra','theme-universal-warm','theme-universal-neutral','theme-strict-dark','theme-strict-light');
         if (theme) app.classList.add(theme);
-        document.body.classList.remove('theme-child-soft','theme-child-bright','theme-universal-warm','theme-universal-neutral','theme-strict-dark','theme-strict-light');
+        document.body.classList.remove('theme-mimimitr','theme-terra','theme-universal-warm','theme-universal-neutral','theme-strict-dark','theme-strict-light');
         if (theme) document.body.classList.add(theme);
         try { localStorage.setItem(KEY, theme); } catch (e) {}
         if (select) select.value = theme || '';
+        if (miniTheme && miniTheme.sync) miniTheme.sync();
+        syncMimimitrLabels();
       }
       var saved = null;
       try { saved = localStorage.getItem(KEY); } catch (e) {}
+      var LEGACY_THEME = { 'theme-child-soft': 'theme-mimimitr', 'theme-child-bright': 'theme-terra' };
+      if (saved && LEGACY_THEME[saved]) {
+        saved = LEGACY_THEME[saved];
+        try { localStorage.setItem(KEY, saved); } catch (e) {}
+      }
       if (saved) applyTheme(saved);
+      else syncMimimitrLabels();
       if (select) {
         select.addEventListener('change', function() { applyTheme(select.value); });
         if (saved) select.value = saved;
+      }
+      if (mimimitrLabelsSelect) {
+        mimimitrLabelsSelect.addEventListener('change', function() {
+          try { localStorage.setItem(LABEL_KEY, mimimitrLabelsSelect.value); } catch (e) {}
+          syncMimimitrLabels();
+        });
       }
     })();
   </script>

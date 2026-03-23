@@ -7,7 +7,16 @@
   'use strict';
 
   const canvas = document.getElementById('canvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = (function () {
+    try {
+      return canvas.getContext('2d', { alpha: false, desynchronized: true });
+    } catch (e0) {
+      return canvas.getContext('2d');
+    }
+  })();
+  try {
+    ctx.imageSmoothingEnabled = false;
+  } catch (e1) {}
   const framesContainer = document.getElementById('frames');
   const playhead = document.getElementById('playhead');
   const frameCountEl = document.getElementById('frame-count');
@@ -29,6 +38,7 @@
   const toolPick = document.getElementById('tool-pick');
   const btnPickScanAll = document.getElementById('btn-pick-scan-all');
   const removeBgOptions = document.getElementById('remove-bg-options');
+  const cutOptions = document.getElementById('cut-options');
   const removeBgToleranceInput = document.getElementById('remove-bg-tolerance');
   const removeBgToleranceValueEl = document.getElementById('remove-bg-tolerance-value');
   const canvasPreview = document.getElementById('canvas-preview');
@@ -99,6 +109,8 @@
   const fillToleranceValueEl = document.getElementById('fill-tolerance-value');
   const fillOpacityRegionInput = document.getElementById('fill-opacity-region');
   const fillFollowGradientInput = document.getElementById('fill-follow-gradient');
+  const fillToolExtraHomeParent = fillToolExtra ? fillToolExtra.parentElement : null;
+  const fillToolExtraHomeNextSibling = fillToolExtra ? fillToolExtra.nextSibling : null;
   const btnShapeDuplicate = document.getElementById('btn-shape-duplicate');
   const shapeCompassTooltipEl = document.getElementById('shape-compass-tooltip');
   const shapeInstructionToast = document.getElementById('shape-instruction-toast');
@@ -118,6 +130,9 @@
   if (canvasPreview) {
     canvasPreview.width = W;
     canvasPreview.height = H;
+    try {
+      canvasPreview.getContext('2d').imageSmoothingEnabled = false;
+    } catch (e2) {}
   }
 
   // Состояние
@@ -128,6 +143,8 @@
   let isDrawing = false;
   let lastX = 0, lastY = 0;
   let tool = 'pen'; // 'pen' | 'eraser' | 'pipette' | 'pick' | 'shape' | 'fill' | 'removeBg' | 'cut'
+  let fillToolExtraOpen = false; // доп-меню "Заливка": toggle по клику на кнопку
+  let removeBgOptionsOpen = false; // доп-меню "Прозрачность": toggle по клику на кнопку
   let drawMode = 'brush'; // 'brush' | 'pencil' | 'pen' (при tool === 'pen')
   let shapeKind = 'rect'; // 'rect' | 'ellipse' | 'line' | 'star' | 'starVertical' | 'starMany' | ...
   let shapeFillMode = 'stroke'; // 'stroke' = только контур, 'fill' = контур и заливка
@@ -146,6 +163,8 @@
   /** Исходные пиксели выреза (без перекраски панели) — для заливки/контура и масштаба */
   let blobPickSourceCanvas = null;
   let blobResizeBaseCanvas = null;
+  /** Прямоугольное вырезание/копия: не гоняем через applyBitmapShapeColorsFromSource (иначе сплошной прямоугольник = заливка цветом кисти). */
+  let bitmapFragmentPreserveSource = false;
   /** Результат «Найти все области» на текущем слое (связные по α); только подсказка-оверлей */
   let pickScanRegions = [];
   const SHAPE_HANDLE_R = 6;
@@ -188,6 +207,12 @@
   const IDB_KEY = 'current';
   let saveProjectTimer = null;
   const SAVE_DEBOUNCE_MS = 400;
+  /** Слияние слоёв на главный canvas не чаще одного раза за кадр (убирает лаги при движении мыши). */
+  let compositeRafId = null;
+  /** Переиспользуемый буфер при живом масштабе вырезанного bitmap — без createElement на каждый mousemove. */
+  let bitmapScaleScratch = null;
+  /** Один буфер для сборки превью кадра в таймлайне (слои как на основном холсте — через drawImage). */
+  let timelineLayerScratch = null;
   let audioTracks = []; // [ { id, name, clips: [ { startTime, duration, buffer, mimeType, name } ] } ]
   let selectedAudioClip = null; // { trackIndex, clipIndex }
   let savedPalette = []; // массив hex-цветов
@@ -195,7 +220,7 @@
   let hasShownReplaceColorSurprise = false;
   let hasShownAddLayerSurprise = false;
   const appEl = document.getElementById('app');
-  const DARK_THEMES = ['theme-child-bright', 'theme-strict-dark', 'theme-universal-warm', 'theme-universal-neutral'];
+  const DARK_THEMES = ['theme-terra', 'theme-strict-dark', 'theme-universal-warm', 'theme-universal-neutral'];
   function getCanvasBackgroundColor() {
     const el = appEl || document.body;
     const isDark = DARK_THEMES.some(function (t) { return el.classList.contains(t); });
@@ -907,6 +932,10 @@
   function getRemoveBgModeAll() {
     const el = document.querySelector('input[name="remove-bg-mode"]:checked');
     return !!(el && el.value === 'all');
+  }
+  function getCutMode() {
+    const el = document.querySelector('input[name="cut-mode"]:checked');
+    return (el && el.value) || 'move'; // move | copy | erase
   }
 
   /** Убрать фон: везде на слое, пиксели с похожим RGB → прозрачные. */
@@ -1697,7 +1726,11 @@
   function showShapeInstructionToast() {
     if (!shapeInstructionToast) return;
     if (shapeKind === 'bitmap') {
-      shapeInstructionToast.innerHTML = 'Это кусок <strong>растрового рисунка</strong> с текущего слоя. Сверху: <strong>Контур</strong> — только обводка, <strong>Заливка</strong> — заливка и рамка; цвета и толщина контура — как у фигур. Тяни за середину — двигать, углы — размер, круг с ↻ — крутить. <strong>Зафиксировать</strong> — на холст, <strong>Отмена</strong> — вернуть как было.';
+      if (bitmapFragmentPreserveSource) {
+        shapeInstructionToast.innerHTML = 'Фрагмент скопирован <strong>как на слое</strong> (без перекраски). Перетащи, при необходимости измени размер/поворот. <strong>Зафиксировать фигуру</strong> — вставить, <strong>Отмена</strong> — отменить. Если нужна обводка/перекраска как у «Руки» — нажми в панели <strong>Контур</strong> или <strong>Заливка</strong>.';
+      } else {
+        shapeInstructionToast.innerHTML = 'Это кусок <strong>растрового рисунка</strong> с текущего слоя. Сверху: <strong>Контур</strong> — только обводка, <strong>Заливка</strong> — заливка и рамка; цвета и толщина контура — как у фигур. Тяни за середину — двигать, углы — размер, круг с ↻ — крутить. <strong>Зафиксировать</strong> — на холст, <strong>Отмена</strong> — вернуть как было.';
+      }
     } else {
       shapeInstructionToast.innerHTML = 'Потяни фигуру за середину, тяни углы рамки для размера. <strong>Крутить</strong> — фиолетовый круг над фигурой и оранжевая точка с ↻ (наведи на них — подсказка на холсте). <strong>Синие</strong> линии — сетка холста, <strong>бирюзовые</strong> — оси габарита. Угол <strong>прилипает</strong> к 90°; <strong>Alt</strong> — без прилипания. В центре круга <strong>0</strong> — ровно. Дальше — <strong>«Зафиксировать фигуру»</strong> или <strong>«Отмена»</strong>.';
     }
@@ -1726,6 +1759,7 @@
     resizeHandle = '';
     isDrawing = false;
     shapeKind = 'rect';
+    bitmapFragmentPreserveSource = false;
     clearPreview();
     compositeToMain();
     hideShapeFixBar();
@@ -1755,7 +1789,12 @@
         const fr = getShapeEditFrameRect(x0, y0, x1, y1, kind);
         const frameX = fr.frameX, frameY = fr.frameY, frameW = fr.frameW, frameH = fr.frameH;
         const hx0 = x, hy0 = y, hx1 = x + w, hy1 = y + h, hcx = cx, hcy = cy;
-        pctx.strokeStyle = 'rgba(124, 110, 246, 0.9)';
+        /* Внешняя «подсветка», чтобы фрагмент не сливался с фоном сразу после вырезания */
+        pctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+        pctx.lineWidth = 4;
+        pctx.setLineDash([]);
+        pctx.strokeRect(frameX - 3, frameY - 3, frameW + 6, frameH + 6);
+        pctx.strokeStyle = 'rgba(124, 110, 246, 0.95)';
         pctx.lineWidth = 2;
         pctx.setLineDash([4, 4]);
         pctx.strokeRect(frameX, frameY, frameW, frameH);
@@ -2008,6 +2047,13 @@
     dctx.rotate(shapePendingRotation);
     dctx.translate(-rcx, -rcy);
     if (kindCommit === 'bitmap' && blobPickCanvas) {
+      var needSC = !blobPickSourceCanvas ||
+        blobPickSourceCanvas.width !== blobPickCanvas.width ||
+        blobPickSourceCanvas.height !== blobPickCanvas.height;
+      if (needSC) blobPickSourceCanvas = cloneCanvas(blobPickCanvas);
+      if (!bitmapFragmentPreserveSource) {
+        applyBitmapShapeColorsFromSource();
+      }
       const bx = Math.min(shapeStartX, shapeEndX);
       const by = Math.min(shapeStartY, shapeEndY);
       dctx.drawImage(blobPickCanvas, bx, by);
@@ -2020,6 +2066,7 @@
     blobPickCanvas = null;
     blobPickSourceCanvas = null;
     blobResizeBaseCanvas = null;
+    bitmapFragmentPreserveSource = false;
     clearPreview();
     saveLayerCanvasesToFrame();
     compositeToMain();
@@ -2479,11 +2526,17 @@
       const c = document.createElement('canvas');
       c.width = W;
       c.height = H;
+      try {
+        c.getContext('2d').imageSmoothingEnabled = false;
+      } catch (e3) {}
       layerCanvases.push(c);
     }
     while (layerCanvases.length > n) layerCanvases.pop();
     for (let i = 0; i < n; i++) {
       const lctx = layerCanvases[i].getContext('2d');
+      try {
+        lctx.imageSmoothingEnabled = false;
+      } catch (e4) {}
       if (frame.layers[i].imageData) {
         lctx.putImageData(frame.layers[i].imageData, 0, 0);
       } else {
@@ -2510,7 +2563,26 @@
       ctx.drawImage(layerCanvases[i], 0, 0);
     }
     redrawPickScanOverlayIfNeeded();
-    broadcastExpandedCanvasFrame(false);
+    // toDataURL в broadcast — очень тяжёлый; во время штриха не шлём превью во вторую вкладку
+    if (!isDrawing) {
+      broadcastExpandedCanvasFrame(false);
+    }
+  }
+
+  function flushCompositeToMain() {
+    if (compositeRafId != null) {
+      cancelAnimationFrame(compositeRafId);
+      compositeRafId = null;
+    }
+    compositeToMain();
+  }
+
+  function scheduleCompositeToMain() {
+    if (compositeRafId != null) return;
+    compositeRafId = requestAnimationFrame(function () {
+      compositeRafId = null;
+      compositeToMain();
+    });
   }
 
   /** Рамки найденных областей на canvas-preview (не трогать во время правки фигуры/руки). */
@@ -2713,6 +2785,7 @@
     }
     pickScanRegions = [];
     redrawPickScanOverlayIfNeeded();
+    bitmapFragmentPreserveSource = false;
     pushUndoState();
     const visited = hit.visited;
     const data = hit.data;
@@ -3054,9 +3127,9 @@
       }
     }
     if (tool === 'cut') {
+      if (e.button !== 0) return;
       const frame = frames[currentFrameIndex];
       if (!frame || frame.layers.length === 0 || currentLayerIndex >= frame.layers.length) return;
-      pushUndoState();
       isDrawing = true;
       shapeStartX = x;
       shapeStartY = y;
@@ -3104,6 +3177,11 @@
     const { x, y } = getRelativeCoords(e);
     lastPointerX = x;
     lastPointerY = y;
+    if (tool === 'cut' && isDrawing && typeof e.buttons === 'number' && (e.buttons & 1) === 0) {
+      isDrawing = false;
+      clearPreview();
+      return;
+    }
 
     if (shapePendingMove && ((tool === 'shape' && shapeKind !== 'curve' && shapeKind !== 'bitmap') || (tool === 'pick' && shapeKind === 'bitmap'))) {
       updateShapeEditCursor(x, y);
@@ -3120,7 +3198,7 @@
       shapeEndX = moveStartShapeEndX + dx;
       shapeEndY = moveStartShapeEndY + dy;
       drawPreviewShape(shapeKind, shapeStartX, shapeStartY, shapeEndX, shapeEndY, true);
-      compositeToMain();
+      scheduleCompositeToMain();
       return;
     }
 
@@ -3131,7 +3209,7 @@
         var rawRot = Math.atan2(y - b.cy, x - b.cx) + Math.PI / 2;
         shapePendingRotation = snapShapeRotationToAxes(rawRot, !!e.altKey);
         drawPreviewShape(shapeKind, shapeStartX, shapeStartY, shapeEndX, shapeEndY, true);
-        compositeToMain();
+        scheduleCompositeToMain();
         return;
       }
       if (resizeHandle === 'heartDip') {
@@ -3143,7 +3221,7 @@
           shapeHeartDip = Math.max(-0.5, Math.min(0.5, shapeHeartDip));
         }
         drawPreviewShape(shapeKind, shapeStartX, shapeStartY, shapeEndX, shapeEndY, true);
-        compositeToMain();
+        scheduleCompositeToMain();
         return;
       }
       // При повороте меняем размеры в локальных осях фигуры, иначе ручки после поворота "не отзываются".
@@ -3176,16 +3254,22 @@
         const nw = Math.max(4, Math.round(b.right - b.left));
         const nh = Math.max(4, Math.round(b.bottom - b.top));
         const src = blobResizeBaseCanvas;
-        const tmp = document.createElement('canvas');
-        tmp.width = nw;
-        tmp.height = nh;
-        tmp.getContext('2d').drawImage(src, 0, 0, src.width, src.height, 0, 0, nw, nh);
-        blobPickCanvas = tmp;
-        blobPickSourceCanvas = cloneCanvas(tmp);
-        applyBitmapShapeColorsFromSource();
+        if (!bitmapScaleScratch) bitmapScaleScratch = document.createElement('canvas');
+        if (bitmapScaleScratch.width !== nw || bitmapScaleScratch.height !== nh) {
+          bitmapScaleScratch.width = nw;
+          bitmapScaleScratch.height = nh;
+        }
+        const sc = bitmapScaleScratch.getContext('2d');
+        try {
+          sc.imageSmoothingEnabled = true;
+        } catch (e5) {}
+        sc.clearRect(0, 0, nw, nh);
+        sc.drawImage(src, 0, 0, src.width, src.height, 0, 0, nw, nh);
+        blobPickCanvas = bitmapScaleScratch;
+        // Перекраска из панели — один раз при отпускании мыши (см. endDraw), иначе каждый mousemove копирует все пиксели
       }
       drawPreviewShape(shapeKind, shapeStartX, shapeStartY, shapeEndX, shapeEndY, true);
-      compositeToMain();
+      scheduleCompositeToMain();
       return;
     }
 
@@ -3243,7 +3327,8 @@
       dctx.lineWidth = size;
       dctx.lineCap = 'round';
       if (tool === 'pen' && drawMode === 'brush') {
-        dctx.shadowBlur = size * 0.8;
+        // Сильный shadowBlur на каждом сегменте линии сильно тормозит 2D-контекст
+        dctx.shadowBlur = Math.min(14, size * 0.38);
         dctx.shadowColor = brushColor.value;
       }
       if (tool === 'pen' && drawMode === 'pencil') {
@@ -3259,11 +3344,11 @@
     }
     lastX = x;
     lastY = y;
-    compositeToMain();
+    scheduleCompositeToMain();
   }
 
   function isChildTheme() {
-    return appEl && (appEl.classList.contains('theme-child-soft') || appEl.classList.contains('theme-child-bright'));
+    return appEl && (appEl.classList.contains('theme-mimimitr') || appEl.classList.contains('theme-terra'));
   }
 
   function showSurpriseToast(msg, place) {
@@ -3298,6 +3383,15 @@
       resizeHandle = '';
       blobResizeBaseCanvas = null;
       isDrawing = false;
+      if (shapeKind === 'bitmap' && blobPickCanvas) {
+        var needSrc = !blobPickSourceCanvas ||
+          blobPickSourceCanvas.width !== blobPickCanvas.width ||
+          blobPickSourceCanvas.height !== blobPickCanvas.height;
+        if (needSrc) blobPickSourceCanvas = cloneCanvas(blobPickCanvas);
+        if (!bitmapFragmentPreserveSource) {
+          applyBitmapShapeColorsFromSource();
+        }
+      }
       drawPreviewShape(shapeKind, shapeStartX, shapeStartY, shapeEndX, shapeEndY, true);
       compositeToMain();
       if (shapePendingMove && ((tool === 'shape' && shapeKind !== 'curve' && shapeKind !== 'bitmap') || (tool === 'pick' && shapeKind === 'bitmap'))) updateShapeEditCursor(lastPointerX, lastPointerY);
@@ -3357,10 +3451,52 @@
       const { x, y } = getRelativeCoords(e);
       const x0 = Math.min(shapeStartX, x), x1 = Math.max(shapeStartX, x);
       const y0 = Math.min(shapeStartY, y), y1 = Math.max(shapeStartY, y);
+      const sx = Math.floor(x0);
+      const sy = Math.floor(y0);
+      const w = Math.max(1, Math.floor(x1 - x0));
+      const h = Math.max(1, Math.floor(y1 - y0));
+      const mode = getCutMode();
       const dctx = getDrawingContext();
-      dctx.clearRect(x0, y0, x1 - x0 || 1, y1 - y0 || 1);
-      clearPreview();
+      if (mode === 'erase') {
+        pushUndoState();
+        dctx.clearRect(sx, sy, w, h);
+      } else {
+        const src = dctx.getImageData(sx, sy, w, h);
+        blobPickCanvas = document.createElement('canvas');
+        blobPickCanvas.width = w;
+        blobPickCanvas.height = h;
+        blobPickCanvas.getContext('2d').putImageData(src, 0, 0);
+        blobPickSourceCanvas = cloneCanvas(blobPickCanvas);
+        blobResizeBaseCanvas = null;
+        bitmapFragmentPreserveSource = true;
+        shapeStartX = sx;
+        shapeStartY = sy;
+        shapeEndX = sx + w;
+        shapeEndY = sy + h;
+        shapeKind = 'bitmap';
+        shapePendingRotation = 0;
+        shapePendingMove = true;
+        shapePendingIsDuplicate = false;
+        shapeEditColor = brushColor ? brushColor.value : '#7c6ef6';
+        shapeEditStrokeColor = brushColor ? brushColor.value : '#4c1d95';
+        shapeEditStrokeWidth = Math.max(1, Math.min(24, parseInt(brushSize && brushSize.value, 10) || 2));
+        if (mode === 'move') {
+          pushUndoState();
+          dctx.clearRect(sx, sy, w, h);
+        }
+        tool = 'pick';
+        showShapeFixBar();
+        showShapeEditTools();
+        showShapeInstructionToast();
+      }
+      if (mode === 'erase') {
+        clearPreview();
+      } else {
+        // Сразу показать рамку/ручки на превью — иначе фрагмент «сливается» с картинкой, пока не сдвинуть мышь
+        drawPreviewShape(shapeKind, shapeStartX, shapeStartY, shapeEndX, shapeEndY, true);
+      }
       saveLayerCanvasesToFrame();
+      setToolActiveStates();
       compositeToMain();
       renderTimeline();
       scheduleSaveProject();
@@ -3371,8 +3507,13 @@
       hasShownFirstDrawSurprise = true;
       showSurpriseToast('Молодец!');
     }
+    var wasPenStroke = isDrawing && (tool === 'pen' || tool === 'eraser');
     isDrawing = false;
     saveLayerCanvasesToFrame();
+    if (wasPenStroke) {
+      flushCompositeToMain();
+      updateTimelineThumbForFrame(currentFrameIndex);
+    }
     scheduleSaveProject();
   }
 
@@ -3455,6 +3596,9 @@
   }
   function clearFillToolExtraPanelPosition() {
     if (!fillToolExtra) return;
+    if (fillToolExtraHomeParent && fillToolExtra.parentElement === document.body) {
+      fillToolExtraHomeParent.insertBefore(fillToolExtra, fillToolExtraHomeNextSibling);
+    }
     fillToolExtra.style.removeProperty('position');
     fillToolExtra.style.removeProperty('left');
     fillToolExtra.style.removeProperty('top');
@@ -3466,6 +3610,10 @@
     if (!toolFill || !fillToolExtra || fillToolExtra.classList.contains('hidden')) {
       clearFillToolExtraPanelPosition();
       return;
+    }
+    // Плавающая панель рендерится в body, чтобы не обрезаться контейнерами панели.
+    if (fillToolExtra.parentElement !== document.body) {
+      document.body.appendChild(fillToolExtra);
     }
     const r = toolFill.getBoundingClientRect();
     const margin = 10;
@@ -3517,18 +3665,21 @@
     if (tool === 'shape' && toolShapeMain) toolShapeMain.classList.add('active');
     if (tool === 'pick' && toolPick) toolPick.classList.add('active');
     if (btnPickScanAll) btnPickScanAll.classList.toggle('hidden', tool !== 'pick');
-    if (removeBgOptions) removeBgOptions.classList.toggle('hidden', tool !== 'removeBg');
+    if (removeBgOptions) removeBgOptions.classList.toggle('hidden', !(tool === 'removeBg' && removeBgOptionsOpen));
+    if (cutOptions) cutOptions.classList.toggle('hidden', tool !== 'cut');
     if (shapeFillStrokeBtn) shapeFillStrokeBtn.classList.toggle('active', shapeFillMode === 'stroke');
     if (shapeFillFillBtn) shapeFillFillBtn.classList.toggle('active', shapeFillMode === 'fill');
     if (tool === 'fill' && toolFill) toolFill.classList.add('active');
-    if (fillToolExtra) fillToolExtra.classList.toggle('hidden', tool !== 'fill');
-    if (tool === 'fill') {
+    if (fillToolExtra) fillToolExtra.classList.toggle('hidden', !(tool === 'fill' && fillToolExtraOpen));
+    if (tool === 'fill' && fillToolExtraOpen) {
       refreshFillGradientOptionsUi();
       schedulePositionFillToolExtra();
     } else {
+      if (tool !== 'fill') fillToolExtraOpen = false;
       clearFillToolExtraPanelPosition();
     }
     if (tool === 'removeBg' && toolRemoveBg) toolRemoveBg.classList.add('active');
+    if (tool !== 'removeBg') removeBgOptionsOpen = false;
     if (tool === 'cut' && toolCut) toolCut.classList.add('active');
     if (tool === 'eraser' && toolEraser) toolEraser.classList.add('active');
     if (tool === 'pipette' && toolPipette) toolPipette.classList.add('active');
@@ -3547,8 +3698,8 @@
     }
     redrawPickScanOverlayIfNeeded();
     if (toolShapeLabel) {
-      var shapeStroke = { rect: '\u25A1', ellipse: '\u25CB', line: '\u2215', triangle: '\u25B3', star: '\u2606', starVertical: '\u2726', starMany: '\u2734', heart: '\u2661', arrow: '\u2192', arrow3d: '\u27A4', polygon: '\u2B21', curve: '\u223F' };
-      var shapeFill = { rect: '\u25A0', ellipse: '\u25CF', line: '\u2215', triangle: '\u25B2', star: '\u2605', starVertical: '\u2726', starMany: '\u2734', heart: '\u2665', arrow: '\u2192', arrow3d: '\u27A4', polygon: '\u2B22', curve: '\u223F' };
+      var shapeStroke = { rect: '\u25A2', ellipse: '\u25EF', line: '\u2215', triangle: '\u25B3', star: '\u2606', starVertical: '\u2726', starMany: '\u2734', heart: '\u2661', arrow: '\u2192', arrow3d: '\u27A4', polygon: '\u2B21', curve: '\u223F' };
+      var shapeFill = { rect: '\u25A3', ellipse: '\u2B24', line: '\u2215', triangle: '\u25B2', star: '\u2605', starVertical: '\u2726', starMany: '\u2734', heart: '\u2665', arrow: '\u2192', arrow3d: '\u27A4', polygon: '\u2B22', curve: '\u223F' };
       var symbols = shapeFillMode === 'fill' ? shapeFill : shapeStroke;
       toolShapeLabel.textContent = symbols[shapeKind] || shapeStroke.rect;
     }
@@ -3618,14 +3769,24 @@
   }
   if (toolFill) {
     toolFill.addEventListener('click', function () {
-      tool = 'fill';
+      if (tool === 'fill') {
+        fillToolExtraOpen = !fillToolExtraOpen;
+      } else {
+        tool = 'fill';
+        fillToolExtraOpen = true;
+      }
       closeDropdowns();
       setToolActiveStates();
     });
   }
   if (toolRemoveBg) {
     toolRemoveBg.addEventListener('click', function () {
-      tool = 'removeBg';
+      if (tool === 'removeBg') {
+        removeBgOptionsOpen = !removeBgOptionsOpen;
+      } else {
+        tool = 'removeBg';
+        removeBgOptionsOpen = true;
+      }
       closeDropdowns();
       setToolActiveStates();
     });
@@ -3669,6 +3830,22 @@
   }
   document.addEventListener('click', function (ev) {
     if (!ev.target.closest('.tool-dropdown-wrap')) closeDropdowns();
+    if (
+      fillToolExtraOpen &&
+      !(toolFill && toolFill.contains(ev.target)) &&
+      !(fillToolExtra && fillToolExtra.contains(ev.target))
+    ) {
+      fillToolExtraOpen = false;
+      setToolActiveStates();
+    }
+    if (
+      removeBgOptionsOpen &&
+      !(toolRemoveBg && toolRemoveBg.contains(ev.target)) &&
+      !(removeBgOptions && removeBgOptions.contains(ev.target))
+    ) {
+      removeBgOptionsOpen = false;
+      setToolActiveStates();
+    }
   });
 
   initExpandedCanvasChannel();
@@ -3776,7 +3953,9 @@
   function refreshPendingShapePreview() {
     if (!shapePendingMove) return;
     if (shapeKind === 'bitmap' && blobPickCanvas && blobPickSourceCanvas) {
-      applyBitmapShapeColorsFromSource();
+      if (!bitmapFragmentPreserveSource) {
+        applyBitmapShapeColorsFromSource();
+      }
     }
     drawPreviewShape(shapeKind, shapeStartX, shapeStartY, shapeEndX, shapeEndY, true);
     compositeToMain();
@@ -3792,6 +3971,7 @@
     brushColor.addEventListener('change', syncPendingShapeColorFromBrush);
   }
   if (shapeEditStrokeBtn) shapeEditStrokeBtn.addEventListener('click', function () {
+    bitmapFragmentPreserveSource = false;
     shapeFillMode = 'stroke';
     if (shapeEditStrokeBtn) shapeEditStrokeBtn.classList.add('active');
     if (shapeEditFillBtn) shapeEditFillBtn.classList.remove('active');
@@ -3800,6 +3980,7 @@
     refreshPendingShapePreview();
   });
   if (shapeEditFillBtn) shapeEditFillBtn.addEventListener('click', function () {
+    bitmapFragmentPreserveSource = false;
     shapeFillMode = 'fill';
     if (shapeEditFillBtn) shapeEditFillBtn.classList.add('active');
     if (shapeEditStrokeBtn) shapeEditStrokeBtn.classList.remove('active');
@@ -3808,14 +3989,17 @@
     refreshPendingShapePreview();
   });
   if (shapeEditColorInput) shapeEditColorInput.addEventListener('input', function () {
+    bitmapFragmentPreserveSource = false;
     shapeEditColor = shapeEditColorInput.value;
     refreshPendingShapePreview();
   });
   if (shapeEditStrokeWidthInput) shapeEditStrokeWidthInput.addEventListener('input', function () {
+    bitmapFragmentPreserveSource = false;
     shapeEditStrokeWidth = Math.max(1, Math.min(24, parseInt(shapeEditStrokeWidthInput.value, 10) || 2));
     refreshPendingShapePreview();
   });
   if (shapeEditStrokeColorInput) shapeEditStrokeColorInput.addEventListener('input', function () {
+    bitmapFragmentPreserveSource = false;
     shapeEditStrokeColor = shapeEditStrokeColorInput.value;
     refreshPendingShapePreview();
   });
@@ -3870,6 +4054,7 @@
     var offset = 24;
     var savedKind = shapeKind, savedSx = shapeStartX, savedSy = shapeStartY, savedEx = shapeEndX, savedEy = shapeEndY, savedColor = shapeEditColor, savedFill = shapeFillMode, savedStrokeCol = shapeEditStrokeColor, savedStrokeW = shapeEditStrokeWidth;
     var blobClone = null;
+    var savedPreserveBitmap = bitmapFragmentPreserveSource;
     if (shapeKind === 'bitmap' && blobPickCanvas) blobClone = cloneCanvas(blobPickCanvas);
     commitPendingShape();
     shapeKind = savedKind;
@@ -3887,7 +4072,10 @@
       blobPickCanvas = blobClone;
       blobPickSourceCanvas = cloneCanvas(blobClone);
       shapeKind = 'bitmap';
-      applyBitmapShapeColorsFromSource();
+      bitmapFragmentPreserveSource = savedPreserveBitmap;
+      if (!bitmapFragmentPreserveSource) {
+        applyBitmapShapeColorsFromSource();
+      }
     }
     drawPreviewShape(shapeKind, shapeStartX, shapeStartY, shapeEndX, shapeEndY, true);
     compositeToMain();
@@ -3982,13 +4170,62 @@
     off.width = W;
     off.height = H;
     const octx = off.getContext('2d');
+    try {
+      octx.imageSmoothingEnabled = false;
+    } catch (eTL) {}
     octx.fillStyle = getCanvasBackgroundColor();
     octx.fillRect(0, 0, W, H);
+    // Как compositeToMain: каждый слой — отдельная текстура с альфой, не цепочка putImageData на один битмап
+    if (!timelineLayerScratch) timelineLayerScratch = document.createElement('canvas');
+    timelineLayerScratch.width = W;
+    timelineLayerScratch.height = H;
+    const sctx = timelineLayerScratch.getContext('2d');
+    try {
+      sctx.imageSmoothingEnabled = false;
+    } catch (eTLS) {}
     for (let i = 0; i < frame.layers.length; i++) {
       if (!frame.layers[i].visible) continue;
-      if (frame.layers[i].imageData) octx.putImageData(frame.layers[i].imageData, 0, 0);
+      const id = frame.layers[i].imageData;
+      if (!id || id.width !== W || id.height !== H) continue;
+      sctx.clearRect(0, 0, W, H);
+      try {
+        sctx.putImageData(id, 0, 0);
+      } catch (ePut) {
+        continue;
+      }
+      octx.drawImage(timelineLayerScratch, 0, 0);
     }
     return off;
+  }
+
+  /** Обновить одну миниатюру (после рисования без полной пересборки таймлайна). */
+  function updateTimelineThumbForFrame(frameIndex) {
+    if (!framesContainer || frameIndex < 0 || frameIndex >= frames.length) return;
+    const thumbs = framesContainer.querySelectorAll('.frame-thumb');
+    if (thumbs.length !== frames.length) {
+      renderTimeline();
+      return;
+    }
+    const thumb = thumbs[frameIndex];
+    if (!thumb) return;
+    let c = thumb.querySelector('canvas');
+    if (!c) {
+      renderTimeline();
+      return;
+    }
+    c.width = 80;
+    c.height = 45;
+    const tctx = c.getContext('2d');
+    try {
+      tctx.imageSmoothingEnabled = true;
+    } catch (eTT) {}
+    const off = getCompositeImageDataForFrame(frameIndex);
+    if (off) {
+      tctx.drawImage(off, 0, 0, W, H, 0, 0, 80, 45);
+    } else {
+      tctx.fillStyle = '#333';
+      tctx.fillRect(0, 0, 80, 45);
+    }
   }
 
   function renderTimeline() {
@@ -4012,6 +4249,20 @@
       framesContainer.appendChild(thumb);
     });
     frameCountEl.textContent = frames.length;
+  }
+
+  /** Без пересборки миниатюр — только подсветка кадра (для воспроизведения). */
+  function updateTimelineActiveOnly() {
+    if (!framesContainer) return;
+    const thumbs = framesContainer.querySelectorAll('.frame-thumb');
+    if (thumbs.length !== frames.length) {
+      renderTimeline();
+      return;
+    }
+    thumbs.forEach(function (thumb, i) {
+      thumb.classList.toggle('active', i === currentFrameIndex);
+    });
+    if (frameCountEl) frameCountEl.textContent = String(frames.length);
   }
 
   function updatePlayhead() {
@@ -4435,6 +4686,24 @@
     });
   }
 
+  /** Обновить галочки видимости и активный слой без пересоздания DOM (при смене кадра в плеере). */
+  function updateLayersListForCurrentFrameLite() {
+    if (!layersList) return;
+    const frame = frames[currentFrameIndex];
+    if (!frame) return;
+    const items = layersList.querySelectorAll('.layer-item');
+    if (items.length !== frame.layers.length) {
+      renderLayersList();
+      return;
+    }
+    items.forEach(function (div, i) {
+      const layer = frame.layers[i];
+      div.classList.toggle('active', i === currentLayerIndex);
+      const check = div.querySelector('input[type="checkbox"]');
+      if (check) check.checked = layer.visible;
+    });
+  }
+
   function addLayer() {
     const frame = frames[currentFrameIndex];
     if (!frame) return;
@@ -4539,8 +4808,8 @@
         currentFrameIndex = index;
         ensureLayerCanvases();
         compositeToMain();
-        renderTimeline();
-        renderLayersList();
+        updateTimelineActiveOnly();
+        updateLayersListForCurrentFrameLite();
         updatePlayhead();
         if (typeof updateAudioPlayhead === 'function') updateAudioPlayhead();
       }
@@ -4552,6 +4821,7 @@
   }
 
   function pause() {
+    var hadAnim = !!animationId;
     if (animationId) {
       cancelAnimationFrame(animationId);
       animationId = null;
@@ -4559,6 +4829,10 @@
     if (audioContextForPlay) {
       try { audioContextForPlay.close(); } catch (e) {}
       audioContextForPlay = null;
+    }
+    if (hadAnim) {
+      renderTimeline();
+      renderLayersList();
     }
   }
 

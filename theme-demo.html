@@ -85,8 +85,8 @@
       align-self: flex-start;
     }
     .theme-card .btn-pick:hover { opacity: 0.92; }
-    .theme-card[data-theme="theme-child-soft"] .btn-pick { background: #e07c5c; color: #fff; }
-    .theme-card[data-theme="theme-child-bright"] .btn-pick { background: #ffb347; color: #2d2a4a; }
+    .theme-card[data-theme="theme-mimimitr"] .btn-pick { background: #e07c5c; color: #fff; }
+    .theme-card[data-theme="theme-terra"] .btn-pick { background: #ffb347; color: #2d2a4a; }
     .theme-card[data-theme="theme-universal-warm"] .btn-pick { background: #c9a227; color: #1a1a1a; }
     .theme-card[data-theme="theme-universal-neutral"] .btn-pick { background: #6b9bd1; color: #fff; }
     .theme-card[data-theme="theme-strict-dark"] .btn-pick { background: #5c7cfa; color: #fff; }
@@ -119,13 +119,13 @@
       pointer-events: none;
     }
 
-    .theme-child-soft .preview-box { background: #f5f0eb; color: #3d3a36; }
-    .theme-child-soft .preview-bar { background: #fef6ed; }
-    .theme-child-soft .preview-btn { background: #e07c5c; color: #fff; }
+    .theme-mimimitr .preview-box { background: #f5f0eb; color: #3d3a36; }
+    .theme-mimimitr .preview-bar { background: #fef6ed; }
+    .theme-mimimitr .preview-btn { background: #e07c5c; color: #fff; }
 
-    .theme-child-bright .preview-box { background: #2d2a4a; color: #f0ede8; }
-    .theme-child-bright .preview-bar { background: #4a4670; }
-    .theme-child-bright .preview-btn { background: #ffb347; color: #2d2a4a; }
+    .theme-terra .preview-box { background: #2d2a4a; color: #f0ede8; }
+    .theme-terra .preview-bar { background: #4a4670; }
+    .theme-terra .preview-btn { background: #ffb347; color: #2d2a4a; }
 
     .theme-universal-warm .preview-box { background: #2c2825; color: #ebe8e4; }
     .theme-universal-warm .preview-bar { background: #45413c; }
@@ -164,31 +164,31 @@
     <p class="lead">На этой странице можно выбрать, как будет выглядеть редактор мультиков: цвета фона, кнопок и панелей. Ниже шесть вариантов. Нажми зелёную кнопку «Открыть редактор в этой теме» — откроется сам редактор с выбранным оформлением.</p>
 
     <div class="theme-list" id="theme-grid">
-      <div class="theme-card" data-theme="theme-child-soft">
-        <div class="theme-child-soft preview-box">
-          <span class="preview-caption">Пример: так будут выглядеть панели</span>
+      <div class="theme-card" data-theme="theme-mimimitr">
+        <div class="theme-mimimitr preview-box">
+          <span class="preview-caption">Пример: так будут выглядеть панели 🐱🐰</span>
           <div class="preview-bar"></div>
           <div class="preview-bar"></div>
           <div class="preview-btn">Кнопка</div>
         </div>
         <div class="theme-card-body">
-          <h3>Детская — мягкая <span class="current-badge" id="badge-child-soft" style="display:none;">выбрана</span></h3>
-          <p>Светлый фон, пастельные цвета, округлые формы. Уютно и спокойно.</p>
-          <a href="index.html" class="btn-pick" data-apply-theme="theme-child-soft">Открыть редактор в этой теме</a>
+          <h3>mimimitr <span class="current-badge" style="display:none;">выбрана</span></h3>
+          <p>Светлый фон, пастель, округлости — и милые зверята по краям экрана.</p>
+          <a href="index.html" class="btn-pick" data-apply-theme="theme-mimimitr">Открыть редактор в этой теме</a>
         </div>
       </div>
 
-      <div class="theme-card" data-theme="theme-child-bright">
-        <div class="theme-child-bright preview-box">
+      <div class="theme-card" data-theme="theme-terra">
+        <div class="theme-terra preview-box">
           <span class="preview-caption">Пример: так будут выглядеть панели</span>
           <div class="preview-bar"></div>
           <div class="preview-bar"></div>
           <div class="preview-btn">Кнопка</div>
         </div>
         <div class="theme-card-body">
-          <h3>Детская — яркая <span class="current-badge" id="badge-child-bright" style="display:none;">выбрана</span></h3>
-          <p>Тёмный фон, яркий акцент (оранжевый/жёлтый). Игровой настрой.</p>
-          <a href="index.html" class="btn-pick" data-apply-theme="theme-child-bright">Открыть редактор в этой теме</a>
+          <h3>terra <span class="current-badge" style="display:none;">выбрана</span></h3>
+          <p>Тёмный «космос», звёзды и яркий акцент — как планета Mult-terra.</p>
+          <a href="index.html" class="btn-pick" data-apply-theme="theme-terra">Открыть редактор в этой теме</a>
         </div>
       </div>
 
@@ -264,6 +264,8 @@
         });
       });
       var saved = localStorage.getItem(KEY);
+      var LEGACY = { 'theme-child-soft': 'theme-mimimitr', 'theme-child-bright': 'theme-terra' };
+      if (saved && LEGACY[saved]) saved = LEGACY[saved];
       if (saved) {
         document.querySelectorAll('.theme-card').forEach(function(card) {
           if (card.getAttribute('data-theme') === saved) {

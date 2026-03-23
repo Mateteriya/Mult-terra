@@ -50,6 +50,13 @@ body {
   margin-right: 0.5rem;
 }
 .toolbar-item.toolbar-title .toolbar-label { display: none; }
+/* Ряд зверят: виден только в теме mimimitr (themes.css) */
+.mimimitr-mascot-row {
+  display: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 .header h1,
 .toolbar-title h1 {
   margin: 0;
@@ -66,11 +73,34 @@ body {
 
 .toolbar-item.theme-switch {
   flex-direction: row;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.28rem;
   margin-left: auto;
+  min-width: 0;
 }
 .toolbar-item.theme-switch .toolbar-label { display: none; }
+.mimimitr-labels-wrap {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.18rem;
+  width: auto;
+  margin-top: 0;
+  min-width: 0;
+}
+.mimimitr-labels-wrap[hidden] {
+  display: none !important;
+}
+.mimimitr-labels-wrap .mimimitr-labels-caption {
+  display: none;
+}
+.toolbar-item.theme-switch #mimimitr-labels-select {
+  flex: 0 0 auto;
+  width: 78px;
+  min-width: 78px;
+  max-width: 78px;
+}
 .theme-label {
   font-size: 0.8rem;
   color: var(--text-dim);
@@ -78,15 +108,86 @@ body {
 }
 
 .toolbar-item.theme-switch #theme-select,
+.toolbar-item.theme-switch #mimimitr-labels-select,
 #theme-select {
-  padding: 0.2rem 0.5rem;
+  padding: 0.16rem 0.38rem;
   background: var(--surface2);
   border: 1px solid var(--border);
   color: var(--text);
   border-radius: var(--radius-sm);
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   cursor: pointer;
-  max-width: 180px;
+  max-width: 140px;
+}
+.toolbar-item.theme-switch #mimimitr-labels-select {
+  padding: 0.1rem 0.28rem;
+  font-size: 0.68rem;
+  line-height: 1.1;
+}
+.toolbar-item.theme-switch select.mini-native-hidden {
+  position: absolute !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 1px !important;
+  height: 1px !important;
+}
+.mini-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.mini-select-btn {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 0.72rem;
+  line-height: 1.1;
+  padding: 0.14rem 1.1rem 0.14rem 0.38rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mini-select[data-size="theme"] .mini-select-btn { width: 116px; }
+.mini-select[data-size="labels"] .mini-select-btn { width: 74px; }
+.mini-select-btn::after {
+  content: "▾";
+  position: absolute;
+  right: 0.36rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.65rem;
+  opacity: 0.8;
+}
+.mini-select-menu {
+  position: absolute;
+  top: calc(100% + 0.2rem);
+  left: 0;
+  z-index: 50;
+  min-width: 100%;
+  margin: 0;
+  padding: 0.2rem;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface2);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  display: none;
+}
+.mini-select.open .mini-select-menu { display: block; }
+.mini-select-option {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  width: 100%;
+  text-align: left;
+  padding: 0.28rem 0.42rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.72rem;
+}
+.mini-select-option:hover,
+.mini-select-option.is-active {
+  background: rgba(124, 110, 246, 0.16);
 }
 
 .theme-link {
@@ -285,6 +386,12 @@ body {
   overflow: visible;
 }
 
+/* Меню «Фигуры» не перекрывается кнопкой «Отменить» (она идёт в DOM после .tool-buttons) */
+.panel-left > .tool-buttons {
+  position: relative;
+  z-index: 2;
+}
+
 .tool-wrap {
   display: flex;
   flex-direction: column;
@@ -409,7 +516,7 @@ body {
   border: 2px solid var(--border);
   border-radius: var(--radius);
   box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-  z-index: 50;
+  z-index: 100;
   padding: 0.25rem;
   flex-direction: column;
   gap: 0.15rem;
@@ -1959,7 +2066,7 @@ body {
   line-height: 1.3;
 }
 
-/* Подсветка холста — неон (базовые тени для любых тем; в «Детская — яркая» переопределяется в themes.css) */
+/* Подсветка холста — неон (базовые тени; в теме terra переопределяется в themes.css) */
 .canvas-area.canvas-glow-purple { box-shadow: 0 0 0 1px var(--border), 0 0 16px rgba(168,85,247,0.65), 0 0 36px rgba(139,92,246,0.35); }
 .canvas-area.canvas-glow-white { box-shadow: 0 0 0 1px var(--border), 0 0 16px rgba(255,255,255,0.6), 0 0 36px rgba(255,255,255,0.3); }
 .canvas-area.canvas-glow-blue  { box-shadow: 0 0 0 1px var(--border), 0 0 16px rgba(100,180,255,0.65), 0 0 36px rgba(80,160,255,0.35); }
