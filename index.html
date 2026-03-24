@@ -177,9 +177,10 @@
           </span>
           <span class="tool-wrap tool-wrap-pick-pair">
             <button type="button" id="tool-pick" class="tool-btn" title="Рука: клик по рисунку — выделить область и перемещать/поворачивать как фигуру">Рука</button>
-            <button type="button" id="btn-pick-scan-all" class="tool-btn hidden" title="Показать все связные области непрозрачности на слое (если фигуры слились — это одна область)">🔍 Все области</button>
+            <button type="button" id="btn-pick-scan-all" class="tool-btn hidden" title="Показать на холсте все отдельные «островка» непрозрачности на текущем слое (рамки и номера). Нужно, чтобы понять, сколько кусков и куда кликать «Рукой». Слипшиеся фигуры = одна область.">🔍 Все пятна</button>
           </span>
         </div>
+        <p id="pick-tool-hint" class="pick-tool-hint hidden" role="status">Сделай <strong>клик по рисунку на холсте</strong> — выделится связная область (только <strong>текущий слой</strong>). Кнопка <strong>«Все пятна»</strong> — нарисовать на холсте рамки и номера всех отдельных «островков» непрозрачности (подсказка, куда кликать «Рукой»). После выделения — панель над холстом: «Зафиксировать» / «Отмена»; при желании — контур/заливка в блоке «Заливка».</p>
         <button type="button" id="btn-undo" class="action-btn" title="Вернуть последний штрих (рисунок или стирание)">Отменить</button>
 
         <div class="panel-section-header-row">
@@ -245,7 +246,7 @@
                 <div class="shape-edit-group shape-edit-group-frame" aria-label="Рамка">
                   <span class="shape-edit-group-title">Рамка</span>
                   <div class="shape-edit-group-inner">
-                    <input type="number" id="shape-edit-stroke-width" class="shape-edit-number" min="1" max="24" value="2" title="Толщина контура (для фигуры с заливкой)">
+                    <input type="number" id="shape-edit-stroke-width" class="shape-edit-number" min="1" max="50" value="2" title="Толщина контура; то же, что ползунок «Толщина линии» слева (при правке фигуры)">
                     <input type="color" id="shape-edit-stroke-color" class="shape-edit-color" title="Цвет контура (для фигуры с заливкой)" value="#4c1d95">
                   </div>
                 </div>
@@ -456,7 +457,12 @@
     </div>
   </div>
 
-  <div id="export-status" class="export-status hidden"></div>
+  <div id="export-status" class="export-status hidden" role="status" aria-live="polite">
+    <div class="export-status-inner">
+      <div class="export-status-msg" id="export-status-msg"></div>
+      <button type="button" class="toast-close-btn" id="export-status-close" aria-label="Закрыть" title="Закрыть">×</button>
+    </div>
+  </div>
   <div id="curve-instruction-toast" class="curve-instruction-toast hidden" aria-live="polite"></div>
   <div id="shape-instruction-toast" class="shape-instruction-toast hidden" aria-live="polite"></div>
 

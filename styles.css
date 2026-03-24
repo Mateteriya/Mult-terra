@@ -44,6 +44,9 @@ body {
   padding: 0.2rem 1rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
+  position: relative;
+  z-index: 200;
+  overflow: visible;
 }
 
 .toolbar-item.toolbar-title {
@@ -78,6 +81,8 @@ body {
   gap: 0.18rem;
   margin-left: auto;
   min-width: 0;
+  position: relative;
+  z-index: 2;
 }
 .toolbar-item.theme-switch .toolbar-label { display: none; }
 .mimimitr-labels-wrap {
@@ -173,6 +178,18 @@ body {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
   display: none;
 }
+/* Справа в шапке: не уезжать за край экрана, шире кнопки для длинных названий тем */
+.toolbar-item.theme-switch .mini-select-menu,
+.mimimitr-labels-wrap .mini-select-menu {
+  left: auto;
+  right: 0;
+  min-width: max(100%, 11.5rem);
+  max-width: min(22rem, calc(100vw - 1rem));
+}
+.toolbar-item.theme-switch .mini-select-option,
+.mimimitr-labels-wrap .mini-select-option {
+  overflow-wrap: anywhere;
+}
 .mini-select.open .mini-select-menu { display: block; }
 .mini-select-option {
   border: 0;
@@ -207,6 +224,7 @@ body {
   align-items: center;
   gap: 0.2rem 0.5rem;
   margin-top: 0;
+  overflow: visible;
 }
 
 .toolbar-item {
@@ -593,6 +611,21 @@ body {
   justify-content: center;
   gap: 0.25rem;
   min-width: 5.5rem;
+}
+
+/* Подсказка под инструментами, пока выбрана «Рука» и фрагмент ещё не выделен */
+.pick-tool-hint {
+  margin: 0.35rem 0 0.5rem;
+  padding: 0.45rem 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--text-dim, #666);
+  background: var(--surface2, rgba(0, 0, 0, 0.04));
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.pick-tool-hint.hidden {
+  display: none;
 }
 
 /* Убрать фон: допуск + режим под кнопкой */
@@ -1451,7 +1484,7 @@ body {
   position: fixed;
   left: 1rem;
   right: auto;
-  top: 30%;
+  top: 18%;
   transform: translateY(-50%);
   max-width: 300px;
   z-index: 1001;
@@ -1482,7 +1515,7 @@ body {
   max-width: 300px;
   font-size: 0.95rem;
   line-height: 1.35;
-  padding: 0.85rem 1rem;
+  padding: 0.85rem 2rem 0.85rem 1rem;
   animation: surprise-pop-left 0.35s ease;
   border: 2px solid rgba(124, 110, 246, 0.8);
   background: linear-gradient(145deg, rgba(60, 40, 120, 0.9) 0%, rgba(80, 50, 150, 0.85) 100%);
@@ -2198,7 +2231,7 @@ body {
   line-height: 1.22;
   font-weight: 900;
   letter-spacing: 0.01em;
-  padding: 1.35rem 1.9rem;
+  padding: 1.35rem 2.4rem 1.35rem 1.9rem;
   border-width: 3px;
   border-style: solid;
   border-color: rgba(255, 255, 255, 0.76);
@@ -3076,11 +3109,57 @@ body {
   left: 50%;
   transform: translateX(-50%);
   padding: 0.75rem 1.25rem;
+  padding-right: 2.25rem;
   background: var(--surface2);
   border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.4);
   z-index: 1000;
+}
+
+.export-status-inner {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.export-status-msg {
+  flex: 1;
+  min-width: 0;
+}
+
+.export-status .toast-close-btn {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  margin: 0;
+  padding: 0.1rem 0.35rem;
+  line-height: 1;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: inherit;
+  opacity: 0.75;
+  border: none;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.export-status .toast-close-btn:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.export-status.surprise .toast-close-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.export-status.surprise .toast-close-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .export-status.hidden {
@@ -3096,7 +3175,7 @@ body {
   transform: translate(-50%, -50%);
   font-size: 1.1rem;
   font-weight: 700;
-  padding: 1rem 1.5rem;
+  padding: 1rem 2.25rem 1rem 1.5rem;
   border-radius: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: rgba(20, 25, 35, 0.72);
@@ -3152,7 +3231,7 @@ body {
   max-width: 300px;
   font-size: 0.95rem;
   line-height: 1.35;
-  padding: 0.85rem 1rem;
+  padding: 0.85rem 2rem 0.85rem 1rem;
   animation: surprise-pop-left 0.35s ease;
   border: 2px solid rgba(0, 229, 255, 0.8);
   background: linear-gradient(145deg, rgba(0, 100, 150, 0.9) 0%, rgba(100, 50, 180, 0.85) 100%);

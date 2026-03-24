@@ -37,6 +37,7 @@
   const toolPipette = document.getElementById('tool-pipette');
   const toolPick = document.getElementById('tool-pick');
   const btnPickScanAll = document.getElementById('btn-pick-scan-all');
+  const pickToolHintEl = document.getElementById('pick-tool-hint');
   const removeBgOptions = document.getElementById('remove-bg-options');
   const cutOptions = document.getElementById('cut-options');
   const removeBgToleranceInput = document.getElementById('remove-bg-tolerance');
@@ -64,6 +65,25 @@
   const btnExportGif = document.getElementById('btn-export-gif');
   const btnExportVideo = document.getElementById('btn-export-video');
   const exportStatus = document.getElementById('export-status');
+  const exportStatusMsg = document.getElementById('export-status-msg');
+  let exportStatusHideTimer = null;
+  function clearExportStatusHideTimer() {
+    if (exportStatusHideTimer) {
+      clearTimeout(exportStatusHideTimer);
+      exportStatusHideTimer = null;
+    }
+  }
+  function dismissExportStatusToast() {
+    clearExportStatusHideTimer();
+    if (exportStatus) exportStatus.classList.add('hidden');
+  }
+  function scheduleExportStatusHide(ms) {
+    clearExportStatusHideTimer();
+    exportStatusHideTimer = setTimeout(function () {
+      exportStatusHideTimer = null;
+      if (exportStatus) exportStatus.classList.add('hidden');
+    }, ms);
+  }
   const correctionPanel = document.getElementById('correction-panel');
   const rotateAngleInput = document.getElementById('rotate-angle');
   const btnApplyRotate = document.getElementById('btn-apply-rotate');
@@ -166,6 +186,9 @@
   let resizeHandle = ''; // 'nw'|'n'|'ne'|'e'|'se'|'s'|'sw'|'w'|'heartDip'|'rotate'
   let moveStartMouseX = 0, moveStartMouseY = 0, moveStartShapeStartX = 0, moveStartShapeStartY = 0, moveStartShapeEndX = 0, moveStartShapeEndY = 0;
   let lastPointerX = 0, lastPointerY = 0;
+  /** Указатель над холстом — чтобы убрать кольцо кисти при mouseleave */
+  let canvasPointerInside = false;
+  let overlayPreviewRaf = null;
   let shapeHeartDip = 0.1; // смещение внутреннего уголка сердца по вертикали (в долях sy); >0 — ниже
   /** Выделенный с холста фрагмент (инструмент «Рука»), как мини-холст */
   let blobPickCanvas = null;
@@ -176,6 +199,7 @@
   let bitmapFragmentPreserveSource = false;
   /** Результат «Найти все области» на текущем слое (связные по α); только подсказка-оверлей */
   let pickScanRegions = [];
+  const SHAPE_EDIT_STROKE_WIDTH_MAX = 50;
   const SHAPE_HANDLE_R = 6;
   const SHAPE_CLOSE_BTN_R = 12; // зона клика по крестику «убрать клон»
   const SHAPE_COMPASS_ARM = 44; // ручка поворота над фигурой (как в офисных редакторах)
@@ -455,7 +479,7 @@
       shapeEditColor: typeof shapeEditColor === 'string' ? shapeEditColor : (brushColor ? brushColor.value : '#7c6ef6'),
       shapeEditOpacity: Math.max(0, Math.min(1, Number(shapeEditOpacity) || 1)),
       shapeEditStrokeColor: typeof shapeEditStrokeColor === 'string' ? shapeEditStrokeColor : '#4c1d95',
-      shapeEditStrokeWidth: Math.max(1, Math.min(24, parseInt(shapeEditStrokeWidth, 10) || 2)),
+      shapeEditStrokeWidth: Math.max(1, Math.min(SHAPE_EDIT_STROKE_WIDTH_MAX, parseInt(shapeEditStrokeWidth, 10) || 2)),
       shapeGradientEnabled: !!(shapeGradientEnableInput && shapeGradientEnableInput.checked),
       shapeGradientColor2: shapeGradientColor2Input ? shapeGradientColor2Input.value : '#fbcfe8',
       fillToolGradient: !!(fillGradientEnableInput && fillGradientEnableInput.checked),
@@ -862,6 +886,58 @@
     }
   }
 
+  /** Расширить маску выделения «Руки» на 1–2 px: захватить антиалиас контура, иначе фрагмент визуально «обрезан». */
+  function expandPickVisitedMaskForAntialias(visited, data, passes) {
+    const p = passes != null ? passes : 2;
+    const minA = 8;
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (let pass = 0; pass < p; pass++) {
+      const add = new Uint8Array(W * H);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const vi = y * W + x;
+          if (visited[vi]) continue;
+          if (data[vi * 4 + 3] < minA) continue;
+          let nbr = false;
+          for (let d = 0; d < 4; d++) {
+            const nx = x + dirs[d][0];
+            const ny = y + dirs[d][1];
+            if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+            if (visited[ny * W + nx]) {
+              nbr = true;
+              break;
+            }
+          }
+          if (nbr) add[vi] = 1;
+        }
+      }
+      for (let i = 0; i < W * H; i++) {
+        if (add[i]) visited[i] = 1;
+      }
+    }
+  }
+
+  function recomputeVisitedBounds(visited) {
+    let minX = W,
+      minY = H,
+      maxX = 0,
+      maxY = 0;
+    let any = false;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const vi = y * W + x;
+        if (!visited[vi]) continue;
+        any = true;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+    if (!any) return null;
+    return { minX, minY, maxX, maxY };
+  }
+
   /** Цвет «заплатки» на месте выреза: доминирующий оттенок среди соседей снаружи (не среднее по фигуре под звездой). */
   function computePickHoleMatteRGBA(visited, data) {
     const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1048,15 +1124,19 @@
     const fillColor = colorOverride != null ? colorOverride : brushColor.value;
     const strokeColor = strokeColorOverride != null ? strokeColorOverride : fillColor;
     const lw = strokeWidthOverride != null ? Math.max(1, strokeWidthOverride) : Math.max(1, parseInt(brushSize.value, 10) || 4);
+    /* Непрозрачность кисти (панель слева) × слайдер заливки фигуры над холстом — как у штриха кисти */
+    const brushOp = getBrushOpacity();
+    const shapeEditOp = Math.max(0, Math.min(1, Number(shapeEditOpacity) || 1));
+    const shapeOp = brushOp * shapeEditOp;
     dctx.lineWidth = lw;
-    dctx.strokeStyle = strokeColor;
+    dctx.strokeStyle = withAlpha(strokeColor, shapeOp);
     dctx.lineCap = 'round';
     dctx.lineJoin = 'round';
     const x = Math.min(x0, x1), w = Math.abs(x1 - x0), y = Math.min(y0, y1), h = Math.abs(y1 - y0);
     const cx = x + w / 2, cy = y + h / 2;
     function applyLinearGradientFill() {
       if (strokeOnly) return;
-      const fillAlpha = Math.max(0, Math.min(1, Number(shapeEditOpacity) || 1));
+      const fillAlpha = shapeOp;
       const gEn = shapeGradientEnableInput && shapeGradientEnableInput.checked;
       const g2 = shapeGradientColor2Input && shapeGradientColor2Input.value;
       if (gEn && g2 && /^#[0-9a-fA-F]{6}$/i.test(g2)) {
@@ -1822,7 +1902,9 @@
     hideShapeFixBar();
     hideShapeInstructionToast();
     hideShapeCompassTooltip();
+    dismissExportStatusToast();
     setCanvasCursor();
+    setToolActiveStates();
   }
 
   function drawPreviewShape(kind, x0, y0, x1, y1, showHandles) {
@@ -1956,7 +2038,7 @@
     if (showHandles && shapeEditColor) {
       var effectiveFillMode = (kind === 'line' && shapeFillMode === 'fillOnly') ? 'stroke' : shapeFillMode;
       var strokeCol = effectiveFillMode === 'fill' ? shapeEditStrokeColor : (effectiveFillMode === 'fillOnly' ? 'rgba(0,0,0,0)' : null);
-      var strokeW = effectiveFillMode === 'fill' ? shapeEditStrokeWidth : (effectiveFillMode === 'fillOnly' ? 1 : null);
+      var strokeW = effectiveFillMode === 'fill' ? shapeEditStrokeWidth : (effectiveFillMode === 'fillOnly' ? 1 : shapeEditStrokeWidth);
       drawShapePath(pctx, kind, x0, y0, x1, y1, effectiveFillMode === 'stroke', shapeEditColor, strokeCol, strokeW);
     } else {
       pctx.strokeStyle = 'rgba(124, 110, 246, 0.9)';
@@ -1966,7 +2048,7 @@
       pctx.setLineDash([]);
     }
     if (applyRot && showHandles && rotAlign > 0.004) {
-      var baseLw = shapeFillMode === 'fill' ? shapeEditStrokeWidth : Math.max(1, parseInt(brushSize.value, 10) || 4);
+      var baseLw = shapeFillMode === 'fill' || shapeFillMode === 'stroke' ? shapeEditStrokeWidth : Math.max(1, parseInt(brushSize.value, 10) || 4);
       pctx.save();
       var ra = rotAlign;
       var blurPow = Math.pow(ra, 1.35);
@@ -2118,7 +2200,7 @@
     } else {
       var effectiveFillModeCommit = (kindCommit === 'line' && shapeFillMode === 'fillOnly') ? 'stroke' : shapeFillMode;
       var strokeCol = effectiveFillModeCommit === 'fill' ? shapeEditStrokeColor : (effectiveFillModeCommit === 'fillOnly' ? 'rgba(0,0,0,0)' : null);
-      var strokeW = effectiveFillModeCommit === 'fill' ? shapeEditStrokeWidth : (effectiveFillModeCommit === 'fillOnly' ? 1 : null);
+      var strokeW = effectiveFillModeCommit === 'fill' ? shapeEditStrokeWidth : (effectiveFillModeCommit === 'fillOnly' ? 1 : shapeEditStrokeWidth);
       drawShapePath(dctx, kindCommit, shapeStartX, shapeStartY, shapeEndX, shapeEndY, effectiveFillModeCommit === 'stroke', shapeEditColor, strokeCol, strokeW);
     }
     dctx.restore();
@@ -2142,7 +2224,9 @@
     hideShapeFixBar();
     hideShapeInstructionToast();
     hideShapeCompassTooltip();
-    redrawPickScanOverlayIfNeeded();
+    dismissExportStatusToast();
+    paintCanvasPreviewOverlays();
+    setToolActiveStates();
   }
 
   function drawCurvePath(dctx, x0, y0, x1, y1, c1x, c1y, c2x, c2y, c3x, c3y) {
@@ -2256,6 +2340,7 @@
     hideCurveApplyBar();
     hideCurveInstructionToast();
     if (curveApplyBar) curveApplyBar.classList.remove('need-action');
+    dismissExportStatusToast();
   }
 
   function commitCurveAndReset() {
@@ -2288,6 +2373,7 @@
     compositeToMain();
     renderTimeline();
     scheduleSaveProject();
+    dismissExportStatusToast();
   }
 
   function createEmptyImageData() {
@@ -2651,7 +2737,7 @@
       if (!frame.layers[i].visible) continue;
       ctx.drawImage(layerCanvases[i], 0, 0);
     }
-    redrawPickScanOverlayIfNeeded();
+    paintCanvasPreviewOverlays();
     // toDataURL в broadcast — очень тяжёлый; во время штриха не шлём превью во вторую вкладку
     if (!isDrawing) {
       broadcastExpandedCanvasFrame(false);
@@ -2674,13 +2760,88 @@
     });
   }
 
-  /** Рамки найденных областей на canvas-preview (не трогать во время правки фигуры/руки). */
-  function redrawPickScanOverlayIfNeeded() {
+  /** Превью на canvas-preview: скан «Руки» или кольцо размера кисти/ластика (не трогать во время фигуры/кривой/вырезания). */
+  function isCanvasPreviewHeldByTransientDrawing() {
+    if (tool === 'shape' && shapeKind === 'curve' && curveState !== '') return true;
+    if (tool === 'shape' && isDrawing) return true;
+    if (tool === 'cut' && isDrawing) return true;
+    return false;
+  }
+
+  function getBrushCursorRadiusPx() {
+    let size = Math.max(1, parseInt(brushSize && brushSize.value, 10) || 4);
+    if (tool === 'pen' && drawMode === 'pen') size = Math.max(1, Math.floor(size * 0.5));
+    return size / 2;
+  }
+
+  function shouldShowBrushCursorRing() {
+    if (!canvasPreview) return false;
+    if (hasActiveExpandedCanvasLock()) return false;
+    if (!(tool === 'pen' || tool === 'eraser')) return false;
+    if (canvasSpaceKeyDown || canvasViewportPanning) return false;
+    if (!canvasPointerInside) return false;
+    const r = getBrushCursorRadiusPx();
+    const x = lastPointerX;
+    const y = lastPointerY;
+    if (x < -r - 2 || x > W + r + 2 || y < -r - 2 || y > H + r + 2) return false;
+    return true;
+  }
+
+  function drawBrushCursorRing(pctx) {
+    const x = lastPointerX;
+    const y = lastPointerY;
+    const r = getBrushCursorRadiusPx();
+    if (r < 0.25) return;
+    pctx.save();
+    pctx.beginPath();
+    pctx.arc(x, y, r, 0, Math.PI * 2);
+    if (tool === 'eraser') {
+      pctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+      pctx.fill();
+      pctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      pctx.lineWidth = 2;
+      pctx.setLineDash([5, 4]);
+      pctx.stroke();
+      pctx.setLineDash([]);
+      pctx.strokeStyle = 'rgba(25, 30, 42, 0.78)';
+      pctx.lineWidth = 1;
+      pctx.stroke();
+    } else {
+      const hex = brushColor && brushColor.value ? brushColor.value : '#7c6ef6';
+      const rgb = hexToRgba(hex);
+      const op = getBrushOpacity();
+      pctx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (op * 0.2) + ')';
+      pctx.fill();
+      pctx.strokeStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + Math.min(1, op * 0.9 + 0.15) + ')';
+      pctx.lineWidth = 1.5;
+      pctx.stroke();
+      pctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.38 + op * 0.28) + ')';
+      pctx.lineWidth = 1;
+      pctx.stroke();
+    }
+    pctx.restore();
+  }
+
+  function paintCanvasPreviewOverlays() {
     if (!canvasPreview || shapePendingMove) return;
+    if (isCanvasPreviewHeldByTransientDrawing()) return;
     const pctx = canvasPreview.getContext('2d');
     pctx.clearRect(0, 0, W, H);
-    if (tool !== 'pick' || pickScanRegions.length === 0) return;
-    drawPickScanRectsOn(pctx);
+    if (tool === 'pick' && pickScanRegions.length > 0) {
+      drawPickScanRectsOn(pctx);
+      return;
+    }
+    if (shouldShowBrushCursorRing()) {
+      drawBrushCursorRing(pctx);
+    }
+  }
+
+  function schedulePaintCanvasPreviewOverlays() {
+    if (overlayPreviewRaf != null) return;
+    overlayPreviewRaf = requestAnimationFrame(function () {
+      overlayPreviewRaf = null;
+      paintCanvasPreviewOverlays();
+    });
   }
 
   function drawPickScanRectsOn(pctx) {
@@ -2702,45 +2863,117 @@
   }
 
   /**
-   * Все связные области непрозрачности на слое (4-соседство). max ~600 областей.
-   * Это не «исходные векторные фигуры»: соприкосновения и слитые пятна = одна область.
+   * Все связные области непрозрачности на слое (4-соседство), max ~600. Порциями через rAF, чтобы не блокировать UI.
    */
-  function scanAllAlphaRegionsOnLayer(layerCtx, minAlpha, minArea) {
-    const idata = layerCtx.getImageData(0, 0, W, H);
+  function scanAllAlphaRegionsOnLayerAsync(layerCtx, minAlpha, minArea, onDone) {
+    let idata;
+    try {
+      idata = layerCtx.getImageData(0, 0, W, H);
+    } catch (eScan) {
+      onDone([]);
+      return;
+    }
     const data = idata.data;
     const seen = new Uint8Array(W * H);
     const out = [];
     const MAX_REGIONS = 600;
     const MIN_AREA = minArea != null ? minArea : 12;
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const idx = y * W + x;
-        if (seen[idx]) continue;
-        if (data[idx * 4 + 3] < minAlpha) continue;
-        const stack = [[x, y]];
-        let minX = x, maxX = x, minY = y, maxY = y;
-        let count = 0;
-        while (stack.length) {
-          const c = stack.pop();
-          const cx = c[0], cy = c[1];
-          const i = cy * W + cx;
-          if (seen[i]) continue;
-          if (data[i * 4 + 3] < minAlpha) continue;
-          seen[i] = 1;
-          count++;
-          if (cx < minX) minX = cx;
-          if (cx > maxX) maxX = cx;
-          if (cy < minY) minY = cy;
-          if (cy > maxY) maxY = cy;
-          stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+    const FLOOD_BUDGET = 16000;
+    let y = 0;
+    let x = 0;
+    let flood = null;
+
+    function finishRegion() {
+      if (flood.count >= MIN_AREA) {
+        out.push({ minX: flood.minX, minY: flood.minY, maxX: flood.maxX, maxY: flood.maxY, count: flood.count });
+      }
+      flood = null;
+      if (out.length >= MAX_REGIONS) {
+        onDone(out);
+        return true;
+      }
+      x++;
+      if (x >= W) {
+        x = 0;
+        y++;
+      }
+      return false;
+    }
+
+    function drainFlood() {
+      const stack = flood.stack;
+      let ops = 0;
+      while (stack.length && ops < FLOOD_BUDGET) {
+        const c = stack.pop();
+        const cx = c[0];
+        const cy = c[1];
+        const i = cy * W + cx;
+        if (seen[i]) continue;
+        if (data[i * 4 + 3] < minAlpha) continue;
+        seen[i] = 1;
+        flood.count++;
+        if (cx < flood.minX) flood.minX = cx;
+        if (cx > flood.maxX) flood.maxX = cx;
+        if (cy < flood.minY) flood.minY = cy;
+        if (cy > flood.maxY) flood.maxY = cy;
+        stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+        ops++;
+      }
+      if (stack.length) {
+        requestAnimationFrame(drainFlood);
+        return;
+      }
+      if (finishRegion()) return;
+      scanStep();
+    }
+
+    function scanStep() {
+      if (flood) {
+        drainFlood();
+        return;
+      }
+      const t0 = performance.now();
+      while (y < H) {
+        while (x < W) {
+          const idx = y * W + x;
+          if (seen[idx]) {
+            x++;
+            if (performance.now() - t0 > 14) {
+              requestAnimationFrame(scanStep);
+              return;
+            }
+            continue;
+          }
+          if (data[idx * 4 + 3] < minAlpha) {
+            x++;
+            if (performance.now() - t0 > 14) {
+              requestAnimationFrame(scanStep);
+              return;
+            }
+            continue;
+          }
+          flood = {
+            stack: [[x, y]],
+            minX: x,
+            maxX: x,
+            minY: y,
+            maxY: y,
+            count: 0
+          };
+          requestAnimationFrame(drainFlood);
+          return;
         }
-        if (count >= MIN_AREA) {
-          out.push({ minX, minY, maxX, maxY, count });
-          if (out.length >= MAX_REGIONS) return out;
+        x = 0;
+        y++;
+        if (performance.now() - t0 > 14) {
+          requestAnimationFrame(scanStep);
+          return;
         }
       }
+      onDone(out);
     }
-    return out;
+
+    requestAnimationFrame(scanStep);
   }
 
   function runPickScanAllRegions() {
@@ -2748,14 +2981,29 @@
       if (shapePendingMove) showSurpriseToast('Сначала нажми <strong>«Зафиксировать»</strong> или <strong>«Отмена»</strong> для текущего выделения.', 'shape-left');
       return;
     }
+    if (btnPickScanAll) btnPickScanAll.disabled = true;
+    showSurpriseToast(
+      '<strong>Что делает кнопка:</strong> на <strong>текущем слое</strong> ищутся все отдельные «островка» непрозрачности; на холсте появятся <strong>рамки и номера</strong> — так видно, сколько кусков и куда кликать «Рукой». Слипшиеся фигуры = одна область. На большом холсте подсчёт идёт по шагам, окно не должно «замирать».',
+      'shape-left'
+    );
     const layerCtx = getDrawingContext();
-    pickScanRegions = scanAllAlphaRegionsOnLayer(layerCtx, 18, 12);
-    redrawPickScanOverlayIfNeeded();
-    var n = pickScanRegions.length;
-    var msg = 'На текущем слое найдено <strong>' + n + '</strong> отдельных «островков» по непрозрачности. ';
-    if (n >= 600) msg += '<strong>Лимит 600</strong> — очень много мелочи. ';
-    msg += 'Если фигуры <strong>соприкасаются</strong> или слились в одно пятно — это <strong>одна</strong> область. Разделить перемешанные цвета без отдельных слоёв нельзя.';
-    showSurpriseToast(msg, 'shape-left');
+    window.setTimeout(function () {
+      requestAnimationFrame(function () {
+        scanAllAlphaRegionsOnLayerAsync(layerCtx, 18, 12, function (regions) {
+          try {
+            pickScanRegions = regions;
+            compositeToMain();
+            var n = pickScanRegions.length;
+            var msg = 'Готово: на слое <strong>' + n + '</strong> отдельных «островков» по непрозрачности (см. номера на холсте). ';
+            if (n >= 600) msg += '<strong>Лимит 600</strong> — очень много мелочи. ';
+            msg += 'Если фигуры <strong>соприкасаются</strong> — это <strong>одна</strong> область.';
+            showSurpriseToast(msg, 'shape-left');
+          } finally {
+            if (btnPickScanAll) btnPickScanAll.disabled = false;
+          }
+        });
+      });
+    }, 0);
   }
 
   function getDrawingContext() {
@@ -2801,7 +3049,7 @@
     return { visited, data, idata, minX, minY, maxX, maxY, count };
   }
 
-  /** Связная область по сходству соседних RGB (вдоль градиента), для «Руки» на слое с плоским фоном. */
+  /** Связная область по цвету точки клика (допуск к seed RGB), 4-соседство. Иначе заливка «ползёт» по градиенту/антиалиасингу на весь фон. */
   function floodFillColorIslandRelativeRgbSq(layerCtx, sx, sy, relTolSq, minAlpha, minArea, maxCount) {
     sx = Math.floor(sx);
     sy = Math.floor(sy);
@@ -2810,6 +3058,7 @@
     const data = idata.data;
     const si = (sy * W + sx) * 4;
     if (data[si + 3] < minAlpha) return null;
+    const sr = data[si], sg = data[si + 1], sb = data[si + 2];
     const visited = new Uint8Array(W * H);
     const stack = [[sx, sy]];
     visited[sy * W + sx] = 1;
@@ -2826,7 +3075,6 @@
       if (x > maxX) maxX = x;
       if (y < minY) minY = y;
       if (y > maxY) maxY = y;
-      const cr = data[di], cg = data[di + 1], cb = data[di + 2];
       [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].forEach(function (nb) {
         const nx = nb[0], ny = nb[1];
         if (nx < 0 || nx >= W || ny < 0 || ny >= H) return;
@@ -2834,7 +3082,7 @@
         if (visited[ni]) return;
         const nidx = ni * 4;
         if (data[nidx + 3] < minAlpha) return;
-        const dr = data[nidx] - cr, dg = data[nidx + 1] - cg, db = data[nidx + 2] - cb;
+        const dr = data[nidx] - sr, dg = data[nidx + 1] - sg, db = data[nidx + 2] - sb;
         if (dr * dr + dg * dg + db * db > relTolSq) return;
         visited[ni] = 1;
         stack.push([nx, ny]);
@@ -2857,8 +3105,13 @@
     if (alphaTooBig) hitA = null;
     const hitC = floodFillColorIslandRelativeRgbSq(layerCtx, px, py, relTol, 18, 8, maxIsland);
     let hit = null;
-    if (hitA && hitC && hitA.count > pixels * 0.12 && hitC.count < hitA.count * 0.52) {
-      hit = hitC;
+    if (hitA && hitC) {
+      /* Цветовой остров заметно меньше альфа-связного — типично фигура на сплошном непрозрачном фоне (один alpha-компонент). */
+      if (hitC.count < hitA.count * 0.78) {
+        hit = hitC;
+      } else {
+        hit = hitA;
+      }
     } else if (hitA) {
       hit = hitA;
     } else {
@@ -2873,14 +3126,24 @@
       return;
     }
     pickScanRegions = [];
-    redrawPickScanOverlayIfNeeded();
-    bitmapFragmentPreserveSource = false;
+    paintCanvasPreviewOverlays();
+    /* Как при вырезании «перенести»: сохраняем исходные цвета фрагмента; перекраска — только после выбора Контур/Заливка в панели */
+    bitmapFragmentPreserveSource = true;
     pushUndoState();
     const visited = hit.visited;
     const data = hit.data;
     const idata = hit.idata;
+    expandPickVisitedMaskForAntialias(visited, data, 2);
+    const b = recomputeVisitedBounds(visited);
+    if (!b) {
+      showSurpriseToast('Не удалось построить область выделения.', 'shape-left');
+      return;
+    }
     const holeMatte = computePickHoleMatteRGBA(visited, data);
-    const minX = hit.minX, minY = hit.minY, maxX = hit.maxX, maxY = hit.maxY;
+    const minX = b.minX,
+      minY = b.minY,
+      maxX = b.maxX,
+      maxY = b.maxY;
     const bw = maxX - minX + 1;
     const bh = maxY - minY + 1;
     blobPickCanvas = document.createElement('canvas');
@@ -2918,14 +3181,14 @@
     blobResizeBaseCanvas = null;
     shapeEditColor = brushColor ? brushColor.value : '#7c6ef6';
     shapeEditStrokeColor = brushColor ? brushColor.value : '#4c1d95';
-    shapeEditStrokeWidth = Math.max(1, Math.min(24, parseInt(brushSize && brushSize.value, 10) || 2));
+    shapeEditStrokeWidth = Math.max(1, Math.min(SHAPE_EDIT_STROKE_WIDTH_MAX, parseInt(brushSize && brushSize.value, 10) || 2));
     blobPickSourceCanvas = cloneCanvas(blobPickCanvas);
-    applyBitmapShapeColorsFromSource();
     showShapeFixBar();
     showShapeEditTools();
     showShapeInstructionToast();
     drawPreviewShape(shapeKind, shapeStartX, shapeStartY, shapeEndX, shapeEndY, true);
     compositeToMain();
+    setToolActiveStates();
   }
 
   function rgbToHex(r, g, b) {
@@ -3397,7 +3660,13 @@
       return;
     }
 
-    if (tool === 'pipette' || !isDrawing) return;
+    /* Кольцо кисти — только для pen/eraser; иначе (Рука, заливка…) rAF на каждом mousemove грузит страницу */
+    if (tool === 'pipette' || !isDrawing) {
+      if (tool === 'pen' || tool === 'eraser') {
+        schedulePaintCanvasPreviewOverlays();
+      }
+      return;
+    }
     if (tool === 'shape' && shapeKind === 'curve') return;
     const dctx = getDrawingContext();
     let size = Math.max(1, parseInt(brushSize.value, 10) || 4);
@@ -3442,7 +3711,9 @@
 
   function showSurpriseToast(msg, place) {
     if (!exportStatus) return;
-    exportStatus.innerHTML = msg;
+    clearExportStatusHideTimer();
+    if (exportStatusMsg) exportStatusMsg.innerHTML = msg;
+    else exportStatus.innerHTML = msg;
     var cls = 'export-status surprise';
     if (place === 'curve-reminder') cls += ' curve-toast-left curve-reminder-toast';
     else if (place === 'curve-left') cls += ' curve-toast-left';
@@ -3456,7 +3727,7 @@
       place === 'curve-reminder' || place === 'curve-left' || place === 'shape-reminder' || place === 'shape-left'
         ? 14000
         : 9000;
-    setTimeout(function () { exportStatus.classList.add('hidden'); }, duration);
+    scheduleExportStatusHide(duration);
   }
   function showCurveInstructionToast() {
     if (!curveInstructionToast) return;
@@ -3527,7 +3798,7 @@
       shapePendingMove = true;
       shapeEditColor = brushColor ? brushColor.value : '#7c6ef6';
       shapeEditStrokeColor = brushColor ? brushColor.value : '#4c1d95';
-      shapeEditStrokeWidth = Math.max(1, Math.min(24, parseInt(brushSize && brushSize.value, 10) || 2));
+      shapeEditStrokeWidth = Math.max(1, Math.min(SHAPE_EDIT_STROKE_WIDTH_MAX, parseInt(brushSize && brushSize.value, 10) || 2));
       drawPreviewShape(shapeKind, shapeStartX, shapeStartY, shapeEndX, shapeEndY, true);
       compositeToMain();
       showShapeFixBar();
@@ -3568,7 +3839,7 @@
         shapePendingIsDuplicate = false;
         shapeEditColor = brushColor ? brushColor.value : '#7c6ef6';
         shapeEditStrokeColor = brushColor ? brushColor.value : '#4c1d95';
-        shapeEditStrokeWidth = Math.max(1, Math.min(24, parseInt(brushSize && brushSize.value, 10) || 2));
+        shapeEditStrokeWidth = Math.max(1, Math.min(SHAPE_EDIT_STROKE_WIDTH_MAX, parseInt(brushSize && brushSize.value, 10) || 2));
         if (mode === 'move') {
           pushUndoState();
           dctx.clearRect(sx, sy, w, h);
@@ -3609,12 +3880,31 @@
   canvas.addEventListener('mousedown', startDraw);
   canvas.addEventListener('mousemove', moveDraw);
   canvas.addEventListener('mouseup', endDraw);
-  canvas.addEventListener('mouseleave', endDraw);
+  canvas.addEventListener('mouseenter', function () {
+    canvasPointerInside = true;
+    if (tool === 'pen' || tool === 'eraser') schedulePaintCanvasPreviewOverlays();
+    setCanvasCursor();
+  });
+  canvas.addEventListener('mouseleave', function (e) {
+    canvasPointerInside = false;
+    endDraw(e);
+    if (tool === 'pen' || tool === 'eraser') schedulePaintCanvasPreviewOverlays();
+    setCanvasCursor();
+  });
   function isCurveBent() {
     return curveState === 'hasOneBend' || curveState === 'hasTwoBends' || curveState === 'hasThreeBends';
   }
-  canvas.addEventListener('mouseleave', function () {
+  canvas.addEventListener('mouseleave', function (e) {
     hideShapeCompassTooltip();
+    var to = e.relatedTarget;
+    if (to) {
+      if (shapeFixBar && shapeFixBar.contains(to)) return;
+      if (curveApplyBar && curveApplyBar.contains(to)) return;
+      var panelLeft = document.querySelector('.panel-left');
+      if (panelLeft && panelLeft.contains(to)) return;
+      var canvasAreaEl = document.getElementById('canvas-area');
+      if (canvasAreaEl && canvasAreaEl.contains(to) && canvas && !canvas.contains(to)) return;
+    }
     if (tool === 'shape' && shapeKind === 'curve' && isCurvePending() && isCurveBent() && curveApplyBar && !curveApplyBar.classList.contains('hidden')) {
       curveApplyBar.classList.add('need-action');
       showSurpriseToast('Нажмите «Применить кривую» или «Отмена»', 'curve-reminder');
@@ -3641,24 +3931,45 @@
   canvas.addEventListener('contextmenu', function (e) {
     if (tool === 'shape' && shapeKind === 'curve' && curveState !== '') e.preventDefault();
   });
+  canvas.addEventListener('touchstart', function () {
+    canvasPointerInside = true;
+    if (tool === 'pen' || tool === 'eraser') schedulePaintCanvasPreviewOverlays();
+  }, { passive: true });
   canvas.addEventListener('touchstart', startDraw, { passive: false });
   canvas.addEventListener('touchmove', moveDraw, { passive: false });
+  canvas.addEventListener('touchend', function (e) {
+    if (!e.touches || e.touches.length === 0) {
+      canvasPointerInside = false;
+      if (tool === 'pen' || tool === 'eraser') schedulePaintCanvasPreviewOverlays();
+      setCanvasCursor();
+    }
+  }, { passive: true });
   canvas.addEventListener('touchend', endDraw, { passive: false });
 
   // --- Инструменты и кисть ---
   brushSize.addEventListener('input', () => {
     brushSizeValue.textContent = brushSize.value;
     broadcastExpandedCanvasFrame(false);
+    if (tool === 'pen' || tool === 'eraser') schedulePaintCanvasPreviewOverlays();
+    syncPendingShapeStrokeWidthFromBrush();
   });
   if (brushOpacityInput) {
     brushOpacityInput.addEventListener('input', function () {
       updateBrushOpacityValueLabel();
       broadcastExpandedCanvasFrame(false);
+      if (tool === 'pen' || tool === 'eraser') schedulePaintCanvasPreviewOverlays();
+      if (shapePendingMove && tool === 'shape' && shapeKind !== 'curve' && shapeKind !== 'bitmap') refreshPendingShapePreview();
     });
   }
   if (brushColor) {
-    brushColor.addEventListener('input', function () { broadcastExpandedCanvasFrame(false); });
-    brushColor.addEventListener('change', function () { broadcastExpandedCanvasFrame(false); });
+    brushColor.addEventListener('input', function () {
+      broadcastExpandedCanvasFrame(false);
+      if (tool === 'pen' || tool === 'eraser') schedulePaintCanvasPreviewOverlays();
+    });
+    brushColor.addEventListener('change', function () {
+      broadcastExpandedCanvasFrame(false);
+      if (tool === 'pen' || tool === 'eraser') schedulePaintCanvasPreviewOverlays();
+    });
   }
 
   function setCanvasCursor(cursorOverride) {
@@ -3676,6 +3987,10 @@
     }
     if (tool === 'pick' && !shapePendingMove) {
       canvas.style.cursor = 'pointer';
+      return;
+    }
+    if (shouldShowBrushCursorRing()) {
+      canvas.style.cursor = 'none';
       return;
     }
     canvas.style.cursor = (tool === 'pipette' || tool === 'fill' || tool === 'removeBg' || tool === 'shape' || tool === 'cut') ? 'crosshair' : 'crosshair';
@@ -3761,6 +4076,7 @@
     if (tool === 'shape' && toolShapeMain) toolShapeMain.classList.add('active');
     if (tool === 'pick' && toolPick) toolPick.classList.add('active');
     if (btnPickScanAll) btnPickScanAll.classList.toggle('hidden', tool !== 'pick');
+    if (pickToolHintEl) pickToolHintEl.classList.toggle('hidden', tool !== 'pick' || shapePendingMove);
     if (removeBgOptions) removeBgOptions.classList.toggle('hidden', !(tool === 'removeBg' && removeBgOptionsOpen));
     if (cutOptions) cutOptions.classList.toggle('hidden', tool !== 'cut');
     if (shapeFillStrokeBtn) shapeFillStrokeBtn.classList.toggle('active', shapeFillMode === 'stroke');
@@ -3792,7 +4108,7 @@
         el.classList.toggle('active', el.getAttribute('data-shape') === shapeKind);
       });
     }
-    redrawPickScanOverlayIfNeeded();
+    paintCanvasPreviewOverlays();
     if (toolShapeLabel) {
       var shapeStroke = { rect: '\u25A2', ellipse: '\u25EF', line: '\u2215', triangle: '\u25B3', star: '\u2606', starVertical: '\u2726', starMany: '\u2734', heart: '\u2661', arrow: '\u2192', arrow3d: '\u27A4', polygon: '\u2B21', curve: '\u223F' };
       var shapeFill = { rect: '\u25A3', ellipse: '\u2B24', line: '\u2215', triangle: '\u25B2', star: '\u2605', starVertical: '\u2726', starMany: '\u2734', heart: '\u2665', arrow: '\u2192', arrow3d: '\u27A4', polygon: '\u2B22', curve: '\u223F' };
@@ -3970,6 +4286,11 @@
   }
   if (exportStatus) {
     exportStatus.addEventListener('click', function (ev) {
+      if (ev.target.closest && ev.target.closest('.toast-close-btn')) {
+        ev.preventDefault();
+        dismissExportStatusToast();
+        return;
+      }
       var el = ev.target && ev.target.closest ? ev.target.closest('a[data-focus-expanded]') : null;
       if (!el) return;
       ev.preventDefault();
@@ -4061,8 +4382,21 @@
   }
   function syncPendingShapeColorFromBrush() {
     if (!shapePendingMove || !brushColor) return;
-    shapeEditColor = brushColor.value;
-    if (shapeEditColorInput) shapeEditColorInput.value = shapeEditColor;
+    var hex = brushColor.value;
+    shapeEditColor = hex;
+    /* Рамка в режиме «Заливка» берётся из shapeEditStrokeColor — без этого цвет кисти менял только заливку */
+    shapeEditStrokeColor = hex;
+    if (shapeEditColorInput) shapeEditColorInput.value = hex;
+    if (shapeEditStrokeColorInput) shapeEditStrokeColorInput.value = hex;
+    refreshPendingShapePreview();
+  }
+  /** Толщина контура: как у ползунка «Толщина линии» слева (и превью «Контур», и поле над холстом). */
+  function syncPendingShapeStrokeWidthFromBrush() {
+    if (!shapePendingMove || !brushSize) return;
+    if (shapeKind === 'curve') return;
+    var w = Math.max(1, Math.min(SHAPE_EDIT_STROKE_WIDTH_MAX, parseInt(brushSize.value, 10) || 4));
+    shapeEditStrokeWidth = w;
+    if (shapeEditStrokeWidthInput) shapeEditStrokeWidthInput.value = String(w);
     refreshPendingShapePreview();
   }
   if (brushColor) {
@@ -4113,7 +4447,7 @@
   });
   if (shapeEditStrokeWidthInput) shapeEditStrokeWidthInput.addEventListener('input', function () {
     bitmapFragmentPreserveSource = false;
-    shapeEditStrokeWidth = Math.max(1, Math.min(24, parseInt(shapeEditStrokeWidthInput.value, 10) || 2));
+    shapeEditStrokeWidth = Math.max(1, Math.min(SHAPE_EDIT_STROKE_WIDTH_MAX, parseInt(shapeEditStrokeWidthInput.value, 10) || 2));
     refreshPendingShapePreview();
   });
   if (shapeEditStrokeColorInput) shapeEditStrokeColorInput.addEventListener('input', function () {
@@ -4480,7 +4814,16 @@
   function withAlpha(color, alpha) {
     const a = Math.max(0, Math.min(1, Number(alpha) || 1));
     if (typeof color !== 'string') return 'rgba(0,0,0,' + a + ')';
-    if (/^rgba?\(/i.test(color)) return color;
+    const s = color.trim();
+    const mRgba = /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)\s*\)/i.exec(s);
+    if (mRgba) {
+      const ar = Math.max(0, Math.min(1, parseFloat(mRgba[4], 10)));
+      return 'rgba(' + mRgba[1] + ',' + mRgba[2] + ',' + mRgba[3] + ',' + (ar * a) + ')';
+    }
+    const mRgb = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/i.exec(s);
+    if (mRgb) {
+      return 'rgba(' + mRgb[1] + ',' + mRgb[2] + ',' + mRgb[3] + ',' + a + ')';
+    }
     const rgb = hexToRgb(color);
     return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a + ')';
   }
@@ -4550,7 +4893,7 @@
     const dist = distanceOpaqueToTransparent(mask, w, h);
     const fill = hexToRgb(shapeEditColor);
     const stroke = hexToRgb(shapeEditStrokeColor);
-    const sw = Math.max(1, Math.min(24, shapeEditStrokeWidth));
+    const sw = Math.max(1, Math.min(SHAPE_EDIT_STROKE_WIDTH_MAX, shapeEditStrokeWidth));
     const out = blobPickCanvas.getContext('2d').createImageData(w, h);
     const od = out.data;
     const INF = 1e9;
@@ -5176,7 +5519,8 @@
               var frameNum = Math.round(1 + cl.startTime * getFps());
               frameNum = Math.max(1, Math.min(frames.length || 1, frameNum));
               if (exportStatus) {
-                exportStatus.textContent = 'Кадр ' + frameNum;
+                if (exportStatusMsg) exportStatusMsg.textContent = 'Кадр ' + frameNum;
+                else exportStatus.textContent = 'Кадр ' + frameNum;
                 exportStatus.className = 'export-status';
                 exportStatus.classList.remove('hidden');
               }
@@ -5188,10 +5532,11 @@
                 var frameNum = Math.round(1 + cl.startTime * getFps());
                 frameNum = Math.max(1, Math.min(frames.length || 1, frameNum));
                 if (exportStatus) {
-                  exportStatus.textContent = 'Клип перемещён на кадр ' + frameNum;
+                  if (exportStatusMsg) exportStatusMsg.textContent = 'Клип перемещён на кадр ' + frameNum;
+                  else exportStatus.textContent = 'Клип перемещён на кадр ' + frameNum;
                   exportStatus.className = 'export-status success';
                   exportStatus.classList.remove('hidden');
-                  setTimeout(function () { exportStatus.classList.add('hidden'); }, 6000);
+                  scheduleExportStatusHide(6000);
                 }
                 scheduleSaveProject();
                 renderAudioTimeline();
@@ -5416,10 +5761,11 @@
       tr.clips.push(copy);
       const frameNum = Math.round(1 + copy.startTime * getFps());
       if (exportStatus) {
-        exportStatus.textContent = 'Копия добавлена на кадр ' + frameNum;
+        if (exportStatusMsg) exportStatusMsg.textContent = 'Копия добавлена на кадр ' + frameNum;
+        else exportStatus.textContent = 'Копия добавлена на кадр ' + frameNum;
         exportStatus.className = 'export-status success';
         exportStatus.classList.remove('hidden');
-        setTimeout(function () { exportStatus.classList.add('hidden'); }, 6000);
+        scheduleExportStatusHide(6000);
       }
       renderAudioTimeline();
       updateAudioClipActionsPanel();
@@ -5482,10 +5828,11 @@
       }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if (exportStatus) {
-          exportStatus.textContent = 'Микрофон не поддерживается в этом браузере';
+          if (exportStatusMsg) exportStatusMsg.textContent = 'Микрофон не поддерживается в этом браузере';
+          else exportStatus.textContent = 'Микрофон не поддерживается в этом браузере';
           exportStatus.className = 'export-status error';
           exportStatus.classList.remove('hidden');
-          setTimeout(function () { exportStatus.classList.add('hidden'); }, 6000);
+          scheduleExportStatusHide(6000);
         }
         return;
       }
@@ -5513,10 +5860,11 @@
         btnRecordVoice.classList.add('recording');
       }).catch(function (err) {
         if (exportStatus) {
-          exportStatus.textContent = 'Нет доступа к микрофону. Разрешите доступ в настройках браузера.';
+          if (exportStatusMsg) exportStatusMsg.textContent = 'Нет доступа к микрофону. Разрешите доступ в настройках браузера.';
+          else exportStatus.textContent = 'Нет доступа к микрофону. Разрешите доступ в настройках браузера.';
           exportStatus.className = 'export-status error';
           exportStatus.classList.remove('hidden');
-          setTimeout(function () { exportStatus.classList.add('hidden'); }, 8000);
+          scheduleExportStatusHide(8000);
         }
       });
     });
@@ -5524,10 +5872,13 @@
 
   // --- Экспорт ---
   function showExportStatus(msg, type) {
-    exportStatus.textContent = msg;
+    if (!exportStatus) return;
+    clearExportStatusHideTimer();
+    if (exportStatusMsg) exportStatusMsg.textContent = msg;
+    else exportStatus.textContent = msg;
     exportStatus.className = 'export-status ' + (type || '');
     exportStatus.classList.remove('hidden');
-    setTimeout(() => exportStatus.classList.add('hidden'), 8000);
+    scheduleExportStatusHide(8000);
   }
 
   btnExportGif.addEventListener('click', () => {
