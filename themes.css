@@ -773,6 +773,74 @@ body.theme-mimimitr .canvas-glow-btn {
   border-radius: 6px !important;
   font-weight: 600 !important;
 }
+/* Неон-кнопки холста: глобальный стиль body.theme-mimimitr button перебивает .active — нужен явный «включён» */
+body.theme-mimimitr .canvas-glow-btn.active {
+  border: 3px solid #fff !important;
+  box-shadow:
+    0 0 0 2px #5b21b6,
+    0 0 0 5px rgba(255, 255, 255, 0.95),
+    0 0 12px rgba(255, 255, 255, 0.95),
+    0 0 28px rgba(168, 85, 247, 0.95),
+    0 0 40px rgba(56, 189, 248, 0.45) !important;
+  transform: scale(1.14) !important;
+  z-index: 3;
+  position: relative;
+  animation: mimi-canvas-glow-btn-pulse 1.6s ease-in-out infinite !important;
+}
+body.theme-mimimitr .canvas-glow-btn.active-secondary {
+  border: 3px solid #fff !important;
+  box-shadow:
+    0 0 0 2px #0ea5e9,
+    0 0 0 5px rgba(255, 255, 255, 0.9),
+    0 0 18px rgba(251, 191, 36, 0.95),
+    0 0 32px rgba(251, 191, 36, 0.65) !important;
+  transform: scale(1.1) !important;
+  z-index: 2;
+  position: relative;
+  animation: mimi-canvas-glow-btn-pulse-secondary 1.6s ease-in-out infinite 0.35s !important;
+}
+@keyframes mimi-canvas-glow-btn-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px #5b21b6,
+      0 0 0 5px rgba(255, 255, 255, 0.95),
+      0 0 12px rgba(255, 255, 255, 0.95),
+      0 0 28px rgba(168, 85, 247, 0.95),
+      0 0 40px rgba(56, 189, 248, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px #7c3aed,
+      0 0 0 6px rgba(255, 255, 255, 1),
+      0 0 20px rgba(255, 255, 255, 1),
+      0 0 38px rgba(168, 85, 247, 1),
+      0 0 52px rgba(56, 189, 248, 0.65);
+  }
+}
+@keyframes mimi-canvas-glow-btn-pulse-secondary {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px #0ea5e9,
+      0 0 0 5px rgba(255, 255, 255, 0.9),
+      0 0 18px rgba(251, 191, 36, 0.95),
+      0 0 32px rgba(251, 191, 36, 0.65);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px #38bdf8,
+      0 0 0 6px rgba(255, 255, 255, 1),
+      0 0 26px rgba(251, 191, 36, 1),
+      0 0 44px rgba(251, 191, 36, 0.85);
+  }
+}
+body.theme-mimimitr .canvas-glow-btn.active:hover,
+body.theme-mimimitr .canvas-glow-btn.active-secondary:hover {
+  transform: scale(1.14) !important;
+}
+body.theme-mimimitr .canvas-glow-btn.active:active,
+body.theme-mimimitr .canvas-glow-btn.active-secondary:active {
+  transform: scale(1.08) !important;
+}
 body.theme-mimimitr .canvas-hint-btn,
 body.theme-mimimitr .canvas-expand-btn {
   padding: 0.28rem 0.55rem !important;
@@ -798,7 +866,7 @@ body.theme-mimimitr .pipette-btn,
 body.theme-mimimitr .tolerance-btn {
   padding: 0 0.25rem !important;
   border-radius: 8px !important;
-  font-size: 0.75rem !important;
+  font-size: 1rem !important;
   font-weight: 600 !important;
   line-height: 1.2 !important;
 }
@@ -837,12 +905,12 @@ body.theme-mimimitr #mimimitr-labels-select {
   background-clip: padding-box;
 }
 body.theme-mimimitr #theme-select {
-  width: 116px !important;
-  max-width: 116px !important;
+  width: 98px !important;
+  max-width: 98px !important;
 }
 body.theme-mimimitr #mimimitr-labels-select {
-  width: 74px !important;
-  max-width: 74px !important;
+  width: 60px !important;
+  max-width: 60px !important;
 }
 body.theme-mimimitr #theme-select option,
 body.theme-mimimitr #mimimitr-labels-select option {
@@ -871,9 +939,295 @@ body.theme-mimimitr .panel .control-group {
   backdrop-filter: blur(10px) saturate(1.02);
   border-radius: 10px;
 }
-.app.theme-mimimitr .canvas-area,
-body.theme-mimimitr .canvas-area {
-  box-shadow: 0 0 0 3px var(--border), 0 4px 20px rgba(0,0,0,0.06);
+/* Базовая рамка холста — только без неона; иначе перебивает .canvas-area.canvas-glow-* из styles.css */
+.app.theme-mimimitr .canvas-area.canvas-glow-none,
+body.theme-mimimitr .canvas-area.canvas-glow-none {
+  box-shadow: 0 0 0 3px var(--border), 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+/* Неон холста в mimimitr: уровни 0–3 с разной силой (как в terra), иначе визуально «один уровень» */
+.app.theme-mimimitr .canvas-area.canvas-glow-purple.canvas-glow-level-0,
+body.theme-mimimitr .canvas-area.canvas-glow-purple.canvas-glow-level-0 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 16px rgba(168, 85, 247, 0.65),
+    0 0 36px rgba(139, 92, 246, 0.35),
+    0 0 56px rgba(124, 58, 237, 0.2),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-purple.canvas-glow-level-1,
+body.theme-mimimitr .canvas-area.canvas-glow-purple.canvas-glow-level-1 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 22px rgba(168, 85, 247, 0.95),
+    0 0 48px rgba(139, 92, 246, 0.55),
+    0 0 78px rgba(124, 58, 237, 0.35),
+    inset 0 0 36px rgba(168, 85, 247, 0.34),
+    inset 0 0 66px rgba(139, 92, 246, 0.2),
+    inset 0 0 96px rgba(124, 58, 237, 0.09),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-purple.canvas-glow-level-2,
+body.theme-mimimitr .canvas-area.canvas-glow-purple.canvas-glow-level-2 {
+  background-image:
+    radial-gradient(ellipse 78% 78% at 50% 48%, rgba(168, 85, 247, 0.26) 0%, transparent 58%),
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(88, 66, 52, 0.045) 22px 23px, transparent 23px 44px),
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(88, 66, 52, 0.045) 22px 23px, transparent 23px 44px) !important;
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 28px rgba(168, 85, 247, 1),
+    0 0 58px rgba(139, 92, 246, 0.72),
+    0 0 96px rgba(124, 58, 237, 0.42),
+    inset 0 0 44px rgba(168, 85, 247, 0.36),
+    inset 0 0 78px rgba(139, 92, 246, 0.2),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-purple.canvas-glow-level-3,
+body.theme-mimimitr .canvas-area.canvas-glow-purple.canvas-glow-level-3 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 0 5px rgba(216, 180, 255, 0.82),
+    0 0 0 8px rgba(168, 85, 247, 0.96),
+    0 0 0 11px rgba(124, 58, 237, 0.52),
+    0 0 14px rgba(168, 85, 247, 0.9),
+    0 4px 20px rgba(0, 0, 0, 0.08);
+}
+/* Белый неон на светлом холсте: холодный ореол + сильный inset, иначе не читается */
+.app.theme-mimimitr .canvas-area.canvas-glow-white.canvas-glow-level-0,
+body.theme-mimimitr .canvas-area.canvas-glow-white.canvas-glow-level-0 {
+  box-shadow:
+    0 0 0 2px rgba(120, 160, 210, 0.35),
+    0 0 0 3px var(--border),
+    0 0 32px rgba(210, 230, 255, 0.95),
+    0 0 64px rgba(255, 255, 255, 0.9),
+    0 0 104px rgba(186, 210, 255, 0.55),
+    0 0 140px rgba(255, 255, 255, 0.35),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-white.canvas-glow-level-1,
+body.theme-mimimitr .canvas-area.canvas-glow-white.canvas-glow-level-1 {
+  box-shadow:
+    0 0 0 2px rgba(100, 150, 220, 0.45),
+    0 0 0 3px var(--border),
+    0 0 40px rgba(220, 236, 255, 1),
+    0 0 78px rgba(255, 255, 255, 0.95),
+    0 0 120px rgba(186, 220, 255, 0.65),
+    0 0 160px rgba(255, 255, 255, 0.4),
+    inset 0 0 58px rgba(255, 255, 255, 0.82),
+    inset 0 0 108px rgba(200, 230, 255, 0.58),
+    inset 0 0 148px rgba(255, 255, 255, 0.36),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-white.canvas-glow-level-2,
+body.theme-mimimitr .canvas-area.canvas-glow-white.canvas-glow-level-2 {
+  background-image:
+    radial-gradient(ellipse 78% 78% at 50% 48%, rgba(255, 255, 255, 0.78) 0%, rgba(220, 235, 255, 0.45) 35%, transparent 62%),
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(88, 66, 52, 0.045) 22px 23px, transparent 23px 44px),
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(88, 66, 52, 0.045) 22px 23px, transparent 23px 44px) !important;
+  box-shadow:
+    0 0 0 2px rgba(90, 140, 210, 0.5),
+    0 0 0 3px var(--border),
+    0 0 46px rgba(230, 242, 255, 1),
+    0 0 88px rgba(255, 255, 255, 1),
+    0 0 132px rgba(186, 220, 255, 0.72),
+    0 0 176px rgba(255, 255, 255, 0.45),
+    inset 0 0 56px rgba(255, 255, 255, 0.82),
+    inset 0 0 108px rgba(200, 230, 255, 0.55),
+    inset 0 0 150px rgba(255, 255, 255, 0.35),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-white.canvas-glow-level-3,
+body.theme-mimimitr .canvas-area.canvas-glow-white.canvas-glow-level-3 {
+  box-shadow:
+    0 0 0 2px rgba(70, 120, 200, 0.55),
+    0 0 0 3px var(--border),
+    0 0 0 8px rgba(255, 255, 255, 0.98),
+    0 0 0 12px rgba(186, 210, 255, 0.85),
+    0 0 0 16px rgba(255, 255, 255, 0.55),
+    0 0 22px rgba(220, 235, 255, 1),
+    0 0 48px rgba(255, 255, 255, 0.75),
+    0 4px 20px rgba(0, 0, 0, 0.08);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-blue.canvas-glow-level-0,
+body.theme-mimimitr .canvas-area.canvas-glow-blue.canvas-glow-level-0 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 16px rgba(100, 180, 255, 0.65),
+    0 0 38px rgba(80, 160, 255, 0.38),
+    0 0 58px rgba(56, 189, 248, 0.22),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-blue.canvas-glow-level-1,
+body.theme-mimimitr .canvas-area.canvas-glow-blue.canvas-glow-level-1 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 22px rgba(100, 180, 255, 0.95),
+    0 0 50px rgba(80, 160, 255, 0.58),
+    0 0 84px rgba(56, 189, 248, 0.34),
+    inset 0 0 36px rgba(100, 180, 255, 0.32),
+    inset 0 0 66px rgba(56, 189, 248, 0.18),
+    inset 0 0 94px rgba(100, 180, 255, 0.08),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-blue.canvas-glow-level-2,
+body.theme-mimimitr .canvas-area.canvas-glow-blue.canvas-glow-level-2 {
+  background-image:
+    radial-gradient(ellipse 78% 78% at 50% 48%, rgba(56, 189, 248, 0.28) 0%, transparent 58%),
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(88, 66, 52, 0.045) 22px 23px, transparent 23px 44px),
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(88, 66, 52, 0.045) 22px 23px, transparent 23px 44px) !important;
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 28px rgba(100, 180, 255, 1),
+    0 0 58px rgba(80, 160, 255, 0.72),
+    0 0 96px rgba(56, 189, 248, 0.4),
+    inset 0 0 44px rgba(100, 180, 255, 0.34),
+    inset 0 0 78px rgba(56, 189, 248, 0.18),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-blue.canvas-glow-level-3,
+body.theme-mimimitr .canvas-area.canvas-glow-blue.canvas-glow-level-3 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 0 5px rgba(186, 230, 255, 0.78),
+    0 0 0 8px rgba(56, 189, 248, 0.96),
+    0 0 0 11px rgba(80, 160, 255, 0.5),
+    0 0 14px rgba(100, 180, 255, 0.9),
+    0 4px 20px rgba(0, 0, 0, 0.08);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-red.canvas-glow-level-0,
+body.theme-mimimitr .canvas-area.canvas-glow-red.canvas-glow-level-0 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 16px rgba(255, 90, 90, 0.65),
+    0 0 38px rgba(255, 70, 70, 0.38),
+    0 0 58px rgba(248, 113, 113, 0.22),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-red.canvas-glow-level-1,
+body.theme-mimimitr .canvas-area.canvas-glow-red.canvas-glow-level-1 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 22px rgba(255, 90, 90, 0.95),
+    0 0 50px rgba(255, 70, 70, 0.58),
+    0 0 84px rgba(248, 113, 113, 0.34),
+    inset 0 0 36px rgba(255, 90, 90, 0.32),
+    inset 0 0 66px rgba(248, 113, 113, 0.18),
+    inset 0 0 94px rgba(255, 70, 70, 0.08),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-red.canvas-glow-level-2,
+body.theme-mimimitr .canvas-area.canvas-glow-red.canvas-glow-level-2 {
+  background-image:
+    radial-gradient(ellipse 78% 78% at 50% 48%, rgba(248, 113, 113, 0.28) 0%, transparent 58%),
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(88, 66, 52, 0.045) 22px 23px, transparent 23px 44px),
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(88, 66, 52, 0.045) 22px 23px, transparent 23px 44px) !important;
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 28px rgba(255, 90, 90, 1),
+    0 0 58px rgba(255, 70, 70, 0.72),
+    0 0 96px rgba(248, 113, 113, 0.4),
+    inset 0 0 44px rgba(255, 90, 90, 0.34),
+    inset 0 0 78px rgba(248, 113, 113, 0.18),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-red.canvas-glow-level-3,
+body.theme-mimimitr .canvas-area.canvas-glow-red.canvas-glow-level-3 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 0 5px rgba(255, 200, 200, 0.8),
+    0 0 0 8px rgba(248, 113, 113, 0.96),
+    0 0 0 11px rgba(220, 60, 60, 0.5),
+    0 0 14px rgba(255, 90, 90, 0.9),
+    0 4px 20px rgba(0, 0, 0, 0.08);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-yellow.canvas-glow-level-0,
+body.theme-mimimitr .canvas-area.canvas-glow-yellow.canvas-glow-level-0 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 16px rgba(255, 220, 100, 0.65),
+    0 0 38px rgba(255, 200, 80, 0.38),
+    0 0 58px rgba(234, 179, 8, 0.22),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-yellow.canvas-glow-level-1,
+body.theme-mimimitr .canvas-area.canvas-glow-yellow.canvas-glow-level-1 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 22px rgba(255, 220, 100, 0.95),
+    0 0 50px rgba(255, 200, 80, 0.58),
+    0 0 84px rgba(234, 179, 8, 0.34),
+    inset 0 0 36px rgba(255, 220, 100, 0.32),
+    inset 0 0 66px rgba(234, 179, 8, 0.18),
+    inset 0 0 94px rgba(255, 200, 80, 0.08),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-yellow.canvas-glow-level-2,
+body.theme-mimimitr .canvas-area.canvas-glow-yellow.canvas-glow-level-2 {
+  background-image:
+    radial-gradient(ellipse 78% 78% at 50% 48%, rgba(250, 204, 21, 0.3) 0%, transparent 58%),
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(88, 66, 52, 0.045) 22px 23px, transparent 23px 44px),
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(88, 66, 52, 0.045) 22px 23px, transparent 23px 44px) !important;
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 28px rgba(255, 220, 100, 1),
+    0 0 58px rgba(255, 200, 80, 0.72),
+    0 0 96px rgba(234, 179, 8, 0.4),
+    inset 0 0 44px rgba(255, 220, 100, 0.34),
+    inset 0 0 78px rgba(234, 179, 8, 0.18),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-yellow.canvas-glow-level-3,
+body.theme-mimimitr .canvas-area.canvas-glow-yellow.canvas-glow-level-3 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 0 5px rgba(255, 248, 200, 0.85),
+    0 0 0 8px rgba(234, 179, 8, 0.96),
+    0 0 0 11px rgba(255, 200, 80, 0.52),
+    0 0 14px rgba(255, 220, 100, 0.9),
+    0 4px 20px rgba(0, 0, 0, 0.08);
+}
+/* Комбо двух цветов — переменные задаёт app.js */
+.app.theme-mimimitr .canvas-area.canvas-glow-combo.canvas-glow-level-0,
+body.theme-mimimitr .canvas-area.canvas-glow-combo.canvas-glow-level-0 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 18px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.88),
+    0 0 40px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.42),
+    0 0 64px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.28),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-combo.canvas-glow-level-1,
+body.theme-mimimitr .canvas-area.canvas-glow-combo.canvas-glow-level-1 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 22px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.95),
+    0 0 48px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.5),
+    0 0 80px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.32),
+    inset 0 0 36px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.28),
+    inset 0 0 64px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.18),
+    inset 0 0 92px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.07),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-combo.canvas-glow-level-2,
+body.theme-mimimitr .canvas-area.canvas-glow-combo.canvas-glow-level-2 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 26px rgba(var(--glow-primary-rgb, 168, 85, 247), 1),
+    0 0 56px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.55),
+    0 0 96px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.34),
+    inset 0 0 44px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.3),
+    inset 0 0 78px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.16),
+    0 4px 20px rgba(0, 0, 0, 0.06);
+}
+.app.theme-mimimitr .canvas-area.canvas-glow-combo.canvas-glow-level-3,
+body.theme-mimimitr .canvas-area.canvas-glow-combo.canvas-glow-level-3 {
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 0 0 5px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.48),
+    0 0 0 8px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.94),
+    0 0 0 11px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.3),
+    0 0 12px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.8),
+    0 0 42px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.26),
+    0 4px 20px rgba(0, 0, 0, 0.06);
 }
 .app.theme-mimimitr .toolbar button:not(#btn-pause):hover,
 body.theme-mimimitr .toolbar button:not(#btn-pause):hover {
@@ -1149,45 +1503,52 @@ body.theme-terra .canvas-area {
 body.theme-terra .canvas-area.canvas-glow-purple {
   box-shadow:
     0 0 0 4px #1a1830,
-    0 0 0 8px rgba(168, 85, 247, 0.35),
-    0 0 18px rgba(168, 85, 247, 0.95),
-    0 0 42px rgba(139, 92, 246, 0.55),
-    0 0 70px rgba(124, 58, 237, 0.3),
+    0 0 0 8px rgba(168, 85, 247, 0.52),
+    0 0 22px rgba(168, 85, 247, 1),
+    0 0 48px rgba(139, 92, 246, 0.72),
+    0 0 82px rgba(124, 58, 237, 0.48),
+    0 0 118px rgba(192, 132, 252, 0.22),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-purple.canvas-glow-level-1,
 body.theme-terra .canvas-area.canvas-glow-purple.canvas-glow-level-1 {
   box-shadow:
     0 0 0 4px #1a1830,
-    0 0 0 8px rgba(168, 85, 247, 0.35),
-    0 0 24px rgba(168, 85, 247, 1),
-    0 0 50px rgba(139, 92, 246, 0.7),
-    0 0 90px rgba(124, 58, 237, 0.4),
-    inset 0 0 30px rgba(168, 85, 247, 0.28),
-    inset 0 0 60px rgba(139, 92, 246, 0.12),
+    0 0 0 8px rgba(168, 85, 247, 0.52),
+    0 0 30px rgba(168, 85, 247, 1),
+    0 0 62px rgba(139, 92, 246, 0.88),
+    0 0 108px rgba(124, 58, 237, 0.55),
+    0 0 140px rgba(192, 132, 252, 0.28),
+    inset 0 0 46px rgba(168, 85, 247, 0.52),
+    inset 0 0 90px rgba(139, 92, 246, 0.28),
+    inset 0 0 120px rgba(124, 58, 237, 0.12),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-purple.canvas-glow-level-2,
 body.theme-terra .canvas-area.canvas-glow-purple.canvas-glow-level-2 {
   background:
-    radial-gradient(ellipse 75% 75% at 50% 50%, rgba(168, 85, 247, 0.28) 0%, transparent 55%),
+    radial-gradient(ellipse 75% 75% at 50% 50%, rgba(168, 85, 247, 0.42) 0%, transparent 55%),
     linear-gradient(145deg, rgba(21,18,42,0.88) 0%, rgba(26,24,48,0.9) 100%);
   box-shadow:
     0 0 0 4px #1a1830,
-    0 0 0 8px rgba(168, 85, 247, 0.35),
-    0 0 28px rgba(168, 85, 247, 1),
-    0 0 58px rgba(139, 92, 246, 0.8),
-    0 0 100px rgba(124, 58, 237, 0.45),
-    inset 0 0 40px rgba(168, 85, 247, 0.35),
-    inset 0 0 80px rgba(139, 92, 246, 0.15),
+    0 0 0 8px rgba(168, 85, 247, 0.52),
+    0 0 36px rgba(168, 85, 247, 1),
+    0 0 72px rgba(139, 92, 246, 0.92),
+    0 0 120px rgba(124, 58, 237, 0.58),
+    0 0 160px rgba(192, 132, 252, 0.32),
+    inset 0 0 56px rgba(168, 85, 247, 0.54),
+    inset 0 0 108px rgba(139, 92, 246, 0.28),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-purple.canvas-glow-level-3,
 body.theme-terra .canvas-area.canvas-glow-purple.canvas-glow-level-3 {
   box-shadow:
     0 0 0 4px #1a1830,
-    0 0 0 8px rgba(168, 85, 247, 0.95),
-    0 0 6px rgba(139, 92, 246, 0.85),
+    0 0 0 6px rgba(200, 165, 255, 0.9),
+    0 0 0 10px rgba(168, 85, 247, 1),
+    0 0 0 14px rgba(124, 58, 237, 0.68),
+    0 0 18px rgba(168, 85, 247, 0.95),
+    0 0 40px rgba(139, 92, 246, 0.55),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-white,
@@ -1208,8 +1569,9 @@ body.theme-terra .canvas-area.canvas-glow-white.canvas-glow-level-1 {
     0 0 24px rgba(255, 255, 255, 1),
     0 0 50px rgba(255, 255, 255, 0.65),
     0 0 90px rgba(255, 255, 255, 0.35),
-    inset 0 0 30px rgba(255, 255, 255, 0.25),
-    inset 0 0 60px rgba(255, 255, 255, 0.12),
+    inset 0 0 40px rgba(255, 255, 255, 0.38),
+    inset 0 0 78px rgba(255, 255, 255, 0.2),
+    inset 0 0 108px rgba(230, 240, 255, 0.1),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-white.canvas-glow-level-2,
@@ -1223,8 +1585,8 @@ body.theme-terra .canvas-area.canvas-glow-white.canvas-glow-level-2 {
     0 0 28px rgba(255, 255, 255, 1),
     0 0 58px rgba(255, 255, 255, 0.75),
     0 0 100px rgba(255, 255, 255, 0.4),
-    inset 0 0 40px rgba(255, 255, 255, 0.32),
-    inset 0 0 80px rgba(255, 255, 255, 0.14),
+    inset 0 0 50px rgba(255, 255, 255, 0.42),
+    inset 0 0 96px rgba(255, 255, 255, 0.22),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-white.canvas-glow-level-3,
@@ -1253,8 +1615,9 @@ body.theme-terra .canvas-area.canvas-glow-blue.canvas-glow-level-1 {
     0 0 24px rgba(100, 200, 255, 1),
     0 0 50px rgba(80, 180, 255, 0.7),
     0 0 90px rgba(60, 160, 255, 0.4),
-    inset 0 0 30px rgba(100, 200, 255, 0.28),
-    inset 0 0 60px rgba(80, 180, 255, 0.12),
+    inset 0 0 40px rgba(100, 200, 255, 0.38),
+    inset 0 0 78px rgba(80, 180, 255, 0.22),
+    inset 0 0 108px rgba(60, 160, 255, 0.1),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-blue.canvas-glow-level-2,
@@ -1268,8 +1631,8 @@ body.theme-terra .canvas-area.canvas-glow-blue.canvas-glow-level-2 {
     0 0 28px rgba(100, 200, 255, 1),
     0 0 58px rgba(80, 180, 255, 0.8),
     0 0 100px rgba(60, 160, 255, 0.45),
-    inset 0 0 40px rgba(100, 200, 255, 0.32),
-    inset 0 0 80px rgba(80, 180, 255, 0.14),
+    inset 0 0 50px rgba(100, 200, 255, 0.4),
+    inset 0 0 96px rgba(80, 180, 255, 0.22),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-blue.canvas-glow-level-3,
@@ -1298,8 +1661,9 @@ body.theme-terra .canvas-area.canvas-glow-red.canvas-glow-level-1 {
     0 0 24px rgba(255, 100, 100, 1),
     0 0 50px rgba(255, 70, 70, 0.65),
     0 0 90px rgba(255, 50, 50, 0.35),
-    inset 0 0 30px rgba(255, 100, 100, 0.28),
-    inset 0 0 60px rgba(255, 70, 70, 0.12),
+    inset 0 0 40px rgba(255, 100, 100, 0.38),
+    inset 0 0 78px rgba(255, 70, 70, 0.22),
+    inset 0 0 108px rgba(255, 50, 50, 0.1),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-red.canvas-glow-level-2,
@@ -1313,8 +1677,8 @@ body.theme-terra .canvas-area.canvas-glow-red.canvas-glow-level-2 {
     0 0 28px rgba(255, 100, 100, 1),
     0 0 58px rgba(255, 70, 70, 0.75),
     0 0 100px rgba(255, 50, 50, 0.4),
-    inset 0 0 40px rgba(255, 100, 100, 0.32),
-    inset 0 0 80px rgba(255, 70, 70, 0.14),
+    inset 0 0 50px rgba(255, 100, 100, 0.4),
+    inset 0 0 96px rgba(255, 70, 70, 0.22),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-red.canvas-glow-level-3,
@@ -1343,8 +1707,9 @@ body.theme-terra .canvas-area.canvas-glow-yellow.canvas-glow-level-1 {
     0 0 24px rgba(255, 230, 120, 1),
     0 0 50px rgba(255, 210, 80, 0.65),
     0 0 90px rgba(255, 190, 60, 0.35),
-    inset 0 0 30px rgba(255, 230, 120, 0.28),
-    inset 0 0 60px rgba(255, 210, 80, 0.12),
+    inset 0 0 40px rgba(255, 230, 120, 0.38),
+    inset 0 0 78px rgba(255, 210, 80, 0.22),
+    inset 0 0 108px rgba(255, 190, 60, 0.1),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-yellow.canvas-glow-level-2,
@@ -1358,8 +1723,8 @@ body.theme-terra .canvas-area.canvas-glow-yellow.canvas-glow-level-2 {
     0 0 28px rgba(255, 230, 120, 1),
     0 0 58px rgba(255, 210, 80, 0.75),
     0 0 100px rgba(255, 190, 60, 0.4),
-    inset 0 0 40px rgba(255, 230, 120, 0.32),
-    inset 0 0 80px rgba(255, 210, 80, 0.14),
+    inset 0 0 50px rgba(255, 230, 120, 0.4),
+    inset 0 0 96px rgba(255, 210, 80, 0.22),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-yellow.canvas-glow-level-3,
@@ -1402,8 +1767,9 @@ body.theme-terra .canvas-area.canvas-glow-combo.canvas-glow-level-1 {
     0 0 24px rgba(var(--glow-primary-rgb, 168, 85, 247), 1),
     0 0 50px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.7),
     0 0 90px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.4),
-    inset 0 0 30px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.28),
-    inset 0 0 60px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.18),
+    inset 0 0 40px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.38),
+    inset 0 0 78px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.24),
+    inset 0 0 108px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.1),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-combo.canvas-glow-level-2,
@@ -1417,17 +1783,19 @@ body.theme-terra .canvas-area.canvas-glow-combo.canvas-glow-level-2 {
     0 0 28px rgba(var(--glow-primary-rgb, 168, 85, 247), 1),
     0 0 58px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.75),
     0 0 100px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.4),
-    inset 0 0 40px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.32),
-    inset 0 0 80px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.14),
+    inset 0 0 50px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.4),
+    inset 0 0 96px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.18),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area.canvas-glow-combo.canvas-glow-level-3,
 body.theme-terra .canvas-area.canvas-glow-combo.canvas-glow-level-3 {
   box-shadow:
     0 0 0 4px #1a1830,
-    0 0 0 6px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.6),
-    0 0 0 8px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.95),
-    0 0 6px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.85),
+    0 0 0 6px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.5),
+    0 0 0 9px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.96),
+    0 0 0 12px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.32),
+    0 0 10px rgba(var(--glow-primary-rgb, 168, 85, 247), 0.82),
+    0 0 44px rgba(var(--glow-secondary-rgb, 255, 255, 255), 0.3),
     0 8px 32px rgba(0,0,0,0.5);
 }
 .app.theme-terra .canvas-area::before,
@@ -1847,6 +2215,75 @@ body.theme-terra #theme-select option {
   color: #fff7d6;
   font-weight: 700;
 }
+
+/* Компактный тулбар (после добавления автосейва): вмещаем в 1 строку */
+body.theme-mimimitr .toolbar button,
+.app.theme-mimimitr .toolbar button,
+body.theme-terra .toolbar button,
+.app.theme-terra .toolbar button {
+  padding: 0.08rem 0.3rem !important;
+  min-height: 1.32rem !important;
+  line-height: 1.05 !important;
+}
+
+body.theme-mimimitr #btn-add-frame,
+body.theme-mimimitr #btn-clear-frame,
+body.theme-mimimitr #btn-insert-prev-frame,
+body.theme-mimimitr #btn-new-project,
+body.theme-mimimitr #btn-restore-autosave,
+body.theme-terra #btn-add-frame,
+body.theme-terra #btn-clear-frame,
+body.theme-terra #btn-insert-prev-frame,
+body.theme-terra #btn-new-project,
+body.theme-terra #btn-restore-autosave {
+  min-width: 1.65rem !important;
+  padding-left: 0.22rem !important;
+  padding-right: 0.22rem !important;
+  font-size: 0.95rem !important;
+}
+
+/* mimimitr: шапка ярче и цельнее — общий контур + цветные кнопки */
+.app.theme-mimimitr .header .toolbar,
+body.theme-mimimitr .header .toolbar {
+  padding: 0.22rem 0.38rem !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 170, 118, 0.82) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.48),
+    0 0 0 2px rgba(156, 98, 255, 0.34),
+    0 8px 22px rgba(160, 110, 220, 0.2) !important;
+  background: linear-gradient(135deg, rgba(255, 242, 228, 0.5), rgba(237, 224, 255, 0.46)) !important;
+}
+
+.app.theme-mimimitr .toolbar button,
+body.theme-mimimitr .toolbar button {
+  color: #3b234e !important;
+  border-color: rgba(255, 188, 140, 0.94) !important;
+  box-shadow:
+    0 0 0 2px rgba(162, 108, 255, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 2px 7px rgba(114, 78, 172, 0.2) !important;
+}
+
+.app.theme-mimimitr #btn-play,
+body.theme-mimimitr #btn-play { background: linear-gradient(180deg, #ffd86c 0%, #ffb84f 100%) !important; }
+.app.theme-mimimitr #btn-pause,
+body.theme-mimimitr #btn-pause { background: linear-gradient(180deg, #ff9aa2 0%, #ff6f86 100%) !important; color: #fff !important; }
+.app.theme-mimimitr #btn-add-frame,
+body.theme-mimimitr #btn-add-frame { background: linear-gradient(180deg, #87f2c3 0%, #4fd9a7 100%) !important; }
+.app.theme-mimimitr #btn-clear-frame,
+body.theme-mimimitr #btn-clear-frame { background: linear-gradient(180deg, #9dd8ff 0%, #69b8ff 100%) !important; }
+.app.theme-mimimitr #btn-insert-prev-frame,
+body.theme-mimimitr #btn-insert-prev-frame { background: linear-gradient(180deg, #ceb4ff 0%, #ae8fff 100%) !important; color: #fff !important; }
+.app.theme-mimimitr #btn-new-project,
+body.theme-mimimitr #btn-new-project { background: linear-gradient(180deg, #ffb7e1 0%, #ff8fcb 100%) !important; }
+.app.theme-mimimitr #btn-restore-autosave,
+body.theme-mimimitr #btn-restore-autosave { background: linear-gradient(180deg, #ffe98f 0%, #ffd85e 100%) !important; }
+.app.theme-mimimitr .autosave-mini-status,
+body.theme-mimimitr .autosave-mini-status {
+  color: #5a2f78 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.62), 0 0 8px rgba(166, 120, 255, 0.24);
+}
 .app.theme-terra .modal:not(.hidden) .modal-box,
 body.theme-terra .modal:not(.hidden) .modal-box {
   background: linear-gradient(160deg, #1e1b3a 0%, #15122a 100%);
@@ -2113,6 +2550,21 @@ body.theme-mimimitr .panel h3 {
   background-clip: text;
   color: transparent !important;
   font-weight: var(--mimi-heading-weight) !important;
+}
+
+/* mimimitr: важные подписи в модалках/палитре — контрастнее на рельефном фоне */
+.app.theme-mimimitr #autosave-restore-modal .modal-subtitle,
+body.theme-mimimitr #autosave-restore-modal .modal-subtitle,
+.app.theme-mimimitr .color-picker-box .color-picker-caption,
+body.theme-mimimitr .color-picker-box .color-picker-caption,
+.app.theme-mimimitr .color-picker-box .palette-label,
+body.theme-mimimitr .color-picker-box .palette-label {
+  color: #35174e !important;
+  font-weight: 800 !important;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.88),
+    0 0 10px rgba(167, 139, 250, 0.34),
+    0 0 2px rgba(77, 33, 111, 0.25) !important;
 }
 /* На hover сохраняем «выпуклость», но добавляем контраст, чтобы текст не терялся на фоне */
 .app.theme-mimimitr .panel h3:hover,
@@ -2435,21 +2887,64 @@ body.theme-mimimitr .panel .layer-item > span,
 .app.theme-mimimitr .timeline-row h2,
 body.theme-mimimitr .timeline-row h2,
 .app.theme-mimimitr .timeline-row .frame-count,
-body.theme-mimimitr .timeline-row .frame-count,
-.app.theme-mimimitr .audio-timeline-title,
-body.theme-mimimitr .audio-timeline-title,
-.app.theme-mimimitr .audio-track-label,
-body.theme-mimimitr .audio-track-label,
-.app.theme-mimimitr .audio-track-actions button,
-body.theme-mimimitr .audio-track-actions button,
-.app.theme-mimimitr #btn-add-audio-track,
-body.theme-mimimitr #btn-add-audio-track {
+body.theme-mimimitr .timeline-row .frame-count {
   background-image: linear-gradient(90deg, #d95716, #6a39d1, #c53f86) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   color: transparent !important;
   font-weight: 800 !important;
   text-shadow: 0 1px 2px rgba(66, 36, 108, 0.2) !important;
+}
+
+/* Аудио-секция: отдельно — иначе прозрачный градиентный текст не читается на стекле */
+.app.theme-mimimitr .audio-timeline-row .audio-timeline-title,
+body.theme-mimimitr .audio-timeline-row .audio-timeline-title {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #3a1f5c !important;
+  font-family: var(--mimi-label-family) !important;
+  font-weight: 800 !important;
+  font-size: 0.88rem !important;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 14px rgba(186, 140, 255, 0.45);
+}
+
+.app.theme-mimimitr .audio-timeline-row .audio-track-label,
+body.theme-mimimitr .audio-timeline-row .audio-track-label {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #4a2d68 !important;
+  font-family: var(--mimi-label-family) !important;
+  font-weight: 700 !important;
+  font-size: 0.78rem !important;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.app.theme-mimimitr .audio-timeline-row .audio-ruler-num,
+body.theme-mimimitr .audio-timeline-row .audio-ruler-num {
+  color: #5c3a7a !important;
+  font-family: var(--mimi-label-family) !important;
+  font-weight: 700 !important;
+  font-size: 0.72rem !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.app.theme-mimimitr .audio-timeline-row .audio-track-mute-btn,
+body.theme-mimimitr .audio-timeline-row .audio-track-mute-btn {
+  color: #4a2d68 !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.app.theme-mimimitr .audio-timeline-row .audio-track-mute-btn:hover:not(:disabled),
+body.theme-mimimitr .audio-timeline-row .audio-track-mute-btn:hover:not(:disabled) {
+  color: #fff !important;
 }
 
 .app.theme-mimimitr .panel-left .tool-buttons,
@@ -2475,11 +2970,7 @@ body.theme-mimimitr .audio-timeline-wrap,
 .app.theme-mimimitr .audio-track-row,
 body.theme-mimimitr .audio-track-row,
 .app.theme-mimimitr .audio-track-actions,
-body.theme-mimimitr .audio-track-actions,
-.app.theme-mimimitr #btn-add-audio-track,
-body.theme-mimimitr #btn-add-audio-track,
-.app.theme-mimimitr .audio-track-actions button,
-body.theme-mimimitr .audio-track-actions button {
+body.theme-mimimitr .audio-track-actions {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.68), rgba(245, 237, 255, 0.52)) !important;
   -webkit-backdrop-filter: blur(10px) saturate(1.04) !important;
   backdrop-filter: blur(10px) saturate(1.04) !important;
@@ -2490,13 +2981,40 @@ body.theme-mimimitr .audio-track-actions button {
     0 4px 12px rgba(102, 68, 150, 0.09) !important;
 }
 
+/* Кнопки аудио — после стеклянного блока, чтобы цвет текста и фон кнопок не терялись */
+.app.theme-mimimitr .audio-timeline-row .audio-track-actions button,
+body.theme-mimimitr .audio-timeline-row .audio-track-actions button,
+.app.theme-mimimitr .audio-timeline-row #btn-add-audio-track,
+body.theme-mimimitr .audio-timeline-row #btn-add-audio-track {
+  background: linear-gradient(180deg, rgba(255, 252, 248, 0.96), rgba(238, 226, 255, 0.92)) !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #2c1840 !important;
+  font-family: var(--mimi-label-family) !important;
+  font-weight: 700 !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.app.theme-mimimitr .audio-timeline-row .audio-track-actions button:hover:not(:disabled),
+body.theme-mimimitr .audio-timeline-row .audio-track-actions button:hover:not(:disabled),
+.app.theme-mimimitr .audio-timeline-row #btn-add-audio-track:hover:not(:disabled),
+body.theme-mimimitr .audio-timeline-row #btn-add-audio-track:hover:not(:disabled) {
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
 /* mimimitr: градиентный фон плашек "Подсказка" (Ярко/Мягко) */
 .app.theme-mimimitr .hint-details summary,
 body.theme-mimimitr .hint-details summary {
   display: inline-flex !important;
   align-items: center;
-  width: auto !important;
-  max-width: 76.923% !important; /* в 1.3 раза уже по горизонтали */
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: max-content !important;
+  flex: 0 0 auto !important;
+  align-self: flex-start !important;
   background: var(--mimi-hint-bg) !important;
   color: var(--mimi-hint-fg) !important;
   border-radius: 12px !important;
@@ -2529,37 +3047,454 @@ body.theme-mimimitr .panel-right .hint-details summary {
 body.theme-mimimitr .hint-details[open] summary {
   background: var(--mimi-hint-bg-open) !important;
   color: var(--mimi-hint-fg) !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: max-content !important;
 }
 
-/* mimimitr: компактные кнопки в панелях инструментов */
-.app.theme-mimimitr .panel button:not(.color-swatch):not(.audio-track-mute-btn):not(.canvas-glow-btn):not(.canvas-expand-btn),
-body.theme-mimimitr .panel button:not(.color-swatch):not(.audio-track-mute-btn):not(.canvas-glow-btn):not(.canvas-expand-btn) {
-  padding: 0.33rem 0.62rem !important;
-  min-height: 1.96rem !important;
-  line-height: 1.12 !important;
-  font-size: 0.78rem !important;
+/* mimimitr: текст в раскрытых подсказках — темнее и гармоничнее */
+.app.theme-mimimitr .hint-details[open] .hint-body,
+body.theme-mimimitr .hint-details[open] .hint-body,
+.app.theme-mimimitr ~ #color-picker-modal .hint-details[open] .hint-body,
+.app.theme-mimimitr ~ #autosave-restore-modal .hint-details[open] .hint-body {
+  color: #5a2f86 !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 0 rgba(255, 238, 222, 0.2) !important;
+}
+
+/* mimimitr: у подсказки "Экспорт" более контрастный текст в теле */
+.app.theme-mimimitr .hint-details.export-hint-details .hint-body,
+body.theme-mimimitr .hint-details.export-hint-details .hint-body {
+  color: #4a2a1b !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 0 rgba(255, 236, 214, 0.32) !important;
+}
+/* Inline "Подсказка" в строке с заголовком: без обрезки фона справа */
+.app.theme-mimimitr .panel-section-header-row .hint-details.hint-inline summary,
+body.theme-mimimitr .panel-section-header-row .hint-details.hint-inline summary {
+  display: block !important;
+  width: fit-content !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  padding-top: 0.11rem !important;
+  padding-bottom: 0.11rem !important;
+}
+.app.theme-terra .panel-section-header-row .hint-details.hint-inline summary,
+body.theme-terra .panel-section-header-row .hint-details.hint-inline summary {
+  display: block !important;
+  width: fit-content !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  padding-top: 0.11rem !important;
+  padding-bottom: 0.11rem !important;
+}
+/* Такой же компактный размер "Подсказка" для Экспорта и Таймлайна */
+.app.theme-mimimitr .hint-details.export-hint-details summary,
+body.theme-mimimitr .hint-details.export-hint-details summary,
+.app.theme-mimimitr .timeline-row .hint-details.timeline-hint-details summary,
+body.theme-mimimitr .timeline-row .hint-details.timeline-hint-details summary,
+.app.theme-terra .hint-details.export-hint-details summary,
+body.theme-terra .hint-details.export-hint-details summary,
+.app.theme-terra .timeline-row .hint-details.timeline-hint-details summary,
+body.theme-terra .timeline-row .hint-details.timeline-hint-details summary {
+  padding-top: 0.11rem !important;
+  padding-bottom: 0.11rem !important;
+}
+
+/* «Замена цвета на холсте» — сворачиваемая секция, плашка как у «Подсказка», на всю ширину */
+.app.theme-mimimitr .correction-panel .correction-color-replace-summary,
+body.theme-mimimitr .correction-panel .correction-color-replace-summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 2.1rem !important;
+  box-sizing: border-box !important;
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.16) 28%, rgba(255, 255, 255, 0.02) 46%, rgba(255, 255, 255, 0.22) 62%, rgba(255, 255, 255, 0.06) 100%),
+    linear-gradient(145deg, rgba(139, 232, 206, 0.92) 0%, rgba(168, 146, 246, 0.9) 52%, rgba(118, 208, 255, 0.92) 100%) !important;
+  color: #2c2348 !important;
   border-radius: 12px !important;
+  padding: 0.34rem 0.75rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  font-family: "Nunito", "Segoe UI", sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 0.9rem !important;
+  letter-spacing: 0.02em !important;
+  -webkit-backdrop-filter: blur(7px) saturate(1.04) !important;
+  backdrop-filter: blur(7px) saturate(1.04) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -10px 16px rgba(92, 128, 164, 0.2),
+    0 5px 14px rgba(88, 112, 166, 0.22) !important;
+}
+body.theme-mimimitr:not(.mimimitr-labels-soft) .correction-panel .correction-color-replace-summary {
+  filter: saturate(1.06) brightness(0.96) !important;
+}
+.app.theme-mimimitr .correction-color-replace-details[open] > .correction-color-replace-summary,
+body.theme-mimimitr .correction-color-replace-details[open] > .correction-color-replace-summary {
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.2) 28%, rgba(255, 255, 255, 0.04) 46%, rgba(255, 255, 255, 0.24) 62%, rgba(255, 255, 255, 0.08) 100%),
+    linear-gradient(145deg, rgba(128, 224, 196, 0.96) 0%, rgba(156, 130, 240, 0.94) 52%, rgba(105, 196, 250, 0.96) 100%) !important;
+  color: #241b40 !important;
+}
+.app.theme-mimimitr .correction-panel .correction-color-replace-details,
+body.theme-mimimitr .correction-panel .correction-color-replace-details {
+  margin-top: 0.42rem !important;
+}
+
+/* mimimitr: лев./прав. панели — больше отступ от краёв панели, плотнее блоки внутри */
+.app.theme-mimimitr .panel-left,
+body.theme-mimimitr .panel-left,
+.app.theme-mimimitr .panel-right,
+body.theme-mimimitr .panel-right {
+  padding: 0.5rem 1.2rem 0.58rem !important;
+}
+.app.theme-mimimitr .panel h3,
+body.theme-mimimitr .panel h3 {
+  margin: 0 0 0.3rem !important;
+}
+.app.theme-mimimitr .panel .hint-details,
+body.theme-mimimitr .panel .hint-details {
+  margin: 0.12rem 0 0.32rem !important;
+}
+.app.theme-mimimitr .panel .control-group,
+body.theme-mimimitr .panel .control-group {
+  gap: 0.12rem !important;
+  margin-bottom: 0.32rem !important;
+  padding: 0.34rem 0.88rem 0.4rem !important;
+}
+/* Внутри стеклянных блоков — заметный отступ от левого/правого края «подпанели» */
+.app.theme-mimimitr .panel-left .tool-buttons,
+body.theme-mimimitr .panel-left .tool-buttons {
+  padding: 0.32rem 0.88rem 0.36rem !important;
+  box-sizing: border-box !important;
+}
+.app.theme-mimimitr .panel-left .layers-list,
+body.theme-mimimitr .panel-left .layers-list {
+  padding: 0.38rem 0.88rem 0.42rem !important;
+  box-sizing: border-box !important;
+}
+.app.theme-mimimitr .panel .correction-panel,
+body.theme-mimimitr .panel .correction-panel {
+  margin-top: 0.35rem !important;
+  padding: 0.42rem 0.88rem 0.52rem !important;
+  box-sizing: border-box !important;
+}
+.app.theme-mimimitr .panel .hint-details .hint-body,
+body.theme-mimimitr .panel .hint-details .hint-body {
+  padding-left: 0.85rem !important;
+  padding-right: 0.75rem !important;
+  margin-left: 0.62rem !important;
+}
+.app.theme-mimimitr .panel .sound-controls,
+body.theme-mimimitr .panel .sound-controls,
+.app.theme-mimimitr .panel .export-controls,
+body.theme-mimimitr .panel .export-controls {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.28rem !important;
+  margin-top: 0 !important;
+  padding: 0.4rem 0.88rem 0.45rem !important;
+  box-sizing: border-box !important;
+}
+.app.theme-mimimitr .panel .sound-controls > button,
+body.theme-mimimitr .panel .sound-controls > button,
+.app.theme-mimimitr .panel .export-controls > button,
+body.theme-mimimitr .panel .export-controls > button {
+  margin-bottom: 0 !important;
+}
+.app.theme-mimimitr .panel .correction-panel button,
+body.theme-mimimitr .panel .correction-panel button {
+  margin-bottom: 0.22rem !important;
+}
+.app.theme-mimimitr .panel .layer-actions,
+body.theme-mimimitr .panel .layer-actions {
+  margin-top: 0.25rem !important;
+}
+
+/* mimimitr: кнопки панелей — крупный читаемый шрифт (по ширине кнопки места достаточно) */
+/* :not(.pipette-btn) — иначе 4× :not() дают большую специфичность и глушат компактную высоту Пипетка/Допуск */
+.app.theme-mimimitr .panel button:not(.color-swatch):not(.audio-track-mute-btn):not(.canvas-glow-btn):not(.canvas-expand-btn):not(.pipette-btn),
+body.theme-mimimitr .panel button:not(.color-swatch):not(.audio-track-mute-btn):not(.canvas-glow-btn):not(.canvas-expand-btn):not(.pipette-btn) {
+  padding: 0.38rem 0.55rem !important;
+  min-height: 2.2rem !important;
+  line-height: 1.2 !important;
+  font-size: 1rem !important;
+  border-radius: 11px !important;
 }
 
 .app.theme-mimimitr .panel .tool-btn,
 body.theme-mimimitr .panel .tool-btn {
-  padding: 0.29rem 0.4rem !important;
-  min-height: 1.9rem !important;
+  padding: 0.32rem 0.45rem !important;
+  min-height: 2.15rem !important;
 }
 
-.app.theme-mimimitr .panel .pipette-btn,
-body.theme-mimimitr .panel .pipette-btn,
-.app.theme-mimimitr .panel .btn-replace-half,
-body.theme-mimimitr .panel .btn-replace-half {
-  padding-inline: 0.5rem !important;
+/* Строка образец + Пипетка + Допуск — уменьшены фиксированные 72px, перенос при нехватке места */
+.app.theme-mimimitr .panel .color-with-pipette,
+body.theme-mimimitr .panel .color-with-pipette {
+  gap: 0.32rem !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+}
+.app.theme-mimimitr .panel .color-with-pipette .color-swatch,
+body.theme-mimimitr .panel .color-with-pipette .color-swatch {
+  width: 48px !important;
+  min-width: 48px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+}
+.app.theme-mimimitr .panel .control-group:has(#color-to) .color-swatch,
+body.theme-mimimitr .panel .control-group:has(#color-to) .color-swatch {
+  width: 48px !important;
+  min-width: 48px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+}
+/* Пипетка / Допуск: на всю половину строки, крупный шрифт; hover без «заливки» соседа (см. ниже) */
+.app.theme-mimimitr .panel .color-with-pipette .pipette-btn,
+body.theme-mimimitr .panel .color-with-pipette .pipette-btn,
+.app.theme-mimimitr .panel .color-with-pipette .tolerance-btn,
+body.theme-mimimitr .panel .color-with-pipette .tolerance-btn {
+  flex: 1 1 calc(50% - 0.2rem) !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  /* Прежняя низкая высота как у «заменить цвет»; вертикальные поля у текста минимальные */
+  min-height: calc(2.2rem / 1.4) !important;
+  max-height: calc(2.2rem / 1.4) !important;
+  height: calc(2.2rem / 1.4) !important;
+  padding-top: 0.06rem !important;
+  padding-bottom: 0.06rem !important;
+  padding-left: 0.45rem !important;
+  padding-right: 0.45rem !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  /* Как у селектора «Микрофон»: Nunito, 700, цвет текста селекта */
+  font-family: "Nunito", "Segoe UI", sans-serif !important;
+  font-weight: 700 !important;
+  color: #2f2140 !important;
+  font-size: clamp(0.82rem, 2.5vw, 0.96rem) !important;
+  line-height: 1 !important;
+  letter-spacing: 0.08em !important;
+  white-space: nowrap !important;
+  word-spacing: 0 !important;
+  -webkit-font-smoothing: antialiased !important;
+  text-shadow: none !important;
+  transform: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
+}
+/* id — та же компактная высота, прижатый по вертикали текст */
+.app.theme-mimimitr .panel .color-with-pipette #btn-pipette-from,
+body.theme-mimimitr .panel .color-with-pipette #btn-pipette-from,
+.app.theme-mimimitr .panel .color-with-pipette #btn-tolerance-toggle,
+body.theme-mimimitr .panel .color-with-pipette #btn-tolerance-toggle {
+  min-height: calc(2.2rem / 1.4) !important;
+  max-height: calc(2.2rem / 1.4) !important;
+  height: calc(2.2rem / 1.4) !important;
+  padding-block: 0.06rem !important;
+  padding-inline: 0.4rem 0.55rem !important;
+  font-family: "Nunito", "Segoe UI", sans-serif !important;
+  font-weight: 700 !important;
+  color: #2f2140 !important;
+  font-size: clamp(0.82rem, 2.6vw, 0.96rem) !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+.app.theme-mimimitr .panel .color-with-pipette #btn-pipette-from,
+body.theme-mimimitr .panel .color-with-pipette #btn-pipette-from {
+  letter-spacing: 0.12em !important;
+}
+.app.theme-mimimitr .panel .color-with-pipette #btn-tolerance-toggle,
+body.theme-mimimitr .panel .color-with-pipette #btn-tolerance-toggle {
+  letter-spacing: 0.18em !important;
+}
+/* Глобальный hover кнопок mimimitr даёт огромное свечение и scale — сосед «Пипетка» визуально «горит»; только реальный :hover */
+.app.theme-mimimitr .panel .color-with-pipette .pipette-btn:hover:not(:disabled),
+body.theme-mimimitr .panel .color-with-pipette .pipette-btn:hover:not(:disabled),
+.app.theme-mimimitr .panel .color-with-pipette .tolerance-btn:hover:not(:disabled),
+body.theme-mimimitr .panel .color-with-pipette .tolerance-btn:hover:not(:disabled) {
+  color: #2f2140 !important;
+  transform: none !important;
+  box-shadow:
+    0 0 0 2px var(--mimi-btn-ring-lilac),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1px 4px rgba(102, 68, 150, 0.22) !important;
+  border-color: rgba(255, 200, 140, 0.95) !important;
+}
+.app.theme-mimimitr .panel .color-with-pipette .pipette-btn:active:not(:disabled),
+body.theme-mimimitr .panel .color-with-pipette .pipette-btn:active:not(:disabled),
+.app.theme-mimimitr .panel .color-with-pipette .tolerance-btn:active:not(:disabled),
+body.theme-mimimitr .panel .color-with-pipette .tolerance-btn:active:not(:disabled) {
+  transform: none !important;
+  box-shadow:
+    0 0 0 2px var(--mimi-btn-ring-lilac),
+    inset 0 2px 4px rgba(0, 0, 0, 0.08) !important;
+}
+/* Режим «кликните по рисунку» — не путать с hover: отдельный вид */
+.app.theme-mimimitr .panel .color-with-pipette .pipette-btn.picking,
+body.theme-mimimitr .panel .color-with-pipette .pipette-btn.picking {
+  background: linear-gradient(180deg, rgba(124, 110, 246, 0.92), rgba(96, 78, 220, 0.95)) !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+  border-color: rgba(255, 220, 180, 0.95) !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.45),
+    0 0 0 4px var(--mimi-btn-ring-lilac),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+.app.theme-mimimitr .panel .color-with-pipette .pipette-btn.picking:hover:not(:disabled),
+body.theme-mimimitr .panel .color-with-pipette .pipette-btn.picking:hover:not(:disabled) {
+  transform: none !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.5),
+    0 0 0 4px var(--mimi-btn-ring-lilac),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 4px rgba(102, 68, 150, 0.25) !important;
+}
+.app.theme-mimimitr .panel .color-to-row,
+body.theme-mimimitr .panel .color-to-row {
+  gap: 0.4rem !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+}
+/* «заменить цвет» — одна строка с образцом, прежняя низкая высота */
+.app.theme-mimimitr .panel .color-to-row .btn-replace-half,
+body.theme-mimimitr .panel .color-to-row .btn-replace-half,
+.app.theme-mimimitr .panel .color-to-row #btn-replace-color,
+body.theme-mimimitr .panel .color-to-row #btn-replace-color {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  padding: 0.06rem 0.4rem !important;
+  font-family: "Nunito", "Segoe UI", sans-serif !important;
+  font-weight: 700 !important;
+  color: #2f2140 !important;
+  font-size: clamp(0.8rem, 2.4vw, 0.94rem) !important;
+  min-height: calc(2.2rem / 1.4) !important;
+  max-height: calc(2.2rem / 1.4) !important;
+  height: calc(2.2rem / 1.4) !important;
+  line-height: 1 !important;
+  letter-spacing: 0.06em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-shadow: none !important;
+  border-radius: 9px !important;
+  box-sizing: border-box !important;
+}
+.app.theme-mimimitr .panel .control-group:has(#color-to) .color-to-row .color-swatch,
+body.theme-mimimitr .panel .control-group:has(#color-to) .color-to-row .color-swatch {
+  width: 44px !important;
+  min-width: 44px !important;
+  height: calc(26px / 1.15) !important;
+  min-height: calc(26px / 1.15) !important;
+}
+/* Подпись «Непрозр. замены» — отдельно под каждую тему (ярко, контрастно, но аккуратно) */
+.app.theme-mimimitr #replace-opacity-wrap .tolerance-current,
+body.theme-mimimitr #replace-opacity-wrap .tolerance-current,
+.app.theme-terra #replace-opacity-wrap .tolerance-current,
+body.theme-terra #replace-opacity-wrap .tolerance-current,
+.app.theme-universal-warm #replace-opacity-wrap .tolerance-current,
+body.theme-universal-warm #replace-opacity-wrap .tolerance-current,
+.app.theme-universal-neutral #replace-opacity-wrap .tolerance-current,
+body.theme-universal-neutral #replace-opacity-wrap .tolerance-current,
+.app.theme-strict-dark #replace-opacity-wrap .tolerance-current,
+body.theme-strict-dark #replace-opacity-wrap .tolerance-current,
+.app.theme-strict-light #replace-opacity-wrap .tolerance-current,
+body.theme-strict-light #replace-opacity-wrap .tolerance-current {
+  font-weight: 800 !important;
+  letter-spacing: 0.02em;
+}
+
+.app.theme-mimimitr #replace-opacity-wrap .tolerance-current,
+body.theme-mimimitr #replace-opacity-wrap .tolerance-current {
+  color: #4b2a77 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.88), 0 0 10px rgba(167, 139, 250, 0.32) !important;
+}
+.app.theme-mimimitr #replace-opacity-wrap .tolerance-current #replace-opacity-value,
+body.theme-mimimitr #replace-opacity-wrap .tolerance-current #replace-opacity-value {
+  color: #5a2d9a !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 10px rgba(251, 191, 36, 0.45) !important;
+}
+
+.app.theme-terra #replace-opacity-wrap .tolerance-current,
+body.theme-terra #replace-opacity-wrap .tolerance-current {
+  color: #f7f0d8 !important;
+  text-shadow: 0 1px 0 rgba(35, 24, 16, 0.55), 0 0 8px rgba(255, 190, 110, 0.35) !important;
+}
+.app.theme-terra #replace-opacity-wrap .tolerance-current #replace-opacity-value,
+body.theme-terra #replace-opacity-wrap .tolerance-current #replace-opacity-value {
+  color: #ffd89a !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 8px rgba(255, 174, 86, 0.55) !important;
+}
+
+.app.theme-universal-warm #replace-opacity-wrap .tolerance-current,
+body.theme-universal-warm #replace-opacity-wrap .tolerance-current {
+  color: #ffe9c8 !important;
+  text-shadow: 0 1px 0 rgba(40, 28, 18, 0.45), 0 0 7px rgba(255, 190, 120, 0.28) !important;
+}
+.app.theme-universal-warm #replace-opacity-wrap .tolerance-current #replace-opacity-value,
+body.theme-universal-warm #replace-opacity-wrap .tolerance-current #replace-opacity-value {
+  color: #ffbe7a !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 8px rgba(255, 170, 100, 0.45) !important;
+}
+
+.app.theme-universal-neutral #replace-opacity-wrap .tolerance-current,
+body.theme-universal-neutral #replace-opacity-wrap .tolerance-current {
+  color: #eaf0ff !important;
+  text-shadow: 0 1px 0 rgba(32, 40, 56, 0.38), 0 0 7px rgba(124, 110, 246, 0.24) !important;
+}
+.app.theme-universal-neutral #replace-opacity-wrap .tolerance-current #replace-opacity-value,
+body.theme-universal-neutral #replace-opacity-wrap .tolerance-current #replace-opacity-value {
+  color: #9eb8ff !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 8px rgba(124, 110, 246, 0.35) !important;
+}
+
+.app.theme-strict-dark #replace-opacity-wrap .tolerance-current,
+body.theme-strict-dark #replace-opacity-wrap .tolerance-current {
+  color: #e8edff !important;
+  text-shadow: 0 0 8px rgba(143, 166, 255, 0.34) !important;
+}
+.app.theme-strict-dark #replace-opacity-wrap .tolerance-current #replace-opacity-value,
+body.theme-strict-dark #replace-opacity-wrap .tolerance-current #replace-opacity-value {
+  color: #9fc3ff !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 8px rgba(126, 162, 255, 0.42) !important;
+}
+
+.app.theme-strict-light #replace-opacity-wrap .tolerance-current,
+body.theme-strict-light #replace-opacity-wrap .tolerance-current {
+  color: #324763 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.86), 0 0 6px rgba(126, 162, 255, 0.2) !important;
+}
+.app.theme-strict-light #replace-opacity-wrap .tolerance-current #replace-opacity-value,
+body.theme-strict-light #replace-opacity-wrap .tolerance-current #replace-opacity-value {
+  color: #2e5f9c !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 6px rgba(66, 133, 244, 0.28) !important;
 }
 
 .app.theme-mimimitr .panel .sound-mic-select,
 body.theme-mimimitr .panel .sound-mic-select {
-  min-height: 1.96rem !important;
-  padding: 0.28rem 0.58rem !important;
-  font-size: 0.78rem !important;
-  border-radius: 12px !important;
+  min-height: 2.15rem !important;
+  padding: 0.32rem 0.45rem !important;
+  font-size: 0.95rem !important;
+  border-radius: 11px !important;
 }
 
 /* mimimitr: блок инструментов слева — фиксированная аккуратная сетка */
@@ -2567,7 +3502,8 @@ body.theme-mimimitr .panel .sound-mic-select {
 body.theme-mimimitr .panel-left .tool-buttons {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.3rem !important;
+  gap: 0.22rem !important;
+  margin-bottom: 0.22rem !important;
   align-items: start;
 }
 .app.theme-mimimitr .panel-left .tool-buttons .tool-wrap,
@@ -2588,7 +3524,7 @@ body.theme-mimimitr .panel-left .tool-buttons .tool-wrap-pick-pair {
 body.theme-mimimitr .panel-left .tool-buttons .tool-wrap-pick-pair {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.3rem !important;
+  gap: 0.22rem !important;
 }
 
 /* mimimitr: инструментальные кнопки без "дрожания" */
@@ -2596,10 +3532,10 @@ body.theme-mimimitr .panel-left .tool-buttons .tool-wrap-pick-pair {
 body.theme-mimimitr .panel-left .tool-buttons .tool-btn {
   width: 100% !important;
   min-width: 0 !important;
-  min-height: 1.72rem !important;
-  padding: 0.2rem 0.28rem !important;
+  min-height: 2.05rem !important;
+  padding: 0.28rem 0.38rem !important;
   border-radius: 10px !important;
-  font-size: 0.72rem !important;
+  font-size: 0.95rem !important;
   justify-content: center;
   transform: none !important;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
@@ -2640,7 +3576,7 @@ body.theme-mimimitr #tool-pipette {
 }
 .app.theme-mimimitr #tool-fill,
 body.theme-mimimitr #tool-fill {
-  font-size: 0.71rem !important;
+  font-size: 0.92rem !important;
   color: #2f1b4d !important;
   letter-spacing: 0.01em;
   border: 2px solid var(--mimi-btn-ring-orange) !important;
@@ -2665,10 +3601,21 @@ body.theme-mimimitr #tool-fill::before {
 body.theme-mimimitr #tool-remove-bg {
   position: relative !important;
   overflow: hidden !important;
-  font-size: 0.68rem !important;
-  color: #2b1a45 !important;
+  /* Как у .panel .sound-mic-select: Nunito, 700, размер и цвет текста */
+  font-family: "Nunito", "Segoe UI", sans-serif !important;
+  font-size: 0.95rem !important;
+  color: #2f2140 !important;
   font-weight: 700 !important;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.14em !important;
+  line-height: 1.06 !important;
+  /* Вертикальные отступы ~в 2 раза меньше, чем у соседних .tool-btn */
+  padding-top: 0.07rem !important;
+  padding-bottom: 0.07rem !important;
+  padding-left: 0.42rem !important;
+  padding-right: 0.42rem !important;
+  min-height: 1.66rem !important;
+  text-shadow: none !important;
+  -webkit-font-smoothing: antialiased !important;
   border: 2px solid var(--mimi-btn-ring-orange) !important;
   background:
     radial-gradient(140% 120% at 12% 6%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0) 54%),
@@ -2703,7 +3650,7 @@ body.theme-mimimitr #tool-remove-bg:hover:not(:disabled),
 body.theme-mimimitr #tool-remove-bg:active:not(:disabled),
 .app.theme-mimimitr #tool-remove-bg.active,
 body.theme-mimimitr #tool-remove-bg.active {
-  color: #2b1a45 !important;
+  color: #2f2140 !important;
   background:
     radial-gradient(145% 125% at 12% 6%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.08) 40%, rgba(255, 255, 255, 0) 56%),
     linear-gradient(118deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.34) 37%, rgba(255, 255, 255, 0) 64%),
@@ -2742,7 +3689,53 @@ body.theme-mimimitr #tool-pick::before {
 }
 .app.theme-mimimitr #tool-pick,
 body.theme-mimimitr #tool-pick {
-  font-size: 0.68rem !important;
+  font-size: 0.92rem !important;
+}
+
+/* Кнопка «Применить поворот»: иконка + подпись, акцент без лишнего scale на hover */
+.app.theme-mimimitr #btn-apply-rotate.btn-apply-rotate,
+body.theme-mimimitr #btn-apply-rotate.btn-apply-rotate {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.45rem !important;
+  flex-wrap: nowrap !important;
+  font-weight: 800 !important;
+  padding-top: 0.18rem !important;
+  padding-bottom: 0.18rem !important;
+  min-height: 0 !important;
+}
+.app.theme-mimimitr #btn-apply-rotate .btn-apply-rotate-icon,
+body.theme-mimimitr #btn-apply-rotate .btn-apply-rotate-icon {
+  width: 1.38rem !important;
+  height: 1.38rem !important;
+  min-width: 1.38rem !important;
+  flex-shrink: 0 !important;
+  stroke-width: 2.35 !important;
+  filter:
+    drop-shadow(0 0 5px rgba(156, 98, 255, 0.55))
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9))
+    drop-shadow(0 2px 4px rgba(255, 130, 80, 0.35)) !important;
+}
+.app.theme-mimimitr #btn-apply-rotate:hover:not(:disabled) .btn-apply-rotate-icon,
+body.theme-mimimitr #btn-apply-rotate:hover:not(:disabled) .btn-apply-rotate-icon {
+  filter:
+    drop-shadow(0 0 8px rgba(156, 98, 255, 0.75))
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.95))
+    drop-shadow(0 2px 6px rgba(255, 130, 80, 0.45)) !important;
+}
+.app.theme-mimimitr #btn-apply-rotate .btn-apply-rotate-label,
+body.theme-mimimitr #btn-apply-rotate .btn-apply-rotate-label {
+  font-size: clamp(1.02rem, 3.2vw, 1.18rem) !important;
+  letter-spacing: 0.06em !important;
+  line-height: 1.1 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+}
+.app.theme-mimimitr #btn-apply-rotate:hover:not(:disabled),
+body.theme-mimimitr #btn-apply-rotate:hover:not(:disabled),
+.app.theme-mimimitr #btn-apply-rotate:active:not(:disabled),
+body.theme-mimimitr #btn-apply-rotate:active:not(:disabled) {
+  transform: none !important;
 }
 
 /* mimimitr: выбранные кнопки короче по горизонтали (в 1.3 раза) */
@@ -2769,6 +3762,31 @@ body.theme-mimimitr #btn-export-gif {
 body.theme-mimimitr #brush-color-swatch {
   width: 76.923% !important;
   max-width: 76.923% !important;
+}
+.app.theme-mimimitr #brush-color-swatch.shape-color-attention,
+body.theme-mimimitr #brush-color-swatch.shape-color-attention {
+  animation: mimi-shape-color-pulse 0.85s ease-in-out infinite;
+  border-color: rgba(255, 176, 63, 0.98) !important;
+  box-shadow:
+    0 0 0 2px rgba(184, 126, 250, 0.58),
+    0 0 14px rgba(255, 152, 89, 0.6),
+    0 0 20px rgba(167, 139, 250, 0.45) !important;
+}
+@keyframes mimi-shape-color-pulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: saturate(1.05) brightness(1);
+  }
+  50% {
+    transform: scale(1.045);
+    filter: saturate(1.22) brightness(1.08);
+  }
+}
+.app.theme-mimimitr .shape-edit-opacity-caption,
+body.theme-mimimitr .shape-edit-opacity-caption {
+  color: #4f2a83 !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 9px rgba(157, 103, 246, 0.25) !important;
 }
 
 /* mimimitr: той же длины для "Слой N", "Толщина линии", "Поворот (градусы)" */
@@ -2824,4 +3842,107 @@ body.theme-mimimitr .panel-left .tool-wrap-shape .tool-shape-anchor {
 .app.theme-mimimitr .panel-left .tool-wrap-shape .tool-dropdown,
 body.theme-mimimitr .panel-left .tool-wrap-shape .tool-dropdown {
   z-index: 8100 !important;
+}
+
+/* mimimitr: финальный контраст для подписей в автосейве и палитре (поверх всех правил) */
+body.theme-mimimitr #autosave-restore-modal .modal-subtitle,
+.app.theme-mimimitr #autosave-restore-modal .modal-subtitle,
+body.theme-mimimitr .color-picker-box .color-picker-caption,
+.app.theme-mimimitr .color-picker-box .color-picker-caption,
+body.theme-mimimitr .color-picker-box .palette-label,
+.app.theme-mimimitr .color-picker-box .palette-label {
+  color: #2f1246 !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.015em !important;
+  opacity: 1 !important;
+  filter: none !important;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 12px rgba(168, 116, 255, 0.38),
+    0 0 2px rgba(64, 20, 96, 0.35) !important;
+}
+
+/* Те же подписи, когда тема стоит на .app, а модалки рендерятся как соседи вне .app */
+.app.theme-mimimitr ~ #autosave-restore-modal .modal-subtitle,
+.app.theme-mimimitr ~ #color-picker-modal .color-picker-caption,
+.app.theme-mimimitr ~ #color-picker-modal .palette-label {
+  color: #ffb163 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.015em !important;
+  opacity: 0.9 !important;
+  filter: none !important;
+  text-shadow:
+    0 1px 0 rgba(255, 245, 225, 0.78),
+    0 0 0 rgba(0, 0, 0, 0) !important;
+}
+
+/* Точечный финальный стиль этих подписей в mimimitr */
+body.theme-mimimitr #autosave-restore-modal .modal-subtitle,
+body.theme-mimimitr #color-picker-modal .color-picker-caption,
+body.theme-mimimitr #color-picker-modal .palette-label,
+.app.theme-mimimitr ~ #autosave-restore-modal .modal-subtitle,
+.app.theme-mimimitr ~ #color-picker-modal .color-picker-caption,
+.app.theme-mimimitr ~ #color-picker-modal .palette-label {
+  color: #ffb163 !important;
+  opacity: 0.9 !important;
+  text-shadow:
+    0 1px 0 rgba(255, 245, 225, 0.78),
+    0 0 0 rgba(0, 0, 0, 0) !important;
+}
+
+/* mimimitr: единый стиль ВСЕХ подсказок/комментариев — читаемо, без ряби, с переносами */
+.app.theme-mimimitr .hint-details .hint-body,
+body.theme-mimimitr .hint-details .hint-body,
+.app.theme-mimimitr .panel .section-hint,
+body.theme-mimimitr .panel .section-hint,
+.app.theme-mimimitr .panel .control-hint,
+body.theme-mimimitr .panel .control-hint,
+.app.theme-mimimitr .panel .control-hint-small,
+body.theme-mimimitr .panel .control-hint-small,
+.app.theme-mimimitr .timeline-row .timeline-hint,
+body.theme-mimimitr .timeline-row .timeline-hint,
+body.theme-mimimitr #color-picker-modal .hint-body,
+body.theme-mimimitr #color-picker-modal .color-picker-caption,
+body.theme-mimimitr #color-picker-modal .palette-label,
+body.theme-mimimitr #autosave-restore-modal .modal-subtitle,
+.app.theme-mimimitr ~ #color-picker-modal .hint-body,
+.app.theme-mimimitr ~ #color-picker-modal .color-picker-caption,
+.app.theme-mimimitr ~ #color-picker-modal .palette-label,
+.app.theme-mimimitr ~ #autosave-restore-modal .modal-subtitle {
+  color: #ffc07e !important;
+  font-weight: 700 !important;
+  line-height: 1.34 !important;
+  letter-spacing: 0.01em !important;
+  opacity: 0.96 !important;
+  text-shadow: 0 1px 0 rgba(98, 52, 20, 0.18) !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* Глобально: открытая "Подсказка" должна быть визуально активной во всех темах */
+.app .hint-details[open] > summary,
+body .hint-details[open] > summary {
+  background: linear-gradient(180deg, rgba(124, 110, 246, 0.96), rgba(96, 82, 228, 0.94)) !important;
+  border: 2px solid rgba(233, 224, 255, 0.96) !important;
+  box-shadow:
+    0 0 0 3px rgba(124, 110, 246, 0.52),
+    0 0 16px rgba(124, 110, 246, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(28, 18, 64, 0.55) !important;
+}
+
+/* "Какие оттенки на рисунке заменять": перенос в 2+ строки, без вылета вправо */
+.app.theme-mimimitr .hint-details.tolerance-hint > summary,
+body.theme-mimimitr .hint-details.tolerance-hint > summary {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  line-height: 1.2 !important;
+  text-align: left !important;
 }

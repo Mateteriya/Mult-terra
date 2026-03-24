@@ -49,6 +49,8 @@
   const btnClearFrame = document.getElementById('btn-clear-frame');
   const btnInsertPrevFrame = document.getElementById('btn-insert-prev-frame');
   const brushColor = document.getElementById('brush-color');
+  const brushOpacityInput = document.getElementById('brush-opacity');
+  const brushOpacityValueEl = document.getElementById('brush-opacity-value');
   const brushSize = document.getElementById('brush-size');
   const brushSizeValue = document.getElementById('brush-size-value');
   const layersList = document.getElementById('layers-list');
@@ -73,6 +75,8 @@
   const toleranceSliderWrap = document.getElementById('tolerance-slider-wrap');
   const btnToleranceToggle = document.getElementById('btn-tolerance-toggle');
   const btnReplaceColor = document.getElementById('btn-replace-color');
+  const replaceOpacityInput = document.getElementById('replace-opacity');
+  const replaceOpacityValueEl = document.getElementById('replace-opacity-value');
   const colorPickerModal = document.getElementById('color-picker-modal');
   const colorModalInput = document.getElementById('color-modal-input');
   const colorModalPreview = document.getElementById('color-modal-preview');
@@ -96,7 +100,10 @@
   const shapeEditTools = document.getElementById('shape-edit-tools');
   const shapeEditStrokeBtn = document.getElementById('shape-edit-stroke');
   const shapeEditFillBtn = document.getElementById('shape-edit-fill');
+  const shapeEditFillOnlyBtn = document.getElementById('shape-edit-fill-only');
   const shapeEditColorInput = document.getElementById('shape-edit-color');
+  const shapeEditOpacityInput = document.getElementById('shape-edit-opacity');
+  const shapeEditOpacityValue = document.getElementById('shape-edit-opacity-value');
   const shapeEditStrokeWidthInput = document.getElementById('shape-edit-stroke-width');
   const shapeEditStrokeColorInput = document.getElementById('shape-edit-stroke-color');
   const shapeGradientEnableInput = document.getElementById('shape-gradient-enable');
@@ -107,6 +114,8 @@
   const fillGradientRadialInput = document.getElementById('fill-gradient-radial');
   const fillToleranceInput = document.getElementById('fill-tolerance');
   const fillToleranceValueEl = document.getElementById('fill-tolerance-value');
+  const fillOpacityInput = document.getElementById('fill-opacity');
+  const fillOpacityValueEl = document.getElementById('fill-opacity-value');
   const fillOpacityRegionInput = document.getElementById('fill-opacity-region');
   const fillFollowGradientInput = document.getElementById('fill-follow-gradient');
   const fillToolExtraHomeParent = fillToolExtra ? fillToolExtra.parentElement : null;
@@ -147,7 +156,7 @@
   let removeBgOptionsOpen = false; // доп-меню "Прозрачность": toggle по клику на кнопку
   let drawMode = 'brush'; // 'brush' | 'pencil' | 'pen' (при tool === 'pen')
   let shapeKind = 'rect'; // 'rect' | 'ellipse' | 'line' | 'star' | 'starVertical' | 'starMany' | ...
-  let shapeFillMode = 'stroke'; // 'stroke' = только контур, 'fill' = контур и заливка
+  let shapeFillMode = 'stroke'; // 'stroke' = только контур, 'fill' = контур и заливка, 'fillOnly' = заливка без рамки
   let shapeStartX = 0, shapeStartY = 0;
   let shapeEndX = 0, shapeEndY = 0;
   let shapePendingMove = false;
@@ -182,6 +191,7 @@
   let shapePendingRotation = 0; // рад: поворот вокруг центра габарита
   let shapeRotationGuideIntervalId = null; // «линейка» при повороте — пульсирующие оси через центр
   let shapeEditColor = '#7c6ef6'; // цвет заливки в режиме правки
+  let shapeEditOpacity = 1; // непрозрачность заливки фигуры [0..1]
   let shapeEditStrokeColor = '#4c1d95'; // цвет контура (рамки) при фигуре с заливкой
   let shapeEditStrokeWidth = 2; // толщина контура при фигуре с заливкой (px)
   /* Кривая линия: прямая, затем 1–3 точки изгиба; перетаскивание в реальном времени */
@@ -205,6 +215,9 @@
   const IDB_NAME = 'cartoon-editor-db';
   const IDB_STORE = 'projects';
   const IDB_KEY = 'current';
+  const AUTOSAVE_PREV_KEYS = ['autosave-prev-1', 'autosave-prev-2', 'autosave-prev-3', 'autosave-prev-4', 'autosave-prev-5'];
+  let lastAutosaveAt = 0;
+  let autosaveStatusTimer = null;
   let saveProjectTimer = null;
   const SAVE_DEBOUNCE_MS = 400;
   /** Слияние слоёв на главный canvas не чаще одного раза за кадр (убирает лаги при движении мыши). */
@@ -436,9 +449,11 @@
     var out = {
       drawMode: drawMode,
       brushColor: brushColor ? brushColor.value : '#7c6ef6',
+      brushOpacity: getBrushOpacity(),
       brushSize: Math.max(1, Math.min(50, parseInt(brushSize && brushSize.value, 10) || 4)),
       shapeFillMode: shapeFillMode,
       shapeEditColor: typeof shapeEditColor === 'string' ? shapeEditColor : (brushColor ? brushColor.value : '#7c6ef6'),
+      shapeEditOpacity: Math.max(0, Math.min(1, Number(shapeEditOpacity) || 1)),
       shapeEditStrokeColor: typeof shapeEditStrokeColor === 'string' ? shapeEditStrokeColor : '#4c1d95',
       shapeEditStrokeWidth: Math.max(1, Math.min(24, parseInt(shapeEditStrokeWidth, 10) || 2)),
       shapeGradientEnabled: !!(shapeGradientEnableInput && shapeGradientEnableInput.checked),
@@ -447,6 +462,7 @@
       fillToolGradientColor2: fillGradientColor2Input ? fillGradientColor2Input.value : '#fbcfe8',
       fillToolGradientRadial: !!(fillGradientRadialInput && fillGradientRadialInput.checked),
       fillTolerance: getFillTolerance(),
+      fillOpacity: getFillOpacity(),
       fillUseOpacityRegion: !!(fillOpacityRegionInput && fillOpacityRegionInput.checked),
       fillFollowGradient: !!(fillFollowGradientInput && fillFollowGradientInput.checked),
       currentLayerIndex: currentLayerIndex
@@ -929,6 +945,43 @@
     if (fillToleranceValueEl) fillToleranceValueEl.textContent = String(getFillTolerance());
   }
 
+  function getBrushOpacity() {
+    if (!brushOpacityInput) return 1;
+    const raw = parseInt(brushOpacityInput.value, 10);
+    const p = Number.isNaN(raw) ? 100 : Math.max(0, Math.min(100, raw));
+    return p / 100;
+  }
+  function updateBrushOpacityValueLabel() {
+    if (!brushOpacityValueEl) return;
+    const raw = brushOpacityInput ? parseInt(brushOpacityInput.value, 10) : 100;
+    const p = Number.isNaN(raw) ? 100 : Math.max(0, Math.min(100, raw));
+    brushOpacityValueEl.textContent = String(p) + '%';
+  }
+  function getFillOpacity() {
+    if (!fillOpacityInput) return 1;
+    const raw = parseInt(fillOpacityInput.value, 10);
+    const p = Number.isNaN(raw) ? 100 : Math.max(0, Math.min(100, raw));
+    return p / 100;
+  }
+  function updateFillOpacityValueLabel() {
+    if (!fillOpacityValueEl) return;
+    const raw = fillOpacityInput ? parseInt(fillOpacityInput.value, 10) : 100;
+    const p = Number.isNaN(raw) ? 100 : Math.max(0, Math.min(100, raw));
+    fillOpacityValueEl.textContent = String(p) + '%';
+  }
+  function getReplaceOpacity() {
+    if (!replaceOpacityInput) return 1;
+    const raw = parseInt(replaceOpacityInput.value, 10);
+    const p = Number.isNaN(raw) ? 100 : Math.max(0, Math.min(100, raw));
+    return p / 100;
+  }
+  function updateReplaceOpacityValueLabel() {
+    if (!replaceOpacityValueEl) return;
+    const raw = replaceOpacityInput ? parseInt(replaceOpacityInput.value, 10) : 100;
+    const p = Number.isNaN(raw) ? 100 : Math.max(0, Math.min(100, raw));
+    replaceOpacityValueEl.textContent = String(p) + '%';
+  }
+
   function getRemoveBgModeAll() {
     const el = document.querySelector('input[name="remove-bg-mode"]:checked');
     return !!(el && el.value === 'all');
@@ -1003,15 +1056,16 @@
     const cx = x + w / 2, cy = y + h / 2;
     function applyLinearGradientFill() {
       if (strokeOnly) return;
+      const fillAlpha = Math.max(0, Math.min(1, Number(shapeEditOpacity) || 1));
       const gEn = shapeGradientEnableInput && shapeGradientEnableInput.checked;
       const g2 = shapeGradientColor2Input && shapeGradientColor2Input.value;
       if (gEn && g2 && /^#[0-9a-fA-F]{6}$/i.test(g2)) {
         const lg = dctx.createLinearGradient(x, y, x + w, y + h);
-        lg.addColorStop(0, fillColor);
-        lg.addColorStop(1, g2);
+        lg.addColorStop(0, withAlpha(fillColor, fillAlpha));
+        lg.addColorStop(1, withAlpha(g2, fillAlpha));
         dctx.fillStyle = lg;
       } else {
-        dctx.fillStyle = fillColor;
+        dctx.fillStyle = withAlpha(fillColor, fillAlpha);
       }
     }
     if (kind === 'rect') {
@@ -1713,10 +1767,13 @@
     if (!shapeEditTools) return;
     shapeEditTools.classList.remove('hidden');
     if (shapeEditColorInput) shapeEditColorInput.value = shapeEditColor;
+    if (shapeEditOpacityInput) shapeEditOpacityInput.value = String(Math.round(Math.max(0, Math.min(1, shapeEditOpacity)) * 100));
+    if (shapeEditOpacityValue) shapeEditOpacityValue.textContent = String(Math.round(Math.max(0, Math.min(1, shapeEditOpacity)) * 100)) + '%';
     if (shapeEditStrokeWidthInput) shapeEditStrokeWidthInput.value = String(shapeEditStrokeWidth);
     if (shapeEditStrokeColorInput) shapeEditStrokeColorInput.value = shapeEditStrokeColor;
     if (shapeEditStrokeBtn) shapeEditStrokeBtn.classList.toggle('active', shapeFillMode === 'stroke');
     if (shapeEditFillBtn) shapeEditFillBtn.classList.toggle('active', shapeFillMode === 'fill');
+    if (shapeEditFillOnlyBtn) shapeEditFillOnlyBtn.classList.toggle('active', shapeFillMode === 'fillOnly');
   }
   function hideShapeEditTools() {
     if (shapeEditTools) {
@@ -1897,9 +1954,10 @@
       pctx.translate(-rcx, -rcy);
     }
     if (showHandles && shapeEditColor) {
-      var strokeCol = shapeFillMode === 'fill' ? shapeEditStrokeColor : null;
-      var strokeW = shapeFillMode === 'fill' ? shapeEditStrokeWidth : null;
-      drawShapePath(pctx, kind, x0, y0, x1, y1, shapeFillMode === 'stroke', shapeEditColor, strokeCol, strokeW);
+      var effectiveFillMode = (kind === 'line' && shapeFillMode === 'fillOnly') ? 'stroke' : shapeFillMode;
+      var strokeCol = effectiveFillMode === 'fill' ? shapeEditStrokeColor : (effectiveFillMode === 'fillOnly' ? 'rgba(0,0,0,0)' : null);
+      var strokeW = effectiveFillMode === 'fill' ? shapeEditStrokeWidth : (effectiveFillMode === 'fillOnly' ? 1 : null);
+      drawShapePath(pctx, kind, x0, y0, x1, y1, effectiveFillMode === 'stroke', shapeEditColor, strokeCol, strokeW);
     } else {
       pctx.strokeStyle = 'rgba(124, 110, 246, 0.9)';
       pctx.lineWidth = 2;
@@ -2058,9 +2116,10 @@
       const by = Math.min(shapeStartY, shapeEndY);
       dctx.drawImage(blobPickCanvas, bx, by);
     } else {
-      var strokeCol = shapeFillMode === 'fill' ? shapeEditStrokeColor : null;
-      var strokeW = shapeFillMode === 'fill' ? shapeEditStrokeWidth : null;
-      drawShapePath(dctx, kindCommit, shapeStartX, shapeStartY, shapeEndX, shapeEndY, shapeFillMode === 'stroke', shapeEditColor, strokeCol, strokeW);
+      var effectiveFillModeCommit = (kindCommit === 'line' && shapeFillMode === 'fillOnly') ? 'stroke' : shapeFillMode;
+      var strokeCol = effectiveFillModeCommit === 'fill' ? shapeEditStrokeColor : (effectiveFillModeCommit === 'fillOnly' ? 'rgba(0,0,0,0)' : null);
+      var strokeW = effectiveFillModeCommit === 'fill' ? shapeEditStrokeWidth : (effectiveFillModeCommit === 'fillOnly' ? 1 : null);
+      drawShapePath(dctx, kindCommit, shapeStartX, shapeStartY, shapeEndX, shapeEndY, effectiveFillModeCommit === 'stroke', shapeEditColor, strokeCol, strokeW);
     }
     dctx.restore();
     blobPickCanvas = null;
@@ -2270,6 +2329,13 @@
     });
   }
 
+  function idbReqToPromise(req) {
+    return new Promise(function (resolve, reject) {
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+
   function imageDataToStorable(idata) {
     if (!idata || !idata.data) return null;
     const buf = idata.data.buffer.slice(idata.data.byteOffset, idata.data.byteOffset + idata.data.byteLength);
@@ -2287,6 +2353,7 @@
     saveLayerCanvasesToFrame();
     const payload = {
       v: 1,
+      savedAt: Date.now(),
       frames: frames.map(function (fr) {
         return {
           layers: fr.layers.map(function (ly) {
@@ -2304,18 +2371,39 @@
       audioTracks: audioTracks
     };
     return openDB().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        const store = tx.objectStore(IDB_STORE);
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const store = tx.objectStore(IDB_STORE);
+      const keysToRead = [IDB_KEY].concat(AUTOSAVE_PREV_KEYS);
+      const readPromises = keysToRead.map(function (key) {
+        return idbReqToPromise(store.get(key)).then(function (value) {
+          return { key: key, value: value };
+        });
+      });
+      return Promise.all(readPromises).then(function (readList) {
+        const map = {};
+        readList.forEach(function (entry) { map[entry.key] = entry.value; });
+        for (let i = AUTOSAVE_PREV_KEYS.length - 1; i >= 1; i--) {
+          const srcKey = AUTOSAVE_PREV_KEYS[i - 1];
+          const dstKey = AUTOSAVE_PREV_KEYS[i];
+          if (map[srcKey]) store.put(map[srcKey], dstKey);
+          else store.delete(dstKey);
+        }
+        if (map[IDB_KEY]) store.put(map[IDB_KEY], AUTOSAVE_PREV_KEYS[0]);
+        else store.delete(AUTOSAVE_PREV_KEYS[0]);
         store.put(payload, IDB_KEY);
-        tx.oncomplete = function () {
-          db.close();
-          resolve();
-        };
-        tx.onerror = function () {
-          db.close();
-          reject(tx.error);
-        };
+        return new Promise(function (resolve, reject) {
+          tx.oncomplete = function () {
+            db.close();
+            lastAutosaveAt = Date.now();
+            if (typeof updateRestoreAutosaveButtonState === 'function') updateRestoreAutosaveButtonState();
+            if (typeof updateAutosaveMiniStatus === 'function') updateAutosaveMiniStatus();
+            resolve();
+          };
+          tx.onerror = function () {
+            db.close();
+            reject(tx.error);
+          };
+        });
       });
     }).catch(function (e) {
       console.warn('Редактор: не удалось сохранить проект.', e);
@@ -2515,6 +2603,7 @@
     updateInsertPrevButtonState();
     if (frameCountEl) frameCountEl.textContent = frames.length;
     if (typeof renderAudioTimeline === 'function') renderAudioTimeline();
+    if (typeof updateRestoreAutosaveButtonState === 'function') updateRestoreAutosaveButtonState();
   }
 
   // --- Слои: создание канвасов для текущего кадра ---
@@ -3012,6 +3101,7 @@
       const idata = dctx.getImageData(0, 0, W, H);
       const data = idata.data;
       const fillRgb = hexToRgba(brushColor.value);
+      fillRgb[3] = Math.round(255 * getFillOpacity());
       const fillTol = getFillTolerance();
       const useOpacity = !!(fillOpacityRegionInput && fillOpacityRegionInput.checked);
       const useFollow = !!(fillFollowGradientInput && fillFollowGradientInput.checked);
@@ -3046,6 +3136,7 @@
         fillGradientColor2Input && /^#[0-9a-fA-F]{6}$/i.test(fillGradientColor2Input.value);
       if (useGrad) {
         const rgb2 = hexToRgba(fillGradientColor2Input.value);
+        rgb2[3] = fillRgb[3];
         if (fillGradientRadialInput && fillGradientRadialInput.checked) {
           applyFillRadialToMaskedPixels(data, mask.seen, px, py, fillRgb, rgb2);
         } else {
@@ -3324,15 +3415,13 @@
       dctx.globalCompositeOperation = 'source-over';
     } else {
       dctx.strokeStyle = brushColor.value;
+      dctx.globalAlpha = getBrushOpacity();
       dctx.lineWidth = size;
       dctx.lineCap = 'round';
       if (tool === 'pen' && drawMode === 'brush') {
         // Сильный shadowBlur на каждом сегменте линии сильно тормозит 2D-контекст
         dctx.shadowBlur = Math.min(14, size * 0.38);
         dctx.shadowColor = brushColor.value;
-      }
-      if (tool === 'pen' && drawMode === 'pencil') {
-        dctx.globalAlpha = 1;
       }
       dctx.beginPath();
       dctx.moveTo(lastX, lastY);
@@ -3561,6 +3650,12 @@
     brushSizeValue.textContent = brushSize.value;
     broadcastExpandedCanvasFrame(false);
   });
+  if (brushOpacityInput) {
+    brushOpacityInput.addEventListener('input', function () {
+      updateBrushOpacityValueLabel();
+      broadcastExpandedCanvasFrame(false);
+    });
+  }
   if (brushColor) {
     brushColor.addEventListener('input', function () { broadcastExpandedCanvasFrame(false); });
     brushColor.addEventListener('change', function () { broadcastExpandedCanvasFrame(false); });
@@ -3632,6 +3727,7 @@
 
   function refreshFillGradientOptionsUi() {
     updateFillToleranceValueLabel();
+    updateFillOpacityValueLabel();
     if (fillToolExtra && fillOpacityRegionInput && fillFollowGradientInput) {
       fillToolExtra.classList.toggle('fill-opacity-mode', !!fillOpacityRegionInput.checked && !fillFollowGradientInput.checked);
       fillToolExtra.classList.toggle('fill-follow-mode', !!fillFollowGradientInput.checked);
@@ -3668,7 +3764,7 @@
     if (removeBgOptions) removeBgOptions.classList.toggle('hidden', !(tool === 'removeBg' && removeBgOptionsOpen));
     if (cutOptions) cutOptions.classList.toggle('hidden', tool !== 'cut');
     if (shapeFillStrokeBtn) shapeFillStrokeBtn.classList.toggle('active', shapeFillMode === 'stroke');
-    if (shapeFillFillBtn) shapeFillFillBtn.classList.toggle('active', shapeFillMode === 'fill');
+    if (shapeFillFillBtn) shapeFillFillBtn.classList.toggle('active', shapeFillMode === 'fill' || shapeFillMode === 'fillOnly');
     if (tool === 'fill' && toolFill) toolFill.classList.add('active');
     if (fillToolExtra) fillToolExtra.classList.toggle('hidden', !(tool === 'fill' && fillToolExtraOpen));
     if (tool === 'fill' && fillToolExtraOpen) {
@@ -3700,9 +3796,10 @@
     if (toolShapeLabel) {
       var shapeStroke = { rect: '\u25A2', ellipse: '\u25EF', line: '\u2215', triangle: '\u25B3', star: '\u2606', starVertical: '\u2726', starMany: '\u2734', heart: '\u2661', arrow: '\u2192', arrow3d: '\u27A4', polygon: '\u2B21', curve: '\u223F' };
       var shapeFill = { rect: '\u25A3', ellipse: '\u2B24', line: '\u2215', triangle: '\u25B2', star: '\u2605', starVertical: '\u2726', starMany: '\u2734', heart: '\u2665', arrow: '\u2192', arrow3d: '\u27A4', polygon: '\u2B22', curve: '\u223F' };
-      var symbols = shapeFillMode === 'fill' ? shapeFill : shapeStroke;
+      var symbols = (shapeFillMode === 'fill' || shapeFillMode === 'fillOnly') ? shapeFill : shapeStroke;
       toolShapeLabel.textContent = symbols[shapeKind] || shapeStroke.rect;
     }
+    if (brushColorSwatch) brushColorSwatch.classList.toggle('shape-color-attention', tool === 'shape');
     setCanvasCursor();
     broadcastExpandedCanvasFrame(false);
   }
@@ -3855,6 +3952,8 @@
     if (pl) pl.addEventListener('scroll', schedulePositionFillToolExtra, { passive: true });
   })();
   refreshFillGradientOptionsUi();
+  updateBrushOpacityValueLabel();
+  updateReplaceOpacityValueLabel();
   setToolActiveStates();
 
   applyCanvasZoom();
@@ -3975,6 +4074,7 @@
     shapeFillMode = 'stroke';
     if (shapeEditStrokeBtn) shapeEditStrokeBtn.classList.add('active');
     if (shapeEditFillBtn) shapeEditFillBtn.classList.remove('active');
+    if (shapeEditFillOnlyBtn) shapeEditFillOnlyBtn.classList.remove('active');
     if (shapeFillStrokeBtn) shapeFillStrokeBtn.classList.add('active');
     if (shapeFillFillBtn) shapeFillFillBtn.classList.remove('active');
     refreshPendingShapePreview();
@@ -3984,6 +4084,17 @@
     shapeFillMode = 'fill';
     if (shapeEditFillBtn) shapeEditFillBtn.classList.add('active');
     if (shapeEditStrokeBtn) shapeEditStrokeBtn.classList.remove('active');
+    if (shapeEditFillOnlyBtn) shapeEditFillOnlyBtn.classList.remove('active');
+    if (shapeFillFillBtn) shapeFillFillBtn.classList.add('active');
+    if (shapeFillStrokeBtn) shapeFillStrokeBtn.classList.remove('active');
+    refreshPendingShapePreview();
+  });
+  if (shapeEditFillOnlyBtn) shapeEditFillOnlyBtn.addEventListener('click', function () {
+    bitmapFragmentPreserveSource = false;
+    shapeFillMode = 'fillOnly';
+    if (shapeEditFillOnlyBtn) shapeEditFillOnlyBtn.classList.add('active');
+    if (shapeEditFillBtn) shapeEditFillBtn.classList.remove('active');
+    if (shapeEditStrokeBtn) shapeEditStrokeBtn.classList.remove('active');
     if (shapeFillFillBtn) shapeFillFillBtn.classList.add('active');
     if (shapeFillStrokeBtn) shapeFillStrokeBtn.classList.remove('active');
     refreshPendingShapePreview();
@@ -3991,6 +4102,13 @@
   if (shapeEditColorInput) shapeEditColorInput.addEventListener('input', function () {
     bitmapFragmentPreserveSource = false;
     shapeEditColor = shapeEditColorInput.value;
+    refreshPendingShapePreview();
+  });
+  if (shapeEditOpacityInput) shapeEditOpacityInput.addEventListener('input', function () {
+    bitmapFragmentPreserveSource = false;
+    const p = Math.max(0, Math.min(100, parseInt(shapeEditOpacityInput.value, 10) || 100));
+    shapeEditOpacity = p / 100;
+    if (shapeEditOpacityValue) shapeEditOpacityValue.textContent = String(p) + '%';
     refreshPendingShapePreview();
   });
   if (shapeEditStrokeWidthInput) shapeEditStrokeWidthInput.addEventListener('input', function () {
@@ -4025,6 +4143,13 @@
   if (fillToleranceInput) {
     fillToleranceInput.addEventListener('input', function () {
       updateFillToleranceValueLabel();
+      schedulePositionFillToolExtra();
+      broadcastExpandedCanvasFrame(false);
+    });
+  }
+  if (fillOpacityInput) {
+    fillOpacityInput.addEventListener('input', function () {
+      updateFillOpacityValueLabel();
       schedulePositionFillToolExtra();
       broadcastExpandedCanvasFrame(false);
     });
@@ -4352,6 +4477,14 @@
     return [0, 0, 0];
   }
 
+  function withAlpha(color, alpha) {
+    const a = Math.max(0, Math.min(1, Number(alpha) || 1));
+    if (typeof color !== 'string') return 'rgba(0,0,0,' + a + ')';
+    if (/^rgba?\(/i.test(color)) return color;
+    const rgb = hexToRgb(color);
+    return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a + ')';
+  }
+
   /** Расстояние от непрозрачного пикселя до ближайшего прозрачного (BFS). */
   function distanceOpaqueToTransparent(mask, w, h) {
     const INF = 1e9;
@@ -4439,11 +4572,17 @@
         od[di + 3] = a;
         continue;
       }
-      if (shapeFillMode === 'fill') {
+      if (shapeFillMode === 'fill' || shapeFillMode === 'fillOnly') {
         if (d <= sw) {
-          od[di] = stroke[0];
-          od[di + 1] = stroke[1];
-          od[di + 2] = stroke[2];
+          if (shapeFillMode === 'fillOnly') {
+            od[di] = fill[0];
+            od[di + 1] = fill[1];
+            od[di + 2] = fill[2];
+          } else {
+            od[di] = stroke[0];
+            od[di + 1] = stroke[1];
+            od[di + 2] = stroke[2];
+          }
         } else {
           od[di] = fill[0];
           od[di + 1] = fill[1];
@@ -4478,6 +4617,7 @@
     const data = idata.data;
     const from = hexToRgb(colorFromInput.value);
     const to = hexToRgb(colorToInput.value);
+    const replaceAlpha = Math.round(255 * getReplaceOpacity());
     const tolRaw = parseInt(colorToleranceInput.value, 10);
     const tol = Number.isNaN(tolRaw) ? 40 : Math.max(0, Math.min(150, tolRaw));
     const tolSq = tol * tol;
@@ -4491,6 +4631,7 @@
         data[i] = to[0];
         data[i + 1] = to[1];
         data[i + 2] = to[2];
+        data[i + 3] = replaceAlpha;
       }
     }
     lctx.putImageData(idata, 0, 0);
@@ -4524,6 +4665,11 @@
   if (btnToleranceToggle && toleranceSliderWrap) {
     btnToleranceToggle.addEventListener('click', function () {
       toleranceSliderWrap.classList.toggle('hidden');
+    });
+  }
+  if (replaceOpacityInput) {
+    replaceOpacityInput.addEventListener('input', function () {
+      updateReplaceOpacityValueLabel();
     });
   }
 
@@ -5485,8 +5631,36 @@
     });
   }
 
+  function initHintAutoClose() {
+    const HINT_AUTO_CLOSE_MS = 120000; // 120 секунд
+    const hintTimers = new WeakMap();
+    const hintDetailsList = Array.prototype.slice.call(document.querySelectorAll('.hint-details'));
+    hintDetailsList.forEach(function (detailsEl) {
+      if (!detailsEl || detailsEl.dataset.autoCloseInit === '1') return;
+      detailsEl.dataset.autoCloseInit = '1';
+      detailsEl.addEventListener('toggle', function () {
+        const oldTimer = hintTimers.get(detailsEl);
+        if (oldTimer) {
+          clearTimeout(oldTimer);
+          hintTimers.delete(detailsEl);
+        }
+        if (!detailsEl.open) return;
+        const timerId = setTimeout(function () {
+          if (detailsEl.open) detailsEl.open = false;
+          hintTimers.delete(detailsEl);
+        }, HINT_AUTO_CLOSE_MS);
+        hintTimers.set(detailsEl, timerId);
+      });
+    });
+  }
+
   // --- Кнопка «Новый мультфильм» и модальное окно ---
   const btnNewProject = document.getElementById('btn-new-project');
+  const btnRestoreAutosave = document.getElementById('btn-restore-autosave');
+  const autosaveMiniStatusEl = document.getElementById('autosave-mini-status');
+  const autosaveRestoreModal = document.getElementById('autosave-restore-modal');
+  const autosaveListEl = document.getElementById('autosave-list');
+  const autosaveRestoreCancel = document.getElementById('autosave-restore-cancel');
   const newProjectModal = document.getElementById('new-project-modal');
   const newProjectSave = document.getElementById('new-project-save');
   const newProjectDiscard = document.getElementById('new-project-discard');
@@ -5501,6 +5675,131 @@
     if (newProjectModal) newProjectModal.classList.add('hidden');
   }
 
+  function getAutosaveEntries() {
+    const keys = [IDB_KEY].concat(AUTOSAVE_PREV_KEYS);
+    return openDB().then(function (db) {
+      return new Promise(function (resolve) {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        const out = [];
+        let pending = keys.length;
+        keys.forEach(function (key, idx) {
+          const req = store.get(key);
+          req.onsuccess = function () {
+            const payload = req.result || null;
+            if (payload) {
+              out.push({
+                key: key,
+                payload: payload,
+                order: idx,
+                savedAt: typeof payload.savedAt === 'number' ? payload.savedAt : 0
+              });
+            }
+            pending--;
+            if (pending === 0) {
+              db.close();
+              out.sort(function (a, b) {
+                if (b.savedAt !== a.savedAt) return b.savedAt - a.savedAt;
+                return a.order - b.order;
+              });
+              resolve(out);
+            }
+          };
+          req.onerror = function () {
+            pending--;
+            if (pending === 0) {
+              db.close();
+              resolve(out);
+            }
+          };
+        });
+      });
+    }).catch(function () {
+      return Promise.resolve([]);
+    });
+  }
+
+  function updateRestoreAutosaveButtonState() {
+    if (!btnRestoreAutosave) return Promise.resolve(false);
+    return getAutosaveEntries().then(function (entries) {
+      const ok = entries.length > 0;
+      btnRestoreAutosave.disabled = !ok;
+      btnRestoreAutosave.title = ok ? 'Открыть список автосейвов' : 'Пока нет автосейва';
+      return ok;
+    });
+  }
+
+  function formatAutosaveAgoText(msAgo) {
+    if (msAgo < 5000) return 'только что';
+    const sec = Math.floor(msAgo / 1000);
+    if (sec < 60) return sec + ' сек назад';
+    const min = Math.floor(sec / 60);
+    if (min < 60) return min + ' мин назад';
+    const h = Math.floor(min / 60);
+    return h + ' ч назад';
+  }
+
+  function updateAutosaveMiniStatus() {
+    if (!autosaveMiniStatusEl) return;
+    if (!lastAutosaveAt) {
+      autosaveMiniStatusEl.textContent = 'Автосейв: —';
+      return;
+    }
+    const ago = Math.max(0, Date.now() - lastAutosaveAt);
+    autosaveMiniStatusEl.textContent = 'Автосейв: ' + formatAutosaveAgoText(ago);
+  }
+
+  function formatAbsoluteTime(ts) {
+    try {
+      return new Date(ts).toLocaleString('ru-RU', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        day: '2-digit',
+        month: '2-digit'
+      });
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function openAutosaveRestoreModal() {
+    if (!autosaveRestoreModal || !autosaveListEl) return;
+    autosaveListEl.innerHTML = '';
+    getAutosaveEntries().then(function (entries) {
+      if (!entries.length) {
+        const empty = document.createElement('div');
+        empty.className = 'modal-subtitle';
+        empty.textContent = 'Пока нет автосейвов для восстановления.';
+        autosaveListEl.appendChild(empty);
+      } else {
+        entries.forEach(function (entry, i) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'autosave-item';
+          const when = entry.savedAt ? formatAbsoluteTime(entry.savedAt) : 'время неизвестно';
+          const ago = entry.savedAt ? formatAutosaveAgoText(Math.max(0, Date.now() - entry.savedAt)) : 'без времени';
+          const label = i === 0 ? 'Самый свежий' : 'Снапшот #' + (i + 1);
+          btn.textContent = label + ' - ' + when + ' (' + ago + ')';
+          btn.addEventListener('click', function () {
+            if (!window.confirm('Восстановить этот автосейв? Текущее состояние тоже попадет в историю снапшотов.')) return;
+            if (!entry.payload || !applyLoadedPayload(entry.payload)) {
+              window.alert('Не удалось восстановить выбранный автосейв.');
+              return;
+            }
+            saveProject().then(function () {
+              updateRestoreAutosaveButtonState();
+              updateAutosaveMiniStatus();
+              if (autosaveRestoreModal) autosaveRestoreModal.classList.add('hidden');
+            });
+          });
+          autosaveListEl.appendChild(btn);
+        });
+      }
+      autosaveRestoreModal.classList.remove('hidden');
+    });
+  }
+
   if (btnNewProject) {
     btnNewProject.addEventListener('click', function () {
       if (frames.length > 0) {
@@ -5508,6 +5807,18 @@
       } else {
         startEmptyProject();
       }
+    });
+  }
+
+  if (btnRestoreAutosave) {
+    btnRestoreAutosave.addEventListener('click', function () {
+      openAutosaveRestoreModal();
+    });
+  }
+
+  if (autosaveRestoreCancel) {
+    autosaveRestoreCancel.addEventListener('click', function () {
+      if (autosaveRestoreModal) autosaveRestoreModal.classList.add('hidden');
     });
   }
 
@@ -5595,5 +5906,14 @@
 
   init().then(function () {
     refreshAllSwatches();
+    initHintAutoClose();
+    updateRestoreAutosaveButtonState().then(function () {
+      return getAutosaveEntries().then(function (entries) {
+        if (entries.length && entries[0].savedAt) lastAutosaveAt = entries[0].savedAt;
+      });
+    });
+    updateAutosaveMiniStatus();
+    if (autosaveStatusTimer) clearInterval(autosaveStatusTimer);
+    autosaveStatusTimer = setInterval(updateAutosaveMiniStatus, 1000);
   });
 })();
