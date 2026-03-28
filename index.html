@@ -6,7 +6,7 @@
   <title>Редактор мультиков</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="themes.css">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="app" id="app">
@@ -57,6 +57,14 @@
           </span>
           <span class="toolbar-label">Восстановить</span>
         </span>
+        <span class="toolbar-item">
+          <button type="button" id="btn-export-gif" title="Сохранить мультик как GIF (анимированная картинка)" aria-label="Сохранить как GIF">🎞</button>
+          <span class="toolbar-label">GIF</span>
+        </span>
+        <span class="toolbar-item">
+          <button type="button" id="btn-export-video" title="Сохранить мультик как видео (файл для плеера)" aria-label="Сохранить как видео">🎬</button>
+          <span class="toolbar-label">Видео</span>
+        </span>
         <span class="toolbar-item theme-switch">
           <span class="theme-label">Тема:</span>
           <select id="theme-select" title="Выбор темы оформления">
@@ -68,10 +76,10 @@
             <option value="theme-strict-light">Строгая — светлая</option>
           </select>
           <span class="mimimitr-labels-wrap" id="mimimitr-labels-wrap" hidden>
-            <span class="theme-label mimimitr-labels-caption" title="Только для темы mimimitr">Подписи:</span>
-            <select id="mimimitr-labels-select" title="Насыщенность цветных подписей и заголовков в теме mimimitr">
-              <option value="bright">Ярко</option>
-              <option value="soft">Мягко</option>
+            <span class="theme-label mimimitr-labels-caption" title="Только для темы mimimitr">Плотность:</span>
+            <select id="mimimitr-tools-density-select" title="Плотность кнопок инструментов в теме mimimitr">
+              <option value="compact">Compact</option>
+              <option value="ultra">Ultra</option>
             </select>
           </span>
         </span>
@@ -84,13 +92,13 @@
           <h3>Инструменты</h3>
           <details class="hint-details hint-inline">
             <summary>Подсказка</summary>
-            <div class="hint-body">Кисть/карандаш/ручка рисуют, ластик стирает, пипетка забирает цвет. <strong>Рука</strong> — найти нарисованный объект на слое и подвинуть/повернуть как фигуру. Фигура — готовые формы, заливка — закрасить область, <strong>убрать фон</strong> — сделать похожий цвет прозрачным (от клика или везде на слое, см. допуск под кнопкой), вырезать — очистить прямоугольную область.</div>
+            <div class="hint-body">Кисть/карандаш/ручка рисуют, ластик стирает, пипетка забирает цвет. <strong>Рука</strong> — найти нарисованный объект на слое и подвинуть/повернуть как фигуру. Фигура — готовые формы, заливка — закрасить область, <strong>Текст</strong> — клик по холсту, ввод и «Вставить» (шрифт, размер и стиль — в меню под кнопкой; цвет — как у кисти). <strong>Убрать фон</strong> — сделать похожий цвет прозрачным (от клика или везде на слое, см. допуск под кнопкой), <strong>Вырезать</strong> — область в форме прямоугольника, овала, звезды или обведённого контура (режим и действие — в меню под кнопкой).</div>
           </details>
         </div>
         <div class="tool-buttons">
-          <span class="tool-wrap tool-wrap-shape tool-dropdown-wrap">
+          <span class="tool-wrap tool-wrap-shape tool-dropdown-wrap" data-mimi-radial-key="shape">
             <span class="tool-shape-anchor tool-dropdown-wrap">
-              <button type="button" id="tool-shape-main" class="tool-btn" title="Рисовать фигуры"><span id="tool-shape-label" aria-hidden="true">▢</span> <span class="tool-dropdown-arrow">▾</span></button>
+              <button type="button" id="tool-shape-main" class="tool-btn tool-btn-tile" title="Рисовать фигуры" aria-label="Фигуры"><span class="tool-tile-body"><span id="tool-shape-label" class="tool-shape-glyph" aria-hidden="true">▢</span></span><span class="tool-tile-chevron" aria-hidden="true">▾</span></button>
               <div class="tool-dropdown tool-dropdown-shapes" id="shape-submenu" aria-label="Фигуры и способ отображения">
                 <div class="shape-menu-shapes">
                   <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="rect" title="Прямоугольник"><span class="shape-icon">▢</span></button>
@@ -106,6 +114,12 @@
                   <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="polygon" title="Шестиугольник"><span class="shape-icon">⬡</span></button>
                   <button type="button" class="tool-dropdown-item tool-dropdown-item-shape" data-shape="curve" title="Кривая линия: проведите прямую, затем клик — добавить изгиб (1 или 2), правый клик — применить"><span class="shape-icon">∿</span></button>
                 </div>
+                <div class="shape-kind-variants hidden" id="shape-kind-variants" aria-label="Вариант фигуры">
+                  <button type="button" class="shape-kind-variant-btn" data-shape-variant="rect" title="Квадрат с острыми углами">□ Острые</button>
+                  <button type="button" class="shape-kind-variant-btn" data-shape-variant="rectRounded" title="Квадрат со скруглёнными углами">▢ Скругл.</button>
+                  <button type="button" class="shape-kind-variant-btn" data-shape-variant="triangle" title="Треугольник с острыми углами">△ Острые</button>
+                  <button type="button" class="shape-kind-variant-btn" data-shape-variant="triangleRounded" title="Треугольник со скруглёнными углами">△ Скругл.</button>
+                </div>
                 <div class="shape-fill-mode" id="shape-fill-mode" aria-label="Способ отображения">
                   <button type="button" class="shape-fill-btn active" id="shape-fill-stroke" title="Только контур (без заливки)">Контур</button>
                   <button type="button" class="shape-fill-btn" id="shape-fill-fill" title="Контур и заливка">Заливка фигуры</button>
@@ -113,16 +127,17 @@
               </div>
             </span>
           </span>
-          <span class="tool-wrap tool-dropdown-wrap">
-            <button type="button" id="tool-brush-main" class="tool-btn active" title="Инструменты рисования"><span id="tool-brush-label">Кисть</span> <span class="tool-dropdown-arrow">▾</span></button>
+          <span class="tool-wrap tool-dropdown-wrap" data-mimi-radial-key="pen">
+            <button type="button" id="tool-brush-main" class="tool-btn tool-btn-tile active" title="Кисть" aria-label="Инструмент рисования: Кисть"><span class="tool-tile-body" aria-hidden="true"><svg class="tool-tile-svg tool-brush-mode-svg" data-mode="brush" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 20c3-5 8-9 12-13l2.5-2.5a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L16 12c-4 4-8 9-13 12l1-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m14.5 5.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="tool-tile-svg tool-brush-mode-svg hidden" data-mode="pencil" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 21 4 17 17 4a2.8 2.8 0 0 1 4 4L8 21H3v-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m14 5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="tool-tile-svg tool-brush-mode-svg hidden" data-mode="pen" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 19h9M14.5 4.5 19 9 9 19H5v-4l9.5-9.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tool-tile-chevron" aria-hidden="true">▾</span></button>
+            <span id="tool-brush-label" class="sr-only">Кисть</span>
             <div class="tool-dropdown" id="brush-submenu" aria-label="Тип кисти">
               <button type="button" class="tool-dropdown-item active" data-draw-mode="brush" title="Мягкая кисть">Кисть</button>
               <button type="button" class="tool-dropdown-item" data-draw-mode="pencil" title="Карандаш">Карандаш</button>
               <button type="button" class="tool-dropdown-item" data-draw-mode="pen" title="Ручка">Ручка</button>
             </div>
           </span>
-          <span class="tool-wrap tool-wrap-fill-row tool-dropdown-wrap">
-            <button type="button" id="tool-fill" class="tool-btn" title="Залить область цветом кисти (см. градиент справа)">Заливка</button>
+          <span class="tool-wrap tool-wrap-fill-row tool-dropdown-wrap" data-mimi-radial-key="fill">
+            <button type="button" id="tool-fill" class="tool-btn tool-btn-tile" title="Залить область цветом кисти (см. градиент справа)" aria-label="Заливка"><span class="tool-tile-body"><svg class="tool-tile-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 4h8l1.2 4.5H6.8L8 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 10v9a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 10h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 2v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button>
             <span id="fill-tool-extra" class="fill-tool-extra hidden" title="Параметры заливки">
               <label class="fill-tool-follow-label">
                 <input type="checkbox" id="fill-follow-gradient" />
@@ -146,9 +161,82 @@
               <p class="fill-tool-visible-hint" id="fill-tolerance-hint"><strong>По цвету (допуск):</strong> границы по «похожести на цвет в точке клика» — на градиенте это полосы, не контур фигуры. При <strong>«По непрозрачности»</strong>, если слой почти весь непрозрачен, допуск и <strong>толщина линии</strong> кисти влияют на резервный режим <strong>шаг цвета</strong> (границы на градиентном фоне). <strong>Радиальный</strong> градиент заливки даёт <strong>круг</strong> от клика — для формы звезды выключите «Радиальный». <strong>Средний допуск 25–45</strong> часто удобен.</p>
             </span>
           </span>
-          <span class="tool-wrap tool-wrap-remove-bg">
-            <button type="button" id="tool-remove-bg" class="tool-btn" title="Применение прозрачности: сделать похожий цвет прозрачным. Ниже можно выбрать режим и допуск.">Прозрачность</button>
+          <span class="tool-wrap tool-wrap-text tool-dropdown-wrap" data-mimi-radial-key="text">
+            <span class="tool-text-anchor tool-dropdown-wrap">
+              <button type="button" id="tool-text-main" class="tool-btn tool-btn-tile" title="Текст на слой — настройки в меню, цвет как у кисти" aria-label="Текст"><span class="tool-tile-body"><svg class="tool-tile-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 5h14M9 5v14M15 5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tool-tile-chevron" aria-hidden="true">▾</span></button>
+            </span>
+            <span id="text-submenu-dock" class="text-submenu-dock">
+              <div class="tool-dropdown tool-dropdown-shapes" id="text-submenu" aria-label="Параметры текста">
+                <div class="text-submenu-top">
+                  <label class="text-submenu-stack" for="text-font-family"><span class="text-submenu-stack-label">Шрифт</span>
+                    <select id="text-font-family" class="text-submenu-select" title="Семейство шрифта">
+                      <option value='system-ui, "Segoe UI", sans-serif'>Системный</option>
+                      <option value='"Segoe UI", system-ui, sans-serif'>Segoe UI</option>
+                      <option value="Arial, Helvetica, sans-serif">Arial</option>
+                      <option value='Georgia, "Times New Roman", serif'>Georgia</option>
+                      <option value='"Courier New", Courier, monospace'>Моноширинный</option>
+                      <option value='"Comic Sans MS", "Comic Sans", cursive'>Комикс</option>
+                      <option value="Impact, Haettenschweiler, sans-serif">Impact</option>
+                    </select>
+                  </label>
+                  <label class="text-submenu-stack" for="text-font-size"><span class="text-submenu-stack-label">Размер <span id="text-font-size-value">28</span> px</span>
+                    <input type="range" id="text-font-size" min="14" max="96" value="28" title="Размер на холсте (логические пиксели кадра)">
+                  </label>
+                  <label class="text-submenu-stack" for="text-letter-spacing"><span class="text-submenu-stack-label">Межбуквенный <span id="text-letter-spacing-value">0</span> px</span>
+                    <input type="range" id="text-letter-spacing" min="-4" max="24" value="0" step="1" title="Дополнительный интервал между буквами (логические px)">
+                  </label>
+                </div>
+                <div class="shape-fill-mode text-submenu-two-cols" role="group" aria-label="Начертание">
+                  <button type="button" class="shape-fill-btn text-style-toggle" id="text-style-bold" title="Жирный" aria-pressed="false"><strong>Ж</strong></button>
+                  <button type="button" class="shape-fill-btn text-style-toggle" id="text-style-italic" title="Курсив" aria-pressed="false"><em>К</em></button>
+                </div>
+                <div class="shape-fill-mode text-submenu-three-cols" role="group" aria-label="Выравнивание">
+                  <button type="button" class="shape-fill-btn text-align-btn active" data-text-align="left" title="По левому краю" aria-pressed="true">◧</button>
+                  <button type="button" class="shape-fill-btn text-align-btn" data-text-align="center" title="По центру" aria-pressed="false">◫</button>
+                  <button type="button" class="shape-fill-btn text-align-btn" data-text-align="right" title="По правому краю" aria-pressed="false">◨</button>
+                </div>
+                <div class="shape-fill-mode text-submenu-path-block" id="text-path-block" aria-label="Форма текста">
+                  <label class="text-submenu-stack" for="text-path-mode"><span class="text-submenu-stack-label">Форма текста</span>
+                    <select id="text-path-mode" class="text-submenu-select" title="Как расположить строку на холсте">
+                      <option value="straight">Прямая строка</option>
+                      <option value="arcUp">Дуга (вверх)</option>
+                      <option value="arcDown">Дуга (вниз)</option>
+                      <option value="wave">Волна (буквы по кривой)</option>
+                      <option value="waveUpright">Волна (буквы ровно)</option>
+                      <option value="rotated">Наклон всей строки</option>
+                      <option value="verticalUpright">Вертикально — буквы ровно</option>
+                      <option value="verticalRotated">Вертикально — буквы на боку</option>
+                    </select>
+                  </label>
+                  <label class="text-submenu-stack hidden" id="text-path-arc-wrap" for="text-path-arc-deg"><span class="text-submenu-stack-label"><span id="text-path-arc-param-title">Размах дуги</span> <span id="text-path-arc-value">90</span>°</span>
+                    <input type="range" id="text-path-arc-deg" min="30" max="180" value="90" step="5" title="Для дуги — угол; для волны — сила (амплитуда и число колебаний). Переносы в строке станут пробелами. Волна «буквы ровно» — та же кривая, без поворота символов">
+                  </label>
+                  <label class="text-submenu-stack hidden" id="text-path-rotate-wrap" for="text-path-rotate-deg"><span class="text-submenu-stack-label">Угол наклона <span id="text-path-rotate-value">0</span>°</span>
+                    <input type="range" id="text-path-rotate-deg" min="-90" max="90" value="0" step="1" title="Поворот всего блока вокруг точки клика">
+                  </label>
+                </div>
+                <div class="shape-fill-mode text-submenu-outline-block" id="text-outline-block">
+                  <label class="shape-fill-btn cut-mode-btn text-outline-toggle-label" title="Обводка контура букв">
+                    <input type="checkbox" id="text-outline-enable" class="text-outline-checkbox-hidden" />
+                    <span class="cut-mode-label">Обводка</span>
+                  </label>
+                  <label class="text-submenu-color-field hidden" id="text-outline-color-wrap"><span class="text-submenu-stack-label">Цвет контура</span>
+                    <input type="color" id="text-outline-color" value="#1e1b4b" title="Цвет обводки" />
+                  </label>
+                </div>
+                <div class="shape-fill-mode text-submenu-recent-block">
+                  <div class="text-recent-heading">Недавние фразы</div>
+                  <div id="text-recent-list" class="text-recent-list" role="list"></div>
+                  <p class="text-recent-empty" id="text-recent-empty" role="status">Пока нет — после вставки текста на холст фразы появятся здесь.</p>
+                </div>
+                <p class="text-submenu-hint">Новый текст — клик по пустому месту. По готовой надписи: <strong>короткий клик</strong> — правка, <strong>потянуть</strong> — сдвинуть. <strong>Ctrl+Enter</strong> — вставить, <strong>Esc</strong> — отмена. «Дуга» и «Волна» склеивают строки в одну.</p>
+              </div>
+            </span>
+          </span>
+          <span class="tool-wrap tool-wrap-remove-bg" data-mimi-radial-key="removeBg">
+            <button type="button" id="tool-remove-bg" class="tool-btn tool-btn-tile" title="Убрать в прозрачность цвет под курсором на слое (не цвет кисти). Допуск — насколько близкие оттенки тоже стираются." aria-label="Прозрачность: клик по цвету на слое"><span class="tool-tile-body"><svg class="tool-tile-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm13 0h7v7h-7v-7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" opacity="0.4"/><path d="m5 20 14-14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M17.5 5.5h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span></button>
             <div id="remove-bg-options" class="remove-bg-options hidden" aria-label="Параметры прозрачности">
+              <p class="remove-bg-options-lead">Клик по <strong>холсту</strong> берёт цвет из <strong>текущего слоя</strong> в этой точке и делает его прозрачным (вместе с похожими оттенками по допуску). Цвет <strong>кисти</strong> здесь не используется.</p>
               <div class="remove-bg-tolerance-row">
                 <label class="remove-bg-tolerance-label" title="Насколько близкие оттенки RGB тоже убирать (евклидово расстояние, как при замене цвета)">Допуск <span id="remove-bg-tolerance-value">40</span></label>
                 <input type="range" id="remove-bg-tolerance" min="0" max="150" value="40" title="Чем больше — тем шире диапазон похожих цветов">
@@ -159,29 +247,50 @@
               </div>
             </div>
           </span>
-          <span class="tool-wrap">
-            <button type="button" id="tool-cut" class="tool-btn" title="Вырезать прямоугольную область">Вырезать</button>
-            <div id="cut-options" class="remove-bg-options hidden" aria-label="Что делать с выделенной областью">
-              <div class="remove-bg-mode-row" role="radiogroup" aria-label="Действие с областью">
-                <label class="remove-bg-mode-opt"><input type="radio" name="cut-mode" value="move" checked> Переместить</label>
-                <label class="remove-bg-mode-opt"><input type="radio" name="cut-mode" value="copy"> Копировать</label>
-                <label class="remove-bg-mode-opt"><input type="radio" name="cut-mode" value="erase"> Очистить</label>
+          <span class="tool-wrap tool-wrap-cut tool-dropdown-wrap" data-mimi-radial-key="cut">
+            <span class="tool-cut-anchor tool-dropdown-wrap">
+              <button type="button" id="tool-cut-main" class="tool-btn tool-btn-tile" title="Вырезать область слоя — форма и действие в меню" aria-label="Вырезать"><span class="tool-tile-body"><span id="tool-cut-glyph" class="tool-cut-glyph-stack" aria-hidden="true"><svg class="cut-dash-svg tool-cut-tile-svg" data-cut-glyph="rect" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5.5" width="15" height="13" rx="1.5"/></svg><svg class="cut-dash-svg tool-cut-tile-svg hidden" data-cut-glyph="ellipse" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg><svg class="cut-dash-svg tool-cut-tile-svg hidden" data-cut-glyph="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00,4.00 L13.88,9.41 L19.61,9.53 L15.04,12.99 L16.70,18.47 L12.00,15.20 L7.30,18.47 L8.96,12.99 L4.39,9.53 L10.12,9.41 Z"/></svg><svg class="cut-dash-svg tool-cut-tile-svg hidden" data-cut-glyph="lasso" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11 9 6 15 5 19 10 18 17 11 19 6 15Z"/></svg></span></span><span class="tool-tile-chevron" aria-hidden="true">▾</span></button>
+              <div class="tool-dropdown tool-dropdown-shapes" id="cut-submenu" aria-label="Форма вырезания и действие">
+                <div class="shape-menu-shapes cut-menu-shapes">
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape cut-menu-shape-btn" data-cut-shape="rect" title="Прямоугольник или квадрат: протяни по диагонали"><svg class="cut-dash-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5.5" width="15" height="13" rx="1.5"/></svg></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape cut-menu-shape-btn" data-cut-shape="ellipse" title="Эллипс или круг: протяни по диагонали"><svg class="cut-dash-svg" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape cut-menu-shape-btn" data-cut-shape="star" title="Звезда (5 лучей) в рамке выделения"><svg class="cut-dash-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00,4.00 L13.88,9.41 L19.61,9.53 L15.04,12.99 L16.70,18.47 L12.00,15.20 L7.30,18.47 L8.96,12.99 L4.39,9.53 L10.12,9.41 Z"/></svg></button>
+                  <button type="button" class="tool-dropdown-item tool-dropdown-item-shape cut-menu-shape-btn" data-cut-shape="lasso" title="Зажми кнопку мыши и обведи контур; отпусти — замкнётся"><svg class="cut-dash-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11 9 6 15 5 19 10 18 17 11 19 6 15Z"/></svg></button>
+                </div>
+                <div class="shape-fill-mode cut-mode-bar" id="cut-mode-bar" role="toolbar" aria-label="Действие с выделенной областью">
+                  <button type="button" class="shape-fill-btn cut-mode-btn active" data-cut-mode="move" title="Переместить — вырезать с слоя и перенести" aria-pressed="true"><svg class="cut-dash-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="10" rx="1.2"/><path d="M12 9v6M9 12h6"/></svg><span class="cut-mode-label">Переместить</span></button>
+                  <button type="button" class="shape-fill-btn cut-mode-btn" data-cut-mode="copy" title="Копировать — копия, слой не трогаем" aria-pressed="false"><svg class="cut-dash-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="9" height="7" rx="1"/><rect x="5" y="9" width="9" height="7" rx="1"/></svg><span class="cut-mode-label">Копировать</span></button>
+                  <button type="button" class="shape-fill-btn cut-mode-btn" data-cut-mode="erase" title="Очистить — стереть только внутри формы" aria-pressed="false"><svg class="cut-dash-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg><span class="cut-mode-label">Очистить</span></button>
+                </div>
               </div>
-            </div>
+            </span>
           </span>
-          <span class="tool-wrap">
-            <button type="button" id="tool-eraser" class="tool-btn" title="Стирать">Ластик</button>
+          <span class="tool-wrap" data-mimi-radial-key="eraser">
+            <button type="button" id="tool-eraser" class="tool-btn tool-btn-tile" title="Ластик" aria-label="Ластик"><span class="tool-tile-body"><svg class="tool-tile-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 15 16 7l4 4-8 8H8v-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button>
           </span>
-          <span class="tool-wrap">
-            <button type="button" id="tool-pipette" class="tool-btn" title="Взять цвет с рисунка">Пипетка</button>
+          <span class="tool-wrap" data-mimi-radial-key="pipette">
+            <button type="button" id="tool-pipette" class="tool-btn tool-btn-tile" title="Взять цвет с холста в цвет кисти: клик по видимой картинке (все слои и фон, как на экране)" aria-label="Пипетка: цвет с холста в кисть"><span class="tool-tile-body"><svg class="tool-tile-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 21 10 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 3l9 9-4 4-2-2-3 3-2-2 3-3-2-2 4-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></button>
           </span>
-          <span class="tool-wrap tool-wrap-pick-pair">
-            <button type="button" id="tool-pick" class="tool-btn" title="Рука: клик по рисунку — выделить область и перемещать/поворачивать как фигуру">Рука</button>
-            <button type="button" id="btn-pick-scan-all" class="tool-btn hidden" title="Показать на холсте все отдельные «островка» непрозрачности на текущем слое (рамки и номера). Нужно, чтобы понять, сколько кусков и куда кликать «Рукой». Слипшиеся фигуры = одна область.">🔍 Все пятна</button>
+          <span class="tool-wrap tool-wrap-pick-slot" data-mimi-radial-key="pick" id="tool-wrap-pick">
+            <button type="button" id="tool-pick" class="tool-btn tool-btn-tile" title="Рука" aria-label="Рука: выделить область на слое"><span class="tool-tile-body"><svg class="tool-tile-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 11V7a2 2 0 0 1 4 0v5M10 7V5a2 2 0 0 1 4 0v9a2 2 0 0 1-2 2h-1v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+          </span>
+          <span class="tool-wrap tool-wrap-pick-scan-slot hidden" data-mimi-radial-key="pickScan" id="tool-wrap-pick-scan">
+            <button type="button" id="btn-pick-scan-all" class="tool-btn tool-btn-tile" title="Все отдельные области на слое" aria-label="Показать все области"><span class="tool-tile-body"><svg class="tool-tile-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="2"/><path d="M15 15 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button>
           </span>
         </div>
-        <p id="pick-tool-hint" class="pick-tool-hint hidden" role="status">Сделай <strong>клик по рисунку на холсте</strong> — выделится связная область (только <strong>текущий слой</strong>). Кнопка <strong>«Все пятна»</strong> — нарисовать на холсте рамки и номера всех отдельных «островков» непрозрачности (подсказка, куда кликать «Рукой»). После выделения — панель над холстом: «Зафиксировать» / «Отмена»; при желании — контур/заливка в блоке «Заливка».</p>
-        <button type="button" id="btn-undo" class="action-btn" title="Вернуть последний штрих (рисунок или стирание)">Отменить</button>
+        <details id="pick-tool-hint" class="pick-tool-hint pick-tool-hint-details hidden" role="status">
+          <summary>Подсказка: «Рука» и «Все области»</summary>
+          <div class="hint-body pick-hint-body-idle">Сделай <strong>клик по рисунку на холсте</strong> — выделится связная область (только <strong>текущий слой</strong>). Кнопка <strong>«Все области»</strong> на круге инструментов (подсвечивается) — нарисовать на холсте рамки и номера всех отдельных «островков» непрозрачности (подсказка, куда кликать «Рукой»). После выделения — панель над холстом: «Зафиксировать» / «Отмена»; при желании — контур/заливка в блоке «Заливка».</div>
+          <div class="hint-body pick-hint-body-busy hidden">Фрагмент выбран — действия в панели <strong>над холстом</strong>: «Зафиксировать» или «Отмена». Пока идёт правка, подсказка по кругу свёрнута; после отмены/фиксации снова можно пользоваться <strong>«Все области»</strong>.</div>
+        </details>
+        <details id="pipette-tool-hint" class="pick-tool-hint pick-tool-hint-details hidden" role="status">
+          <summary>Подсказка: пипетка</summary>
+          <div class="hint-body"><strong>Клик по холсту</strong> подставляет в <strong>цвет кисти</strong> оттенок <strong>видимого пикселя</strong> в этой точке — как кадр выглядит на экране: <strong>все слои</strong> и <strong>фон</strong>. Через прозрачные области берётся цвет того, что под ними (фон или нижние слои). В палитру попадают только R/G/B, без прозрачности слоя.</div>
+        </details>
+        <div class="undo-redo-row" id="undo-redo-row" role="group" aria-label="Отмена и повтор">
+          <button type="button" id="btn-undo" class="undo-redo-btn" title="Отменить последнее действие на этом кадре" disabled><span class="undo-redo-btn-label">Отменить</span></button>
+          <button type="button" id="btn-redo" class="undo-redo-btn" title="Вернуть отменённое действие" disabled><span class="undo-redo-btn-label">Вернуть</span></button>
+        </div>
 
         <div class="panel-section-header-row">
           <h3>Цвет кисти</h3>
@@ -195,9 +304,14 @@
           <input type="color" id="brush-color" value="#000000" class="hidden-color-input">
           <button type="button" id="brush-color-swatch" class="color-swatch" title="Нажми, чтобы выбрать цвет"> </button>
         </label>
-        <label class="control-group">
-          <span>Непрозрачность кисти <span id="brush-opacity-value">100%</span></span>
+        <label class="control-group" id="brush-opacity-group">
+          <span id="brush-opacity-title">Непрозрачность кисти <span id="brush-opacity-value">100%</span></span>
           <input type="range" id="brush-opacity" min="0" max="100" value="100" title="0% — полностью прозрачная, 100% — непрозрачная кисть">
+          <small id="brush-opacity-scope-hint" class="opacity-scope-hint">
+            <span id="brush-opacity-scope-prefix">Регулирует непрозрачность кисти. Непрозрачность Фона</span>
+            <button type="button" id="btn-open-bg-from-brush-hint" class="hint-link-btn">регулируется в блоке "Фон"</button>
+            <span>(правая панель)</span>.
+          </small>
         </label>
         <label class="control-group">
           <span>Толщина линии <span id="brush-size-value">4</span></span>
@@ -290,6 +404,7 @@
                 <div class="canvas-wrapper">
                   <canvas id="canvas" width="800" height="450"></canvas>
                   <canvas id="canvas-preview" class="canvas-preview" width="800" height="450" aria-hidden="true"></canvas>
+                  <button type="button" id="text-move-edit-fab" class="text-move-edit-fab hidden" title="Редактировать текст" aria-label="Редактировать текст">✎</button>
                   <div id="shape-compass-tooltip" class="shape-compass-tooltip" role="tooltip" hidden>Потяни фиолетовый круг или оранжевую точку с ↻. В центре «0» — сброс угла. Alt — без прилипания к 90°.</div>
                 </div>
               </div>
@@ -353,76 +468,268 @@
           </details>
         </div>
 
-        <div class="panel-section-header-row">
-          <h3>Звук</h3>
+        <details class="background-details" id="background-details">
+          <summary class="background-summary" id="background-summary">Фон</summary>
           <details class="hint-details hint-inline">
             <summary>Подсказка</summary>
-            <div class="hint-body">Музыка или озвучка к мультику. Можно загрузить файл или записать голос с микрофона — нажми «Записать озвучку», говори, затем нажми «Остановить запись». При «Смотреть» звук играет вместе с мультиком.</div>
+            <div class="hint-body">Можно загрузить фон для текущего кадра или сразу для всего проекта. Фон попадает в экспорт GIF/видео. Ползунки ниже: непрозрачность, насыщенность, масштаб, смещение.</div>
           </details>
-        </div>
-        <div class="sound-controls">
-          <div class="sound-mic-block">
-            <span class="sound-mic-caption">Микрофон</span>
-            <div class="sound-mic-row">
-              <div class="sound-mic-select-wrap">
-                <select id="audio-input-select" class="sound-mic-select" title="Микрофон для записи">
-                  <option value="">По умолчанию</option>
-                </select>
+          <div class="background-controls">
+            <input type="file" id="background-image-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            <div class="background-actions">
+              <div class="background-actions-main">
+                <button type="button" id="btn-background-load" title="Загрузить фон только в текущий кадр">Фон в кадр</button>
+                <button type="button" id="btn-background-load-all" title="Загрузить один фон сразу во все кадры">Фон во все кадры</button>
+                <button type="button" id="btn-background-apply-all" title="Скопировать фон и параметры из текущего кадра во все кадры">Текущий фон → всем</button>
+                <button type="button" id="btn-background-reset" title="Сбросить параметры фона в текущем кадре: непрозрачность/насыщенность/масштаб/смещение">Сбросить параметры фона</button>
+                <button type="button" id="btn-background-clear" title="Убрать фон из текущего кадра">Очистить фон кадра</button>
+                <button type="button" id="btn-background-clear-all" title="Убрать фон во всём проекте">Очистить фон везде</button>
               </div>
-              <button type="button" id="btn-refresh-mics" class="btn-refresh-mics" title="Обновить список">Обновить</button>
+              <button type="button" id="btn-background-collapse" class="background-actions-collapse" title="Свернуть блок «Фон» и прокрутить панель вверх" aria-label="Свернуть блок Фон">
+                <span class="background-actions-collapse-icon" aria-hidden="true">↟</span>
+                <span class="background-actions-collapse-text">Свернуть</span>
+              </button>
+            </div>
+            <p class="background-collapse-hint" aria-hidden="true">Когда фон настроен — сверните блок <strong>Фон</strong> ↑</p>
+            <label class="control-group background-slider-group">
+              <span>Непрозрачность фона <span id="background-opacity-value">100%</span></span>
+              <input type="range" id="background-opacity" min="0" max="100" value="100">
+            </label>
+            <label class="control-group background-slider-group">
+              <span>Насыщенность фона <span id="background-saturation-value">100%</span></span>
+              <input type="range" id="background-saturation" min="0" max="200" value="100">
+            </label>
+            <label class="control-group background-slider-group">
+              <span>Масштаб фона <span id="background-scale-value">100%</span></span>
+              <input type="range" id="background-scale" min="50" max="200" value="100">
+            </label>
+            <label class="control-group background-slider-group">
+              <span>Смещение фона X <span id="background-offset-x-value">0%</span></span>
+              <input type="range" id="background-offset-x" min="-50" max="50" value="0">
+            </label>
+            <label class="control-group background-slider-group">
+              <span>Смещение фона Y <span id="background-offset-y-value">0%</span></span>
+              <input type="range" id="background-offset-y" min="-50" max="50" value="0">
+            </label>
+            <button type="button" id="btn-background-center" class="background-center-btn" title="Сбросить смещение X/Y в 0% (центр), не трогая масштаб/цвет/непрозрачность">Центр X/Y</button>
+            <button type="button" class="background-status background-status-btn" id="background-status" title="Свернуть блок «Фон»">Фон не задан</button>
+          </div>
+        </details>
+
+        <details class="object-library-details background-details" id="object-library-details">
+          <summary class="object-library-summary background-summary" id="object-library-summary">Объекты</summary>
+          <details class="hint-details hint-inline">
+            <summary>Подсказка</summary>
+            <div class="hint-body">Добавляйте свои картинки-объекты в библиотеку, выбирайте шаблоны и вставляйте в кадр. Для анимации: 1) выберите экземпляр, 2) на кадре А нажмите <strong>Зафиксировать позу</strong>, 3) перейдите на кадр Б (обычно через «Вставить предыдущий кадр»), сдвиньте/поверните/измените масштаб и снова <strong>Зафиксировать позу</strong>. При «Смотреть» объект плавно движется между ключами.</div>
+          </details>
+          <div class="object-library-controls">
+            <input type="file" id="object-file-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            <div class="object-library-actions">
+              <button type="button" id="btn-object-add" class="object-tool-btn object-tool-btn--add" title="Загрузить свою картинку в библиотеку (PNG, JPEG, WebP или GIF). После загрузки объект появится в списке «Библиотека объектов» — его можно вставлять в кадры и удалить из «моих» при необходимости.">+ Объект (файл)</button>
+              <button type="button" id="btn-object-remove" class="object-tool-btn object-tool-btn--lib-remove" title="Удалить из «моих» только загруженный вами объект; встроенные шаблоны снимать нельзя">Удалить из моих</button>
+            </div>
+            <label class="control-group object-library-select-group">
+              <span class="object-library-select-label" title="Откуда брать объект для кадра: встроенные шаблоны (звезда, облако и т.д.) и ваши файлы из «+ Объект». Выберите строку, затем нажмите «Вставить в кадр».">Библиотека объектов</span>
+              <select id="object-library-select" class="object-library-select" aria-label="Библиотека объектов: шаблон или загруженный файл для вставки в кадр" title="Выберите шаблон или свой объект. Строка вида «Шаблон: …» — встроенная картинка; «мои» загрузки отмечены отдельно. После выбора нажмите «Вставить в кадр», чтобы добавить экземпляр на текущий кадр."></select>
+            </label>
+            <div class="object-library-actions">
+              <button type="button" id="btn-object-insert" class="object-tool-btn object-tool-btn--insert" title="Вставить объект в центр текущего кадра">Вставить в кадр</button>
+            </div>
+            <label class="control-group object-library-select-group">
+              <span class="object-library-select-label" title="Какой именно объект на холсте сейчас выбран для правок: позиция, имя, ключи «Зафиксировать позу», дубликат или удаление экземпляра.">Экземпляры в кадре</span>
+              <select id="object-instance-select" class="object-library-select" aria-label="Экземпляры объектов на текущем кадре" title="Список всех вставленных на этот кадр объектов. В тексте строки — шаблон и сколько ключей анимации; номер помогает отличить несколько одинаковых картинок. Выбор строки подставляет настройки ниже (положение, имя)."></select>
+              <span id="object-instance-count" class="audio-name object-instance-count-below" title="Сколько экземпляров объектов сейчас на этом кадре. Совпадает с числом строк в списке «Экземпляры в кадре».">Экземпляров: 0</span>
+            </label>
+            <div class="object-library-actions">
+              <button type="button" id="btn-object-keyframe-add" class="object-tool-btn object-tool-btn--pose-add" title="Зафиксировать текущую позу объекта на этом кадре (X/Y/масштаб/угол/непрозрачность).">Зафиксировать позу</button>
+              <button type="button" id="btn-object-keyframe-remove" class="object-tool-btn object-tool-btn--pose-remove" title="Убрать зафиксированную позу только с текущего кадра. Движение пересчитается по оставшимся ключам.">Убрать позу</button>
+            </div>
+            <div class="object-frame-label-block" title="Подпись текущего кадра на таймлайне и в экспорте (до 22 символов). Не заменяет имя объекта — отдельное поле «Имя объекта» ниже.">
+              <div class="object-frame-label-caption" id="object-frame-label-caption" title="Краткое название сцены или кадра. Введите текст и нажмите «Сохранить».">Название кадра</div>
+              <div class="object-frame-label-row">
+                <input type="text" id="object-key-label-input" class="object-key-label-input" maxlength="22" placeholder="Введите название кадра…" aria-labelledby="object-frame-label-caption" title="Нажмите в поле и введите подпись кадра (до 22 символов). Сохраните кнопкой «Сохранить» справа — текст виден на таймлайне.">
+                <button type="button" id="btn-frame-label-save" class="btn-frame-label-save" aria-label="Сохранить имя текущего кадра" title="Записать в проект текст из поля слева для текущего кадра таймлайна (подпись кадра, не имя объекта).">Сохранить</button>
+              </div>
+            </div>
+            <details class="object-position-details" id="object-position-details" open>
+              <summary class="object-position-summary" title="Свернуть или развернуть блок настроек позиции, масштаба и поворота">Положение объекта</summary>
+              <details class="hint-details object-position-hint-details">
+                <summary>Подсказка</summary>
+                <div class="hint-body">
+                  Поля задают <strong>точные</strong> значения для <strong>выбранного экземпляра</strong> на <strong>текущем кадре</strong>.
+                  <strong>X</strong> и <strong>Y</strong> — смещение центра объекта в пикселях относительно центра кадра (X: положительные — вправо; Y: положительные — вниз).
+                  <strong>%</strong> — масштаб от исходного размера картинки; 100% без изменений (в поле заданы минимум и максимум).
+                  <strong>°</strong> — поворот вокруг центра объекта; положительные — по часовой стрелке.
+                  То же можно настроить на холсте инструментом <strong>«Рука»</strong>.
+                  Кнопки <strong>▲</strong> и <strong>▼</strong> меняют значение на один шаг (см. подсказки у полей).
+                  Для анимации фиксируйте положение кнопкой <strong>«Зафиксировать позу»</strong> на нужных кадрах.
+                </div>
+              </details>
+              <div class="object-transform-compact" role="group" aria-label="Позиция, масштаб и поворот объекта">
+                <label class="control-group object-transform-cell" title="Горизонтальное смещение центра объекта в пикселях от центра кадра: вправо — положительные значения, влево — отрицательные. Действует на выбранный экземпляр на этом кадре.">
+                  <span class="object-transform-label">X</span>
+                  <span class="object-transform-field">
+                    <input type="number" id="object-inst-x" step="1" value="0" inputmode="numeric" autocomplete="off" class="object-transform-input" aria-label="X, смещение в пикселях: вправо положительное, влево отрицательное" title="Горизонтальное смещение центра объекта в пикселях от центра кадра: вправо — положительные значения, влево — отрицательные. Действует на выбранный экземпляр на этом кадре.">
+                    <span class="object-transform-stepper" role="group" aria-hidden="true">
+                      <button type="button" class="object-transform-step-btn object-transform-step-up" tabindex="-1" title="Увеличить X на 1 пиксель">▲</button>
+                      <button type="button" class="object-transform-step-btn object-transform-step-down" tabindex="-1" title="Уменьшить X на 1 пиксель">▼</button>
+                    </span>
+                  </span>
+                </label>
+                <label class="control-group object-transform-cell" title="Вертикальное смещение центра объекта в пикселях от центра кадра: вниз — положительные значения, вверх — отрицательные. Действует на выбранный экземпляр на этом кадре.">
+                  <span class="object-transform-label">Y</span>
+                  <span class="object-transform-field">
+                    <input type="number" id="object-inst-y" step="1" value="0" inputmode="numeric" autocomplete="off" class="object-transform-input" aria-label="Y, смещение в пикселях: вниз положительное, вверх отрицательное" title="Вертикальное смещение центра объекта в пикселях от центра кадра: вниз — положительные значения, вверх — отрицательные. Действует на выбранный экземпляр на этом кадре.">
+                    <span class="object-transform-stepper" role="group" aria-hidden="true">
+                      <button type="button" class="object-transform-step-btn object-transform-step-up" tabindex="-1" title="Увеличить Y на 1 пиксель">▲</button>
+                      <button type="button" class="object-transform-step-btn object-transform-step-down" tabindex="-1" title="Уменьшить Y на 1 пиксель">▼</button>
+                    </span>
+                  </span>
+                </label>
+                <label class="control-group object-transform-cell" title="Масштаб в процентах от исходного размера изображения объекта. 100% — без масштабирования. Диапазон поля: от 10% до 400%.">
+                  <span class="object-transform-label">%</span>
+                  <span class="object-transform-field">
+                    <input type="number" id="object-inst-scale" min="10" max="400" step="1" value="100" inputmode="numeric" autocomplete="off" class="object-transform-input" aria-label="Масштаб в процентах от исходного размера, 100% без изменений" title="Масштаб в процентах от исходного размера изображения объекта. 100% — без масштабирования. Диапазон поля: от 10% до 400%.">
+                    <span class="object-transform-stepper" role="group" aria-hidden="true">
+                      <button type="button" class="object-transform-step-btn object-transform-step-up" tabindex="-1" title="Увеличить масштаб на 1 процентный пункт">▲</button>
+                      <button type="button" class="object-transform-step-btn object-transform-step-down" tabindex="-1" title="Уменьшить масштаб на 1 процентный пункт">▼</button>
+                    </span>
+                  </span>
+                </label>
+                <label class="control-group object-transform-cell" title="Угол поворота в градусах вокруг центра объекта. Положительные — по часовой стрелке, отрицательные — против. Диапазон поля: от −360° до 360°.">
+                  <span class="object-transform-label">°</span>
+                  <span class="object-transform-field">
+                    <input type="number" id="object-inst-rot" min="-360" max="360" step="1" value="0" inputmode="numeric" autocomplete="off" class="object-transform-input" aria-label="Поворот в градусах вокруг центра объекта, по часовой положительный" title="Угол поворота в градусах вокруг центра объекта. Положительные — по часовой стрелке, отрицательные — против. Диапазон поля: от −360° до 360°.">
+                    <span class="object-transform-stepper" role="group" aria-hidden="true">
+                      <button type="button" class="object-transform-step-btn object-transform-step-up" tabindex="-1" title="Увеличить угол на 1 градус">▲</button>
+                      <button type="button" class="object-transform-step-btn object-transform-step-down" tabindex="-1" title="Уменьшить угол на 1 градус">▼</button>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </details>
+            <label class="control-group" title="Подпись выбранного экземпляра в списке «Экземпляры в кадре». Удобно, когда одна картинка вставлена несколько раз.">
+              <span title="Как называть этот экземпляр в списке (до 40 символов). После правки нажмите «ОК», чтобы применить.">Имя объекта</span>
+              <input type="text" id="object-inst-name" maxlength="40" placeholder="Напр.: Звезда 1" aria-label="Имя выбранного экземпляра объекта на кадре" title="Своё имя для выбранного экземпляра — видно в выпадающем списке экземпляров рядом с шаблоном. Не меняет файл в библиотеке. Нажмите «ОК», чтобы сохранить изменения в кадре.">
+            </label>
+            <div class="object-library-actions">
+              <button type="button" id="btn-object-apply" title="Применить правки имени и свойств выбранного экземпляра к текущему кадру (то, что в полях «Имя объекта» и блоке «Положение объекта»).">ОК</button>
+              <button type="button" id="btn-object-instance-duplicate" class="object-tool-btn object-tool-btn--dup" title="Создать копию выбранного экземпляра на этом же кадре: тот же шаблон и рисунок, но отдельный объект — можно сдвинуть и анимировать независимо.">Дублировать экз.</button>
+              <button type="button" id="btn-object-instance-delete" class="object-tool-btn object-tool-btn--del" title="Удалить только выбранный экземпляр с текущего кадра. Сам шаблон в библиотеке и другие кадры не затрагиваются.">Удалить экз.</button>
             </div>
           </div>
-          <input type="file" id="audio-file" accept="audio/*" hidden>
-          <button type="button" id="btn-load-audio">Загрузить музыку</button>
-          <button type="button" id="btn-record-voice" title="Записать голос с микрофона в реальном времени">Записать озвучку</button>
-          <p id="audio-name" class="audio-name"></p>
-        </div>
-
-        <h3>Экспорт (сохранить мультик)</h3>
-        <details class="hint-details export-hint-details">
-          <summary>Подсказка</summary>
-          <div class="hint-body">Скачать мультик на компьютер. GIF — анимированная картинка, видео — файл для просмотра в плеере.</div>
         </details>
-        <div class="export-controls">
-          <button type="button" id="btn-export-gif">Сохранить как GIF</button>
-          <button type="button" id="btn-export-video">Сохранить как видео</button>
-        </div>
       </aside>
     </div>
 
     <div class="timeline-audio-scroll-wrap">
-      <section class="timeline-row">
-        <h2>Таймлайн</h2>
-        <details class="hint-details timeline-hint-details">
-          <summary>Подсказка</summary>
-          <div class="hint-body">Здесь все кадры. Нажми на кадр — его можно редактировать. Подсвеченный кадр — тот, над которым ты сейчас работаешь.</div>
-        </details>
-        <p class="frame-count">Кадров: <span id="frame-count">0</span></p>
-        <div class="timeline" id="timeline">
-          <div class="frames" id="frames"></div>
-          <div class="playhead" id="playhead"></div>
-        </div>
-      </section>
-      <section class="audio-timeline-row">
+      <div class="timeline-audio-main-column">
+        <section class="timeline-row">
+          <div class="timeline-row-left">
+            <div class="timeline-row-meta">
+              <button type="button" id="btn-frame-toc" class="btn-frame-toc" title="Список всех кадров по подписям: перейти или найти по тексту" aria-haspopup="dialog" aria-expanded="false" aria-controls="frame-toc-panel">
+                <span class="btn-frame-toc-icon" aria-hidden="true">📑</span>
+                <span class="btn-frame-toc-label">Оглавление</span>
+              </button>
+              <div class="timeline-frame-count-block">
+                <p class="frame-count">Кадров: <span id="frame-count">0</span></p>
+                <button type="button" id="btn-timeline-frames-mode" class="btn-timeline-frames-mode hidden" aria-hidden="true" aria-pressed="false"></button>
+              </div>
+              <details class="hint-details timeline-hint-details">
+                <summary>Подсказка</summary>
+                <div class="hint-body">Здесь все кадры. Нажми на кадр — его можно редактировать. Подсвеченный кадр — тот, над которым ты сейчас работаешь. Кнопка «Оглавление» открывает список кадров с подписями.</div>
+              </details>
+              <h2 class="timeline-row-heading">Таймлайн</h2>
+            </div>
+            <div class="timeline" id="timeline">
+              <div class="frames" id="frames"></div>
+              <div class="playhead" id="playhead"></div>
+            </div>
+          </div>
+        </section>
+        <section class="audio-timeline-row">
         <h3 class="audio-timeline-title">Озвучка</h3>
         <div class="audio-timeline-wrap">
           <div class="audio-tracks" id="audio-tracks"></div>
-          <button type="button" id="btn-add-audio-track" class="btn-add-track">+ Дорожка</button>
+          <button type="button" id="btn-add-audio-track" class="btn-add-track" title="Добавить дорожку озвучки">
+            <svg class="btn-add-track-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+            <span class="btn-add-track-label">Дорожка</span>
+          </button>
+        </div>
+        <div class="audio-track-clip-speed-wrap hidden" id="audio-clip-speed-wrap" aria-hidden="true">
+          <span class="audio-track-start-field-label">Скорость</span>
+          <input type="number" id="audio-clip-speed" class="audio-track-speed-input" min="0.25" max="4" step="0.05" value="1" title="1 = нормально, &lt;1 = растянуть, &gt;1 = сжать" aria-label="Скорость воспроизведения выбранного клипа">
         </div>
         <div class="audio-clip-actions hidden" id="audio-clip-actions">
-          <label class="audio-clip-field">
-            <span>Начать с кадра</span>
-            <input type="number" id="audio-clip-start-frame" min="1" step="1" title="Номер кадра, с которого начинается клип">
-          </label>
-          <label class="audio-clip-field">
-            <span>Скорость</span>
-            <input type="number" id="audio-clip-speed" min="0.25" max="4" step="0.05" value="1" title="1 = нормально, &lt;1 = растянуть, &gt;1 = сжать">
-          </label>
-          <button type="button" id="btn-audio-clip-delete">Удалить</button>
-          <button type="button" id="btn-audio-clip-replace">Заменить</button>
-          <button type="button" id="btn-audio-clip-duplicate" title="Добавить копию клипа на текущий кадр">Дублировать</button>
+          <button type="button" class="audio-clip-tool-btn audio-clip-tool-btn--play" id="btn-audio-clip-play" title="Прослушать клип" aria-label="Прослушать клип">
+            <svg class="audio-clip-tool-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M9 6.8c0-1 1.2-1.5 1.9-.8l8.2 7.1c.5.45.5 1.25 0 1.7l-8.2 7.1c-.7.7-1.9.2-1.9-.8V6.8Z"/></svg>
+          </button>
+          <button type="button" class="audio-clip-tool-btn" id="btn-audio-clip-replace" title="Заменить файл клипа" aria-label="Заменить клип">
+            <svg class="audio-clip-tool-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 12a8.8 8.8 0 0 0-8.8-8.8c-2.6 0-5 1.1-6.7 2.9L3 8.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 4v5.2h5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.1 12a8.8 8.8 0 0 0 8.8 8.8c2.6 0 5-1.1 6.7-2.9L21 15.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 19.8v-5.2h-5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="audio-clip-tool-btn" id="btn-audio-clip-duplicate" title="Дублировать клип на текущий кадр" aria-label="Дублировать клип">
+            <svg class="audio-clip-tool-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2" stroke="currentColor" stroke-width="2.3"/><path d="M4.5 15.5v-9a2.2 2.2 0 0 1 2.2-2.2h9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="audio-clip-tool-btn audio-clip-tool-btn--delete" id="btn-audio-clip-delete" title="Удалить клип" aria-label="Удалить клип">
+            <svg class="audio-clip-tool-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 7h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M17 7v12.2c0 1.2-1 2.1-2.1 2.1H9.1c-1.2 0-2.1-1-2.1-2.1V7" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M9 7V5.3c0-1 .9-1.8 1.9-1.8h2.2c1 0 1.9.8 1.9 1.8V7" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M10 11v6.5M14 11v6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
         </div>
-      </section>
+        </section>
+      </div>
+      <details class="timeline-sound-details">
+        <summary class="timeline-sound-summary">
+          <span class="timeline-sound-summary-icons" aria-hidden="true">
+            <span class="timeline-sound-ic-music"></span>
+            <span class="timeline-sound-ic-rec"></span>
+          </span>
+          <span class="timeline-sound-summary-text">Звук</span>
+        </summary>
+        <div class="timeline-sound-body">
+          <details class="hint-details hint-inline timeline-sound-hint-details">
+            <summary>Подсказка</summary>
+            <div class="hint-body">Музыка или озвучка к мультику. Можно загрузить файл или записать голос с микрофона — нажми «Записать озвучку», говори, затем нажми «Остановить запись». При «Смотреть» звук играет вместе с мультиком.</div>
+          </details>
+          <div class="sound-controls">
+            <div class="sound-mic-block">
+              <span class="sound-mic-caption">Микрофон</span>
+              <div class="sound-mic-row">
+                <div class="sound-mic-select-wrap">
+                  <select id="audio-input-select" class="sound-mic-select" aria-label="Выбор микрофона для записи озвучки">
+                    <option value="">По умолчанию</option>
+                  </select>
+                </div>
+                <button type="button" id="btn-refresh-mics" class="btn-refresh-mics" title="Обновить список" aria-label="Обновить список">Обновить</button>
+              </div>
+            </div>
+            <input type="file" id="audio-file" accept="audio/*" hidden>
+            <button type="button" id="btn-load-audio" class="sound-toolbar-btn">
+              <svg class="sound-toolbar-btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="2.3"/><circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="2.3"/></svg>
+              <span>Загрузить музыку</span>
+            </button>
+            <button type="button" id="btn-record-voice" class="sound-toolbar-btn" title="Записать голос с микрофона в реальном времени">
+              <svg class="sound-toolbar-btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 11a7 7 0 0 1-14 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 18v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>Записать озвучку</span>
+            </button>
+            <p id="audio-name" class="audio-name"></p>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div id="text-edit-overlay" class="text-edit-overlay text-edit-overlay-portal hidden" role="dialog" aria-modal="true" aria-label="Ввод текста">
+    <div id="text-edit-drag-handle" class="text-edit-drag-handle" title="Перетащить окно" aria-label="Перетащить окно ввода текста">
+      <span class="text-edit-drag-grip" aria-hidden="true">⋮⋮</span>
+      <span class="text-edit-drag-label">Перетащить</span>
+    </div>
+    <div id="text-edit-submenu-mount" class="text-edit-submenu-mount" aria-label="Параметры текста в окне"></div>
+    <textarea id="text-edit-textarea" class="text-edit-textarea" rows="3" spellcheck="true" placeholder="Введите текст…"></textarea>
+    <div class="text-edit-toolbar">
+      <button type="button" id="text-edit-delete" class="text-edit-btn text-edit-btn-danger hidden" title="Убрать этот текст с текущего слоя" aria-hidden="true">Удалить с слоя</button>
+      <div class="text-edit-toolbar-right">
+        <button type="button" id="text-edit-cancel" class="text-edit-btn">Отмена</button>
+        <button type="button" id="text-edit-apply" class="text-edit-btn text-edit-btn-primary">Вставить на слой</button>
+      </div>
     </div>
   </div>
 
@@ -457,6 +764,69 @@
     </div>
   </div>
 
+  <div id="voice-rec-modal" class="modal hidden" aria-hidden="true">
+    <div class="modal-box voice-rec-modal-box" role="dialog" aria-modal="true" aria-labelledby="voice-rec-modal-title">
+      <div class="voice-rec-modal-head">
+        <p class="modal-title" id="voice-rec-modal-title">Звукозапись</p>
+        <details class="voice-rec-help-details">
+          <summary class="modal-subtitle" id="voice-rec-modal-subtitle">Разреши микрофон и управляй записью вручную.</summary>
+          <div class="voice-rec-help-body">
+            <strong>Как подключить микрофон:</strong>
+            <br>
+            1) Нажми иконку замка рядом с адресом сайта и проверь, что для микрофона стоит «Разрешить».
+            <br>
+            2) В селекторе «Микрофон» выбери устройство вручную (или «По умолчанию», если устройство уже выбрано в системе).
+            <br>
+            3) Если звука нет: закрой приложения, которые уже используют микрофон, и перезапусти запись.
+            <br>
+            4) Проверь системные настройки Windows: Параметры → Конфиденциальность и безопасность → Микрофон.
+            <br>
+            5) Подробные инструкции для разных браузеров:
+            <a href="https://support.google.com/chrome/answer/2693767" target="_blank" rel="noopener noreferrer">Chrome</a>,
+            <a href="https://support.mozilla.org/ru/kb/kak-upravlyat-razresheniyami-dlya-kamery-i-mikrofona" target="_blank" rel="noopener noreferrer">Firefox</a>,
+            <a href="https://support.microsoft.com/ru-ru/microsoft-edge/%D0%B2%D0%B5%D0%B1-%D1%81%D0%B0%D0%B9%D1%82%D1%8B-%D0%BD%D0%B5-%D0%BC%D0%BE%D0%B3%D1%83%D1%82-%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D1%8C-%D0%BA%D0%B0%D0%BC%D0%B5%D1%80%D1%83-%D0%B8%D0%BB%D0%B8-%D0%BC%D0%B8%D0%BA%D1%80%D0%BE%D1%84%D0%BE%D0%BD-%D0%B2-microsoft-edge-1c0a98fc-b77d-4601-9c79-efe4f94e7930" target="_blank" rel="noopener noreferrer">Edge</a>.
+          </div>
+        </details>
+      </div>
+      <div class="voice-rec-meta-row">
+        <label class="voice-rec-format-label" for="voice-rec-mic-select" title="Выбор используемого микрофона с вашего устройства">
+          Микрофон:
+          <select id="voice-rec-mic-select" class="voice-rec-format-select" aria-label="Микрофон для звукозаписи" title="Выбор используемого микрофона с вашего устройства">
+            <option value="">По умолчанию</option>
+          </select>
+        </label>
+        <label class="voice-rec-format-label" for="voice-rec-start-frame-select" title="Кадр, с которого запись будет вставлена на выбранную дорожку">
+          С кадра:
+          <select id="voice-rec-start-frame-select" class="voice-rec-format-select" aria-label="Кадр начала записи" title="Выбери номер кадра, с которого начнётся запись для текущей дорожки">
+            <option value="1">1</option>
+          </select>
+        </label>
+        <label class="voice-rec-format-label" for="voice-rec-export-format">
+          Экспорт:
+          <select id="voice-rec-export-format" class="voice-rec-format-select">
+            <option value="webm">webm</option>
+            <option value="ogg">ogg</option>
+            <option value="wav">wav</option>
+            <option value="mp3">mp3</option>
+            <option value="flac">flac</option>
+          </select>
+        </label>
+      </div>
+      <div class="voice-rec-status" id="voice-rec-status" role="status" aria-live="polite">Готово к записи</div>
+      <div class="voice-rec-time" id="voice-rec-time" aria-live="polite">00:00.0</div>
+      <p class="voice-rec-hotkeys">R/Space — запись, Space — пауза, Enter — применить, Esc — отменить</p>
+      <div class="voice-rec-grid">
+        <button type="button" id="btn-voice-rec-start" class="voice-rec-btn voice-rec-btn-primary">Запись <span class="voice-rec-kbd">R / Space</span></button>
+        <button type="button" id="btn-voice-rec-pause" class="voice-rec-btn">Пауза <span class="voice-rec-kbd">Space</span></button>
+        <button type="button" id="btn-voice-rec-stop" class="voice-rec-btn">Стоп</button>
+        <button type="button" id="btn-voice-rec-apply" class="voice-rec-btn voice-rec-btn-accent">Применить <span class="voice-rec-kbd">Enter</span></button>
+        <button type="button" id="btn-voice-rec-cancel" class="voice-rec-btn">Отменить <span class="voice-rec-kbd">Esc</span></button>
+        <button type="button" id="btn-voice-rec-redo" class="voice-rec-btn">Изменить</button>
+        <button type="button" id="btn-voice-rec-export" class="voice-rec-btn">Экспорт</button>
+      </div>
+    </div>
+  </div>
+
   <div id="export-status" class="export-status hidden" role="status" aria-live="polite">
     <div class="export-status-inner">
       <div class="export-status-msg" id="export-status-msg"></div>
@@ -465,6 +835,23 @@
   </div>
   <div id="curve-instruction-toast" class="curve-instruction-toast hidden" aria-live="polite"></div>
   <div id="shape-instruction-toast" class="shape-instruction-toast hidden" aria-live="polite"></div>
+  <div id="mic-select-tooltip" class="mic-select-hover-toast hidden" role="tooltip" aria-hidden="true">
+    <p class="mic-select-hover-toast__title">Выбор микрофона</p>
+    <p>Здесь задаётся <strong>устройство ввода</strong>, с которого браузер будет снимать звук при нажатии <strong>«Записать озвучку»</strong> (и при запросе доступа к микрофону для списка устройств).</p>
+    <p><strong>«По умолчанию»</strong> — система и браузер сами выберут микрофон. Отдельные пункты <strong>«Микрофон&nbsp;1», «Микрофон&nbsp;2»</strong> и т.п. появляются, когда устройство не передало своё имя; это нормально — ориентируйся по порядку в списке или переподключи нужный микрофон.</p>
+    <p>Если список <strong>пустой</strong>, без имён или не обновляется — нажми <strong>круглую кнопку со стрелкой</strong> рядом и в окне браузера разреши доступ к микрофону. После этого список обычно заполняется.</p>
+  </div>
+
+  <div id="pick-scan-confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pick-scan-confirm-title" aria-hidden="true">
+    <div class="modal-box pick-scan-confirm-modal-box">
+      <p class="modal-title" id="pick-scan-confirm-title">Показать все области на слое?</p>
+      <p class="modal-subtitle" id="pick-scan-confirm-desc">На <strong>текущем слое</strong> редактор найдёт отдельные «островки» непрозрачности и <strong>нарисует на холсте рамки с номерами</strong> — так видно, сколько фрагментов и куда кликать «Рукой», чтобы выделить нужный. Слипшиеся фигуры считаются <strong>одной</strong> областью. На большом рисунке подсчёт идёт по шагам, окно не «зависает». Ранее показанные номера на этом кадре заменятся новыми.</p>
+      <div class="modal-buttons">
+        <button type="button" id="pick-scan-confirm-ok" class="primary">ОК — показать</button>
+      </div>
+      <button type="button" class="modal-cancel" id="pick-scan-confirm-cancel">Отмена</button>
+    </div>
+  </div>
 
   <div id="new-project-modal" class="modal hidden">
     <div class="modal-box">
@@ -488,14 +875,29 @@
     </div>
   </div>
 
+  <div id="frame-toc-overlay" class="frame-toc-overlay hidden" aria-hidden="true">
+    <div class="frame-toc-backdrop" id="frame-toc-backdrop"></div>
+    <div class="frame-toc-panel" id="frame-toc-panel" role="dialog" aria-modal="true" aria-labelledby="frame-toc-title">
+      <div class="frame-toc-panel-header">
+        <h3 id="frame-toc-title" class="frame-toc-title">Оглавление</h3>
+        <button type="button" class="frame-toc-close" id="frame-toc-close" aria-label="Закрыть"></button>
+      </div>
+      <div class="frame-toc-panel-inner">
+        <input type="search" id="frame-toc-search" class="frame-toc-search" placeholder="Номер или подпись…" aria-label="Поиск кадра по подписи или номеру" autocomplete="off" maxlength="80">
+        <p class="frame-toc-hint">Подпись кадра: «Объекты» → «Название кадра».</p>
+        <ul class="frame-toc-list" id="frame-toc-list" role="listbox" aria-label="Кадры по порядку"></ul>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function() {
       var KEY = 'cartoon-editor-theme';
-      var LABEL_KEY = 'cartoon-editor-mimimitr-labels';
+      var TOOLS_DENSITY_KEY = 'cartoon-editor-mimimitr-tools-density';
       var app = document.getElementById('app');
       var select = document.getElementById('theme-select');
       var mimimitrLabelsWrap = document.getElementById('mimimitr-labels-wrap');
-      var mimimitrLabelsSelect = document.getElementById('mimimitr-labels-select');
+      var mimimitrToolsDensitySelect = document.getElementById('mimimitr-tools-density-select');
       function enhanceMiniSelect(nativeSelect, size) {
         if (!nativeSelect || nativeSelect.dataset.miniEnhanced === '1') return null;
         nativeSelect.dataset.miniEnhanced = '1';
@@ -556,26 +958,35 @@
       }
 
       var miniTheme = enhanceMiniSelect(select, 'theme');
-      var miniLabels = enhanceMiniSelect(mimimitrLabelsSelect, 'labels');
+      var miniDensity = enhanceMiniSelect(mimimitrToolsDensitySelect, 'density');
       document.addEventListener('click', function() {
         var all = document.querySelectorAll('.mini-select.open');
         for (var i = 0; i < all.length; i++) all[i].classList.remove('open');
       });
 
-      function getMimimitrLabelMode() {
+      function getMimimitrToolsDensityMode() {
         try {
-          var v = localStorage.getItem(LABEL_KEY);
-          if (v === 'soft' || v === 'bright') return v;
+          var v = localStorage.getItem(TOOLS_DENSITY_KEY);
+          if (v === 'compact' || v === 'ultra') return v;
         } catch (e) {}
-        return 'bright';
+        return 'compact';
       }
       function syncMimimitrLabels() {
         var isMimi = document.body.classList.contains('theme-mimimitr');
-        document.body.classList.toggle('mimimitr-labels-soft', isMimi && getMimimitrLabelMode() === 'soft');
+        var isUltra = getMimimitrToolsDensityMode() === 'ultra';
+        document.body.classList.toggle('mimimitr-labels-soft', isMimi && isUltra);
+        document.body.classList.toggle('mimi-tools-ultra-compact', isMimi && isUltra);
+        if (app) app.classList.toggle('mimi-tools-ultra-compact', isMimi && isUltra);
+        var isCompactRadial = isMimi && !isUltra;
+        document.body.classList.toggle('mimi-tools-compact-radial', isCompactRadial);
+        if (app) app.classList.toggle('mimi-tools-compact-radial', isCompactRadial);
         if (mimimitrLabelsWrap) mimimitrLabelsWrap.hidden = !isMimi;
-        if (mimimitrLabelsSelect) mimimitrLabelsSelect.value = getMimimitrLabelMode();
-        if (miniLabels && miniLabels.wrap) miniLabels.wrap.hidden = !isMimi;
-        if (miniLabels && miniLabels.sync) miniLabels.sync();
+        if (mimimitrToolsDensitySelect) mimimitrToolsDensitySelect.value = getMimimitrToolsDensityMode();
+        if (miniDensity && miniDensity.wrap) miniDensity.wrap.hidden = !isMimi;
+        if (miniDensity && miniDensity.sync) miniDensity.sync();
+        try {
+          window.dispatchEvent(new CustomEvent('mimimitr-tools-layout-changed'));
+        } catch (e) {}
       }
       function applyTheme(theme) {
         if (!app) return;
@@ -595,21 +1006,27 @@
         saved = LEGACY_THEME[saved];
         try { localStorage.setItem(KEY, saved); } catch (e) {}
       }
-      if (saved) applyTheme(saved);
-      else syncMimimitrLabels();
+      /* Без сохранённой темы селект всё равно показывает первый option (mimimitr), но класс на body/#app
+         раньше не ставился — themes.css для mimimitr не работал, пока пользователь не сменит тему вручную. */
+      var initialTheme = saved;
+      if (!initialTheme && select && select.value) initialTheme = select.value;
+      if (!initialTheme) initialTheme = 'theme-mimimitr';
+      applyTheme(initialTheme);
       if (select) {
         select.addEventListener('change', function() { applyTheme(select.value); });
         if (saved) select.value = saved;
       }
-      if (mimimitrLabelsSelect) {
-        mimimitrLabelsSelect.addEventListener('change', function() {
-          try { localStorage.setItem(LABEL_KEY, mimimitrLabelsSelect.value); } catch (e) {}
+      if (mimimitrToolsDensitySelect) {
+        mimimitrToolsDensitySelect.addEventListener('change', function() {
+          try { localStorage.setItem(TOOLS_DENSITY_KEY, mimimitrToolsDensitySelect.value); } catch (e) {}
           syncMimimitrLabels();
         });
       }
     })();
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gifshot/0.4.5/gifshot.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/libflacjs@5.4.0/dist/libflac.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

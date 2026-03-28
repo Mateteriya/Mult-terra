@@ -281,20 +281,7 @@ body.theme-mimimitr .audio-track-strip {
   border-color: rgba(200, 175, 155, 0.45) !important;
 }
 
-.app.theme-mimimitr .audio-track-mute-btn,
-body.theme-mimimitr .audio-track-mute-btn,
-.app.theme-mimimitr .audio-track-actions button,
-body.theme-mimimitr .audio-track-actions button,
-.app.theme-mimimitr .btn-add-track,
-body.theme-mimimitr .btn-add-track {
-  background: rgba(255, 249, 242, 0.42) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(1.04);
-  backdrop-filter: blur(8px) saturate(1.04);
-  border: 2px solid var(--mimi-btn-ring-orange) !important;
-  box-shadow:
-    0 0 0 2px var(--mimi-btn-ring-lilac),
-    0 2px 8px rgba(0, 0, 0, 0.06) !important;
-}
+/* Кнопки аудиоблока: единый стиль с верхней панелью — см. финальный блок MIMIMITR_AUDIO_AS_TOOLBAR в конце файла */
 .app.theme-mimimitr .sound-controls .sound-mic-select-wrap .sound-mic-select,
 body.theme-mimimitr .sound-controls .sound-mic-select-wrap .sound-mic-select {
   border: 2px solid var(--mimi-btn-ring-orange) !important;
@@ -334,16 +321,11 @@ body.theme-mimimitr .audio-clip-actions {
   border-radius: var(--radius-sm);
 }
 
-.app.theme-mimimitr .audio-clip-actions button,
-body.theme-mimimitr .audio-clip-actions button {
-  background: rgba(255, 255, 255, 0.38) !important;
-  border: 2px solid var(--mimi-btn-ring-orange) !important;
-  box-shadow:
-    0 0 0 2px var(--mimi-btn-ring-lilac),
-    0 2px 8px rgba(0, 0, 0, 0.06) !important;
-}
+/* .audio-clip-actions button — стиль как у .toolbar (конец themes.css) */
 .app.theme-mimimitr .audio-clip-actions input,
-body.theme-mimimitr .audio-clip-actions input {
+body.theme-mimimitr .audio-clip-actions input,
+.app.theme-mimimitr .audio-track-speed-input,
+body.theme-mimimitr .audio-track-speed-input {
   background: rgba(255, 255, 255, 0.38) !important;
 }
 
@@ -708,7 +690,10 @@ body.theme-strict-light {
 /* Кнопки как «игрушечные»: пухлые, с откликом при наведении и нажатии */
 
 /* Все кнопки редактора + модалок: стильные двойные рамки (оранж + сирень) */
-body.theme-mimimitr button {
+/* Исключения: компактные контролы, пункты выпадающих меню, оглавление кадров — иначе нечитаемая «каша» */
+/* :not(.btn-frame-label-save) — «Сохранить» у названия кадра задаётся отдельно */
+/* Аудио/иконки: не попадают под «пухлые» кнопки — иначе :not(...) у глобального селектора даёт ВЫШЕ специфичность, чем .audio-timeline-row button, и съедает padding/размеры */
+body.theme-mimimitr button:not(.btn-frame-label-save):not(.frame-toc-item):not(.frame-toc-close):not(.tool-dropdown-item):not(.shape-kind-variant-btn):not(.shape-fill-btn):not(.btn-timeline-frames-mode):not(.audio-track-mute-btn):not(.audio-track-preview-btn):not(.audio-track-nav-btn):not(.audio-track-action-btn):not(.audio-track-delete-btn):not(.audio-clip-tool-btn):not(.sound-toolbar-btn):not(.btn-add-track):not(.btn-refresh-mics):not(.tool-btn) {
   border-radius: 2em !important;
   padding: 0.5rem 1rem !important;
   font-weight: 700 !important;
@@ -719,7 +704,7 @@ body.theme-mimimitr button {
     0 4px 12px rgba(0, 0, 0, 0.06) !important;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
 }
-body.theme-mimimitr button:hover:not(:disabled) {
+body.theme-mimimitr button:not(.btn-frame-label-save):not(.frame-toc-item):not(.frame-toc-close):not(.tool-dropdown-item):not(.shape-kind-variant-btn):not(.shape-fill-btn):not(.btn-timeline-frames-mode):not(.audio-track-mute-btn):not(.audio-track-preview-btn):not(.audio-track-nav-btn):not(.audio-track-action-btn):not(.audio-track-delete-btn):not(.audio-clip-tool-btn):not(.sound-toolbar-btn):not(.btn-add-track):not(.btn-refresh-mics):not(.tool-btn):hover:not(:disabled) {
   transform: translateY(-2px) scale(1.02) !important;
   box-shadow:
     0 0 0 2px var(--mimi-btn-ring-lilac),
@@ -728,7 +713,7 @@ body.theme-mimimitr button:hover:not(:disabled) {
     0 5px 0 rgba(0, 0, 0, 0.06),
     0 6px 16px rgba(0, 0, 0, 0.1) !important;
 }
-body.theme-mimimitr button:active:not(:disabled) {
+body.theme-mimimitr button:not(.btn-frame-label-save):not(.frame-toc-item):not(.frame-toc-close):not(.tool-dropdown-item):not(.shape-kind-variant-btn):not(.shape-fill-btn):not(.btn-timeline-frames-mode):not(.audio-track-mute-btn):not(.audio-track-preview-btn):not(.audio-track-nav-btn):not(.audio-track-action-btn):not(.audio-track-delete-btn):not(.audio-clip-tool-btn):not(.sound-toolbar-btn):not(.btn-add-track):not(.btn-refresh-mics):not(.tool-btn):active:not(:disabled) {
   transform: translateY(1px) scale(0.98) !important;
   box-shadow:
     0 0 0 2px var(--mimi-btn-ring-lilac),
@@ -746,25 +731,7 @@ body.theme-mimimitr .panel .tool-btn.active {
   transform: scale(0.97) !important;
 }
 /* Компактные кнопки — без «пухлого» padding, рамки те же */
-body.theme-mimimitr .audio-track-mute-btn {
-  padding: 0 !important;
-  width: 26px !important;
-  height: 26px !important;
-  border-radius: 8px !important;
-  font-size: 1rem !important;
-  font-weight: 600 !important;
-}
-body.theme-mimimitr .audio-track-actions button,
-body.theme-mimimitr .btn-add-track {
-  padding: 0.2rem 0.45rem !important;
-  font-size: 0.7rem !important;
-  border-radius: 8px !important;
-}
-body.theme-mimimitr .audio-clip-actions button {
-  padding: 0.25rem 0.5rem !important;
-  font-size: 0.72rem !important;
-  border-radius: 8px !important;
-}
+/* Компактные размеры кнопок аудио — см. MIMIMITR_AUDIO_AS_TOOLBAR */
 body.theme-mimimitr .canvas-glow-btn {
   padding: 0 !important;
   width: 22px !important;
@@ -1230,16 +1197,38 @@ body.theme-mimimitr .canvas-area.canvas-glow-combo.canvas-glow-level-3 {
     0 4px 20px rgba(0, 0, 0, 0.06);
 }
 .app.theme-mimimitr .toolbar button:not(#btn-pause):hover,
-body.theme-mimimitr .toolbar button:not(#btn-pause):hover {
+body.theme-mimimitr .toolbar button:not(#btn-pause):hover,
+.app.theme-mimimitr .audio-timeline-row button:hover:not(:disabled),
+body.theme-mimimitr .audio-timeline-row button:hover:not(:disabled),
+.app.theme-mimimitr .timeline-sound-details button:hover:not(:disabled),
+body.theme-mimimitr .timeline-sound-details button:hover:not(:disabled) {
   background: linear-gradient(180deg, #e07c5c 0%, #c96a4d 100%) !important;
   border-color: rgba(255, 200, 140, 0.98) !important;
+  color: #fff !important;
   box-shadow:
     0 0 0 2px var(--mimi-btn-ring-lilac),
     0 0 18px rgba(156, 98, 255, 0.4),
     0 0 22px rgba(255, 150, 80, 0.28),
     0 5px 0 rgba(0, 0, 0, 0.06),
     0 6px 16px rgba(0, 0, 0, 0.1) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
 }
+
+/* Тот же hover, но с «вдавленным» бликом на кнопках аудио */
+.app.theme-mimimitr .audio-timeline-row button:hover:not(:disabled),
+body.theme-mimimitr .audio-timeline-row button:hover:not(:disabled),
+.app.theme-mimimitr .timeline-sound-details button:hover:not(:disabled),
+body.theme-mimimitr .timeline-sound-details button:hover:not(:disabled) {
+  box-shadow:
+    0 0 0 2px var(--mimi-btn-ring-lilac),
+    inset 0 2px 6px rgba(255, 210, 175, 0.55),
+    inset 0 -3px 7px rgba(45, 18, 8, 0.38),
+    0 0 20px rgba(156, 98, 255, 0.48),
+    0 0 24px rgba(255, 150, 80, 0.32),
+    0 5px 0 rgba(0, 0, 0, 0.07),
+    0 6px 16px rgba(0, 0, 0, 0.12) !important;
+}
+
 .app.theme-mimimitr .panel button.primary,
 body.theme-mimimitr .panel button.primary,
 body.theme-mimimitr .modal-box button.primary {
@@ -1895,11 +1884,24 @@ body.theme-terra .timeline-row::after {
 .app.theme-terra .frame-thumb.active,
 body.theme-terra .frame-thumb.active {
   animation: child-thumb-pulse 1.5s ease-in-out infinite;
-  box-shadow: 0 0 0 2px var(--cosmic-sun), 0 0 12px rgba(255, 159, 67, 0.5);
+  border-color: color-mix(in srgb, #fde047 35%, #22d3ee 65%) !important;
 }
 @keyframes child-thumb-pulse {
-  0%, 100% { box-shadow: 0 0 0 2px var(--accent); }
-  50% { box-shadow: 0 0 0 4px var(--accent), 0 0 12px var(--accent); }
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px rgba(255, 250, 235, 0.95),
+      0 0 16px rgba(56, 189, 248, 0.9),
+      0 0 28px rgba(251, 191, 36, 0.55),
+      0 0 20px rgba(167, 139, 250, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px rgba(255, 255, 255, 0.95),
+      0 0 26px rgba(34, 211, 238, 1),
+      0 0 42px rgba(253, 186, 116, 0.65),
+      0 0 34px rgba(192, 132, 252, 0.55);
+  }
 }
 .app.theme-mimimitr .frame-thumb.active,
 body.theme-mimimitr .frame-thumb.active {
@@ -1947,6 +1949,20 @@ body.theme-terra .toolbar .toolbar-item:nth-child(9) button {
   background: linear-gradient(180deg, #c084fc 0%, #a855f7 100%) !important;
   border-color: #9333ea !important;
   color: #fff !important;
+}
+
+.app.theme-terra #btn-export-gif,
+body.theme-terra #btn-export-gif {
+  background: linear-gradient(180deg, #ffcf5a 0%, #ff9500 100%) !important;
+  border-color: #ef7d00 !important;
+  color: #2b1200 !important;
+}
+
+.app.theme-terra #btn-export-video,
+body.theme-terra #btn-export-video {
+  background: linear-gradient(180deg, #ff8c4d 0%, #ff5c00 100%) !important;
+  border-color: #ea4f00 !important;
+  color: #fff8f0 !important;
 }
 .app.theme-terra .toolbar button:hover,
 body.theme-terra .toolbar button:hover {
@@ -2155,6 +2171,11 @@ body.theme-mimimitr .panel .tool-btn.active {
     0 2px 10px rgba(255, 130, 70, 0.25) !important;
   transform: scale(0.97) !important;
 }
+/* Левые «Инструменты»: без scale — выравнено с аудиоблоком */
+.app.theme-mimimitr .panel-left .tool-buttons .tool-btn.active,
+body.theme-mimimitr .panel-left .tool-buttons .tool-btn.active {
+  transform: none !important;
+}
 /* Блок «Тема» в шапке — лёгкое стекло вокруг подписи и селекта */
 .app.theme-terra .toolbar-item.theme-switch,
 body.theme-terra .toolbar-item.theme-switch {
@@ -2216,9 +2237,13 @@ body.theme-terra #theme-select option {
   font-weight: 700;
 }
 
-/* Компактный тулбар (после добавления автосейва): вмещаем в 1 строку */
+/* Компактный тулбар (после добавления автосейва): вмещаем в 1 строку — и аудиоблок как та же панель */
 body.theme-mimimitr .toolbar button,
 .app.theme-mimimitr .toolbar button,
+body.theme-mimimitr .audio-timeline-row button,
+.app.theme-mimimitr .audio-timeline-row button,
+body.theme-mimimitr .timeline-sound-details button,
+.app.theme-mimimitr .timeline-sound-details button,
 body.theme-terra .toolbar button,
 .app.theme-terra .toolbar button {
   padding: 0.08rem 0.3rem !important;
@@ -2256,13 +2281,67 @@ body.theme-mimimitr .header .toolbar {
 }
 
 .app.theme-mimimitr .toolbar button,
-body.theme-mimimitr .toolbar button {
+body.theme-mimimitr .toolbar button,
+.app.theme-mimimitr .audio-timeline-row button,
+body.theme-mimimitr .audio-timeline-row button,
+.app.theme-mimimitr .timeline-sound-details button,
+body.theme-mimimitr .timeline-sound-details button {
   color: #3b234e !important;
   border-color: rgba(255, 188, 140, 0.94) !important;
   box-shadow:
     0 0 0 2px rgba(162, 108, 255, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.52),
     0 2px 7px rgba(114, 78, 172, 0.2) !important;
+}
+
+/* Аудио: металлический блеск (градиент + блик сверху / тень снизу внутри) */
+.app.theme-mimimitr .audio-timeline-row button,
+body.theme-mimimitr .audio-timeline-row button,
+.app.theme-mimimitr .timeline-sound-details button,
+body.theme-mimimitr .timeline-sound-details button {
+  background: linear-gradient(
+    168deg,
+    #fffefb 0%,
+    #f3eaff 32%,
+    #dfd0f4 68%,
+    #cab6e6 100%
+  ) !important;
+  text-shadow: none !important;
+  font-weight: 700 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow:
+    0 0 0 2px rgba(162, 108, 255, 0.44),
+    inset 0 2px 5px rgba(255, 255, 255, 0.88),
+    inset 0 -4px 7px rgba(55, 30, 95, 0.16),
+    0 3px 9px rgba(90, 55, 140, 0.18) !important;
+}
+
+/* Кнопки с текстом в аудиоблоке — общий min-height 1.32rem только для иконок не подходит */
+body.theme-mimimitr .audio-timeline-row .btn-add-track,
+.app.theme-mimimitr .audio-timeline-row .btn-add-track,
+body.theme-mimimitr .audio-timeline-row .audio-track-action-btn,
+.app.theme-mimimitr .audio-timeline-row .audio-track-action-btn {
+  min-height: 1.85rem !important;
+  padding: 0.24rem 0.5rem !important;
+  line-height: 1.2 !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-track-delete-btn,
+.app.theme-mimimitr .audio-timeline-row .audio-track-delete-btn {
+  min-height: 2.15rem !important;
+  min-width: 2.15rem !important;
+  padding: 0.12rem !important;
+}
+body.theme-mimimitr .timeline-sound-details .sound-toolbar-btn,
+.app.theme-mimimitr .timeline-sound-details .sound-toolbar-btn {
+  min-height: 2.05rem !important;
+  padding: 0.38rem 0.72rem !important;
+  line-height: 1.25 !important;
+}
+body.theme-mimimitr .timeline-sound-details .btn-refresh-mics,
+.app.theme-mimimitr .timeline-sound-details .btn-refresh-mics {
+  min-height: 1.75rem !important;
+  padding: 0.28rem 0.52rem !important;
 }
 
 .app.theme-mimimitr #btn-play,
@@ -2279,6 +2358,85 @@ body.theme-mimimitr #btn-insert-prev-frame { background: linear-gradient(180deg,
 body.theme-mimimitr #btn-new-project { background: linear-gradient(180deg, #ffb7e1 0%, #ff8fcb 100%) !important; }
 .app.theme-mimimitr #btn-restore-autosave,
 body.theme-mimimitr #btn-restore-autosave { background: linear-gradient(180deg, #ffe98f 0%, #ffd85e 100%) !important; }
+
+/* Аудиоблок: те же «конфетные» градиенты, что у кнопок верхней панели */
+.app.theme-mimimitr .audio-timeline-row #btn-add-audio-track,
+body.theme-mimimitr .audio-timeline-row #btn-add-audio-track {
+  background: linear-gradient(180deg, #87f2c3 0%, #4fd9a7 100%) !important;
+  color: #3b234e !important;
+}
+.app.theme-mimimitr .audio-timeline-row .audio-track-actions button:nth-child(1),
+body.theme-mimimitr .audio-timeline-row .audio-track-actions button:nth-child(1) {
+  background: linear-gradient(180deg, #ffd86c 0%, #ffb84f 100%) !important;
+}
+.app.theme-mimimitr .audio-timeline-row .audio-track-actions button:nth-child(2),
+body.theme-mimimitr .audio-timeline-row .audio-track-actions button:nth-child(2) {
+  background: linear-gradient(180deg, #9dd8ff 0%, #69b8ff 100%) !important;
+}
+.app.theme-mimimitr .audio-timeline-row .audio-track-actions button:nth-child(3),
+body.theme-mimimitr .audio-timeline-row .audio-track-actions button:nth-child(3) {
+  background: linear-gradient(180deg, #ff9aa2 0%, #ff6f86 100%) !important;
+  color: #fff !important;
+}
+.app.theme-mimimitr .audio-clip-actions #btn-audio-clip-play,
+body.theme-mimimitr .audio-clip-actions #btn-audio-clip-play {
+  background: linear-gradient(180deg, #ffd86c 0%, #ffb84f 100%) !important;
+}
+.app.theme-mimimitr .audio-clip-actions #btn-audio-clip-replace,
+body.theme-mimimitr .audio-clip-actions #btn-audio-clip-replace {
+  background: linear-gradient(180deg, #ceb4ff 0%, #ae8fff 100%) !important;
+  color: #fff !important;
+}
+.app.theme-mimimitr .audio-clip-actions #btn-audio-clip-duplicate,
+body.theme-mimimitr .audio-clip-actions #btn-audio-clip-duplicate {
+  background: linear-gradient(180deg, #87f2c3 0%, #4fd9a7 100%) !important;
+}
+.app.theme-mimimitr .audio-clip-actions #btn-audio-clip-delete,
+body.theme-mimimitr .audio-clip-actions #btn-audio-clip-delete {
+  background: linear-gradient(180deg, #ff9aa2 0%, #ff6f86 100%) !important;
+  color: #fff !important;
+}
+.app.theme-mimimitr .timeline-sound-details #btn-load-audio,
+body.theme-mimimitr .timeline-sound-details #btn-load-audio {
+  background: linear-gradient(180deg, #9dd8ff 0%, #69b8ff 100%) !important;
+}
+.app.theme-mimimitr .timeline-sound-details #btn-record-voice,
+body.theme-mimimitr .timeline-sound-details #btn-record-voice {
+  background: linear-gradient(180deg, #ffb7e1 0%, #ff8fcb 100%) !important;
+}
+.app.theme-mimimitr .timeline-sound-details .sound-mic-row button.btn-refresh-mics,
+body.theme-mimimitr .timeline-sound-details .sound-mic-row button.btn-refresh-mics {
+  background: linear-gradient(180deg, #ffe98f 0%, #ffd85e 100%) !important;
+}
+
+.app.theme-mimimitr #btn-export-gif,
+body.theme-mimimitr #btn-export-gif {
+  background: linear-gradient(180deg, #ffc6ef 0%, #ff96dd 100%) !important;
+  border-color: #f472d0 !important;
+  color: #4e1d5d !important;
+}
+
+.app.theme-mimimitr #btn-export-video,
+body.theme-mimimitr #btn-export-video {
+  background: linear-gradient(180deg, #a8ddff 0%, #73b9ff 100%) !important;
+  border-color: #59aaf9 !important;
+  color: #163567 !important;
+}
+
+.app.theme-mimimitr #btn-export-gif,
+body.theme-mimimitr #btn-export-gif,
+.app.theme-mimimitr #btn-export-video,
+body.theme-mimimitr #btn-export-video {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 1.65rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  padding-left: 0.24rem !important;
+  padding-right: 0.24rem !important;
+}
 .app.theme-mimimitr .autosave-mini-status,
 body.theme-mimimitr .autosave-mini-status {
   color: #5a2f78 !important;
@@ -2299,6 +2457,18 @@ body.theme-terra .audio-track-mute-btn {
 body.theme-terra .audio-track-mute-btn:hover {
   background: linear-gradient(180deg, #54a0ff 0%, #2e86de 100%) !important;
   border-color: #2e86de !important;
+}
+.app.theme-terra .audio-track-preview-btn,
+body.theme-terra .audio-track-preview-btn {
+  background: linear-gradient(180deg, #252042 0%, #1a1830 100%) !important;
+  border-color: rgba(168, 85, 247, 0.5) !important;
+  color: #c4b5fd !important;
+}
+.app.theme-terra .audio-track-preview-btn:hover:not(:disabled),
+body.theme-terra .audio-track-preview-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #54a0ff 0%, #2e86de 100%) !important;
+  border-color: #2e86de !important;
+  color: #fff !important;
 }
 .app.theme-terra .hint-details summary,
 body.theme-terra .hint-details summary {
@@ -2391,6 +2561,12 @@ body.theme-terra .audio-clip-block {
   background: linear-gradient(180deg, #a855f7 0%, #7c3aed 100%);
   box-shadow: 0 0 8px rgba(168, 85, 247, 0.4);
 }
+
+/* terra: блок «Звук» — неоново-оранжевый акцент */
+.app.theme-terra .timeline-sound-details,
+body.theme-terra .timeline-sound-details {
+  --sound-card-accent: color-mix(in srgb, #ff9500 52%, #ff5c00 48%);
+}
 /* Инструменты: Кисть / Ластик / Пипетка — космические цвета */
 .app.theme-terra .tool-btn,
 body.theme-terra .tool-btn {
@@ -2404,6 +2580,43 @@ body.theme-terra .tool-btn.active {
   border-color: #6d28d9 !important;
   color: #fff !important;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45), 0 0 14px rgba(168, 85, 247, 0.5), inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+/* terra: «Все области» — голубо-зелёное свечение (интенсивность и толщина ≈ в 2 раза ниже базовой) */
+@keyframes terra-pick-scan-attention {
+  0%,
+  100% {
+    outline: 2px solid rgba(45, 212, 191, 0.45);
+    outline-offset: 2px;
+    box-shadow:
+      0 0 0 2px rgba(34, 211, 238, 0.38),
+      0 0 16px rgba(34, 211, 238, 0.28),
+      0 0 36px rgba(45, 212, 191, 0.21),
+      0 0 60px rgba(52, 211, 153, 0.14),
+      inset 0 2px 5px rgba(0, 0, 0, 0.22) !important;
+  }
+  50% {
+    outline: 2px solid rgba(165, 243, 252, 0.5);
+    outline-offset: 2px;
+    box-shadow:
+      0 0 0 3px rgba(103, 232, 249, 0.44),
+      0 0 24px rgba(45, 212, 191, 0.34),
+      0 0 50px rgba(34, 211, 238, 0.25),
+      0 0 80px rgba(16, 185, 129, 0.18),
+      inset 0 2px 5px rgba(0, 0, 0, 0.18) !important;
+  }
+}
+.app.theme-terra .panel-left .tool-buttons > .tool-wrap-pick-scan-slot.pick-scan-attention-wrap,
+body.theme-terra .panel-left .tool-buttons > .tool-wrap-pick-scan-slot.pick-scan-attention-wrap {
+  z-index: 30 !important;
+  position: relative !important;
+}
+.app.theme-terra .panel-left .tool-buttons #btn-pick-scan-all.tool-btn-tile.pick-scan-attention,
+body.theme-terra .panel-left .tool-buttons #btn-pick-scan-all.tool-btn-tile.pick-scan-attention {
+  animation: terra-pick-scan-attention 2.3s ease-in-out infinite !important;
+  border-color: rgba(34, 211, 238, 0.46) !important;
+  background: linear-gradient(180deg, #1e3a4a 0%, #1a3040 100%) !important;
+  color: #ecfeff !important;
+  filter: drop-shadow(0 0 9px rgba(34, 211, 238, 0.33)) drop-shadow(0 0 22px rgba(45, 212, 191, 0.24)) !important;
 }
 .app.theme-mimimitr .tool-btn,
 body.theme-mimimitr .tool-btn {
@@ -2429,9 +2642,21 @@ body.theme-mimimitr .tool-btn.active {
 /* mimimitr / terra: дополнительные анимации и интерактив */
 .app.theme-mimimitr .frame-thumb:hover,
 body.theme-mimimitr .frame-thumb:hover,
+.app.theme-mimimitr .frame-thumb.frame-thumb--sync-hover,
+body.theme-mimimitr .frame-thumb.frame-thumb--sync-hover,
 .app.theme-terra .frame-thumb:hover,
-body.theme-terra .frame-thumb:hover {
+body.theme-terra .frame-thumb:hover,
+.app.theme-terra .frame-thumb.frame-thumb--sync-hover,
+body.theme-terra .frame-thumb.frame-thumb--sync-hover {
   animation: child-thumb-bounce 0.4s ease;
+  border-color: color-mix(in srgb, #fda4af 40%, #22d3ee 60%) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.65),
+    0 0 16px rgba(34, 211, 238, 0.88),
+    0 0 28px rgba(244, 114, 182, 0.5),
+    0 0 36px rgba(167, 139, 250, 0.4),
+    0 0 8px rgba(34, 211, 238, 0.3) inset,
+    0 3px 14px rgba(0, 0, 0, 0.28) !important;
 }
 @keyframes child-thumb-bounce {
   0%, 100% { transform: scale(1.03); }
@@ -2882,6 +3107,8 @@ body.theme-mimimitr .panel-right h3,
 body.theme-mimimitr .panel .control-group > span,
 .app.theme-mimimitr .panel .sound-mic-caption,
 body.theme-mimimitr .panel .sound-mic-caption,
+.app.theme-mimimitr .timeline-sound-details .sound-mic-caption,
+body.theme-mimimitr .timeline-sound-details .sound-mic-caption,
 .app.theme-mimimitr .panel .layer-item > span,
 body.theme-mimimitr .panel .layer-item > span,
 .app.theme-mimimitr .timeline-row h2,
@@ -2935,18 +3162,6 @@ body.theme-mimimitr .audio-timeline-row .audio-ruler-num {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
-.app.theme-mimimitr .audio-timeline-row .audio-track-mute-btn,
-body.theme-mimimitr .audio-timeline-row .audio-track-mute-btn {
-  color: #4a2d68 !important;
-  font-weight: 800 !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.app.theme-mimimitr .audio-timeline-row .audio-track-mute-btn:hover:not(:disabled),
-body.theme-mimimitr .audio-timeline-row .audio-track-mute-btn:hover:not(:disabled) {
-  color: #fff !important;
-}
-
 .app.theme-mimimitr .panel-left .tool-buttons,
 body.theme-mimimitr .panel-left .tool-buttons,
 .app.theme-mimimitr .panel-left .control-group,
@@ -2961,6 +3176,8 @@ body.theme-mimimitr .panel-right .correction-panel,
 body.theme-mimimitr .panel-right .control-group,
 .app.theme-mimimitr .panel-right .sound-controls,
 body.theme-mimimitr .panel-right .sound-controls,
+.app.theme-mimimitr .timeline-sound-details .sound-controls,
+body.theme-mimimitr .timeline-sound-details .sound-controls,
 .app.theme-mimimitr .panel-right .export-controls,
 body.theme-mimimitr .panel-right .export-controls,
 .app.theme-mimimitr .timeline-row .timeline,
@@ -2979,30 +3196,6 @@ body.theme-mimimitr .audio-track-actions {
     inset 0 0 0 1px rgba(255, 255, 255, 0.55),
     inset 0 10px 18px rgba(255, 255, 255, 0.22),
     0 4px 12px rgba(102, 68, 150, 0.09) !important;
-}
-
-/* Кнопки аудио — после стеклянного блока, чтобы цвет текста и фон кнопок не терялись */
-.app.theme-mimimitr .audio-timeline-row .audio-track-actions button,
-body.theme-mimimitr .audio-timeline-row .audio-track-actions button,
-.app.theme-mimimitr .audio-timeline-row #btn-add-audio-track,
-body.theme-mimimitr .audio-timeline-row #btn-add-audio-track {
-  background: linear-gradient(180deg, rgba(255, 252, 248, 0.96), rgba(238, 226, 255, 0.92)) !important;
-  -webkit-background-clip: border-box !important;
-  background-clip: border-box !important;
-  color: #2c1840 !important;
-  font-family: var(--mimi-label-family) !important;
-  font-weight: 700 !important;
-  font-size: 0.72rem !important;
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.app.theme-mimimitr .audio-timeline-row .audio-track-actions button:hover:not(:disabled),
-body.theme-mimimitr .audio-timeline-row .audio-track-actions button:hover:not(:disabled),
-.app.theme-mimimitr .audio-timeline-row #btn-add-audio-track:hover:not(:disabled),
-body.theme-mimimitr .audio-timeline-row #btn-add-audio-track:hover:not(:disabled) {
-  color: #fff !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 /* mimimitr: градиентный фон плашек "Подсказка" (Ярко/Мягко) */
@@ -3040,7 +3233,9 @@ body.theme-mimimitr:not(.mimimitr-labels-soft) .timeline-row .hint-details summa
 }
 /* Правая панель: сдвиг плашек "Подсказка" чуть правее от левого края */
 .app.theme-mimimitr .panel-right .hint-details summary,
-body.theme-mimimitr .panel-right .hint-details summary {
+body.theme-mimimitr .panel-right .hint-details summary,
+.app.theme-mimimitr .timeline-sound-body .hint-details summary,
+body.theme-mimimitr .timeline-sound-body .hint-details summary {
   margin-left: 0.42rem !important;
 }
 .app.theme-mimimitr .hint-details[open] summary,
@@ -3189,13 +3384,17 @@ body.theme-mimimitr .panel .correction-panel {
   box-sizing: border-box !important;
 }
 .app.theme-mimimitr .panel .hint-details .hint-body,
-body.theme-mimimitr .panel .hint-details .hint-body {
+body.theme-mimimitr .panel .hint-details .hint-body,
+.app.theme-mimimitr .timeline-sound-details .hint-details .hint-body,
+body.theme-mimimitr .timeline-sound-details .hint-details .hint-body {
   padding-left: 0.85rem !important;
   padding-right: 0.75rem !important;
   margin-left: 0.62rem !important;
 }
 .app.theme-mimimitr .panel .sound-controls,
 body.theme-mimimitr .panel .sound-controls,
+.app.theme-mimimitr .timeline-sound-details .sound-controls,
+body.theme-mimimitr .timeline-sound-details .sound-controls,
 .app.theme-mimimitr .panel .export-controls,
 body.theme-mimimitr .panel .export-controls {
   display: flex !important;
@@ -3207,6 +3406,8 @@ body.theme-mimimitr .panel .export-controls {
 }
 .app.theme-mimimitr .panel .sound-controls > button,
 body.theme-mimimitr .panel .sound-controls > button,
+.app.theme-mimimitr .timeline-sound-details .sound-controls > button,
+body.theme-mimimitr .timeline-sound-details .sound-controls > button,
 .app.theme-mimimitr .panel .export-controls > button,
 body.theme-mimimitr .panel .export-controls > button {
   margin-bottom: 0 !important;
@@ -3222,8 +3423,12 @@ body.theme-mimimitr .panel .layer-actions {
 
 /* mimimitr: кнопки панелей — крупный читаемый шрифт (по ширине кнопки места достаточно) */
 /* :not(.pipette-btn) — иначе 4× :not() дают большую специфичность и глушат компактную высоту Пипетка/Допуск */
-.app.theme-mimimitr .panel button:not(.color-swatch):not(.audio-track-mute-btn):not(.canvas-glow-btn):not(.canvas-expand-btn):not(.pipette-btn),
-body.theme-mimimitr .panel button:not(.color-swatch):not(.audio-track-mute-btn):not(.canvas-glow-btn):not(.canvas-expand-btn):not(.pipette-btn) {
+/* :not(.object-transform-step-btn) — иначе степпер X/Y/%/° получает min-height 2.2rem и не влезает в «окошко» */
+/* :not(.object-tool-btn) — компактные металлические CTA блока «Объекты» (иначе глушатся из-за высокой специфичности :not) */
+/* :not(.btn-frame-label-save) — маленькая кнопка «Сохранить» у названия кадра */
+/* :not(.tool-btn) — блок «Инструменты»: свой металл и padding (как аудио), иначе глушится из-за :not() */
+.app.theme-mimimitr .panel button:not(.color-swatch):not(.audio-track-mute-btn):not(.canvas-glow-btn):not(.canvas-expand-btn):not(.pipette-btn):not(.object-transform-step-btn):not(.object-tool-btn):not(.btn-frame-label-save):not(.tool-btn),
+body.theme-mimimitr .panel button:not(.color-swatch):not(.audio-track-mute-btn):not(.canvas-glow-btn):not(.canvas-expand-btn):not(.pipette-btn):not(.object-transform-step-btn):not(.object-tool-btn):not(.btn-frame-label-save):not(.tool-btn) {
   padding: 0.38rem 0.55rem !important;
   min-height: 2.2rem !important;
   line-height: 1.2 !important;
@@ -3231,8 +3436,81 @@ body.theme-mimimitr .panel button:not(.color-swatch):not(.audio-track-mute-btn):
   border-radius: 11px !important;
 }
 
-.app.theme-mimimitr .panel .tool-btn,
-body.theme-mimimitr .panel .tool-btn {
+/* Карточка «Звук» внизу: чуть больше зазор между кнопками, чуть меньше поля у стеклянного блока */
+.app.theme-mimimitr .timeline-sound-details .sound-controls,
+body.theme-mimimitr .timeline-sound-details .sound-controls {
+  gap: 0.36rem !important;
+  padding: 0.14rem 0.42rem 0.16rem !important;
+}
+
+/* Меньше поля у внешней «рамки» карточки и внутреннего лотка */
+.app.theme-mimimitr .timeline-sound-details,
+body.theme-mimimitr .timeline-sound-details {
+  margin: 0.12rem 0.18rem 0.22rem 0.34rem !important;
+}
+.app.theme-mimimitr .timeline-sound-details:not([open]),
+body.theme-mimimitr .timeline-sound-details:not([open]) {
+  padding: 0.28rem 0.42rem !important;
+}
+.app.theme-mimimitr .timeline-sound-details[open],
+body.theme-mimimitr .timeline-sound-details[open] {
+  padding: 0.38rem 0.48rem 0.4rem !important;
+}
+.app.theme-mimimitr .timeline-sound-details[open] > .timeline-sound-summary,
+body.theme-mimimitr .timeline-sound-details[open] > .timeline-sound-summary {
+  margin-bottom: 0.34rem !important;
+}
+.app.theme-mimimitr .timeline-sound-body,
+body.theme-mimimitr .timeline-sound-body {
+  padding: 0.36rem 0.48rem 0.4rem !important;
+  gap: 0.38rem !important;
+}
+/* Карточка «Звук»: кнопки — как .toolbar; «Обновить» — круглая иконка (ниже) */
+.app.theme-mimimitr .timeline-sound-details .sound-mic-row button.btn-refresh-mics,
+body.theme-mimimitr .timeline-sound-details .sound-mic-row button.btn-refresh-mics {
+  width: 1.75rem !important;
+  min-width: 1.75rem !important;
+  max-width: 1.75rem !important;
+  height: 1.75rem !important;
+  min-height: 1.75rem !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  font: 0/0 Arial, sans-serif !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0 !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+.app.theme-mimimitr .timeline-sound-details .sound-mic-row button.btn-refresh-mics::before,
+body.theme-mimimitr .timeline-sound-details .sound-mic-row button.btn-refresh-mics::before {
+  content: "\21BB";
+  font-size: 1.08rem !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  color: #c084fc !important;
+  -webkit-text-fill-color: #c084fc !important;
+  -webkit-text-stroke: 0.55px #7c3aed !important;
+  paint-order: stroke fill !important;
+  text-shadow:
+    0 0 10px rgba(167, 139, 250, 0.75),
+    0 0 1px rgba(124, 58, 237, 0.9) !important;
+}
+.app.theme-mimimitr .timeline-sound-details .sound-mic-row button.btn-refresh-mics:hover::before,
+body.theme-mimimitr .timeline-sound-details .sound-mic-row button.btn-refresh-mics:hover::before {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  -webkit-text-stroke: 0.45px rgba(255, 255, 255, 0.65) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+}
+
+.app.theme-mimimitr .panel .tool-btn:not(.tool-btn-tile),
+body.theme-mimimitr .panel .tool-btn:not(.tool-btn-tile) {
   padding: 0.32rem 0.45rem !important;
   min-height: 2.15rem !important;
 }
@@ -3497,14 +3775,45 @@ body.theme-mimimitr .panel .sound-mic-select {
   border-radius: 11px !important;
 }
 
+.app.theme-mimimitr .timeline-sound-details .sound-mic-select,
+body.theme-mimimitr .timeline-sound-details .sound-mic-select {
+  min-height: 1.58rem !important;
+  padding: 0.22rem 0.34rem !important;
+  font-size: 0.78rem !important;
+  border-radius: 8px !important;
+}
+
 /* mimimitr: блок инструментов слева — фиксированная аккуратная сетка */
 .app.theme-mimimitr .panel-left .tool-buttons,
 body.theme-mimimitr .panel-left .tool-buttons {
+  --mimi-tools-density: 1; /* compact (default) */
+  --mimi-tool-min-h: calc(1.76rem * var(--mimi-tools-density));
+  --mimi-tool-pad-y: calc(0.16rem * var(--mimi-tools-density));
+  --mimi-tool-pad-x: calc(0.3rem * var(--mimi-tools-density));
+  --mimi-tool-font: calc(0.84rem * var(--mimi-tools-density));
+  --mimi-tool-icon: calc(0.9rem * var(--mimi-tools-density));
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.22rem !important;
   margin-bottom: 0.22rem !important;
   align-items: start;
+}
+
+/* Переключение плотности одной переменной: добавь body.mimi-tools-ultra-compact */
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons {
+  --mimi-tools-density: 0.72;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact #tool-fill,
+.app.theme-mimimitr.mimi-tools-ultra-compact #tool-fill,
+body.theme-mimimitr.mimi-tools-ultra-compact #tool-text-main,
+.app.theme-mimimitr.mimi-tools-ultra-compact #tool-text-main {
+  /* Тот же закатный градиент, что и в обычной плотности */
+  background:
+    radial-gradient(120% 100% at 12% 8%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.12) 34%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(130deg, #ffe08a 0%, #ffb36f 28%, #ff86d0 56%, #b68cff 78%, #86ceff 100%) !important;
+  border-color: #e77cc7 !important;
 }
 .app.theme-mimimitr .panel-left .tool-buttons .tool-wrap,
 body.theme-mimimitr .panel-left .tool-buttons .tool-wrap {
@@ -3514,106 +3823,499 @@ body.theme-mimimitr .panel-left .tool-buttons .tool-wrap {
   align-items: stretch !important;
 }
 .app.theme-mimimitr .panel-left .tool-buttons .tool-wrap-remove-bg,
-body.theme-mimimitr .panel-left .tool-buttons .tool-wrap-remove-bg,
-.app.theme-mimimitr .panel-left .tool-buttons .tool-wrap-pick-pair,
-body.theme-mimimitr .panel-left .tool-buttons .tool-wrap-pick-pair {
+body.theme-mimimitr .panel-left .tool-buttons .tool-wrap-remove-bg {
   grid-column: span 3;
   max-width: none !important;
 }
-.app.theme-mimimitr .panel-left .tool-buttons .tool-wrap-pick-pair,
-body.theme-mimimitr .panel-left .tool-buttons .tool-wrap-pick-pair {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.22rem !important;
-}
 
-/* mimimitr: инструментальные кнопки без "дрожания" */
-.app.theme-mimimitr .panel-left .tool-buttons .tool-btn,
-body.theme-mimimitr .panel-left .tool-buttons .tool-btn {
-  width: 100% !important;
-  min-width: 0 !important;
-  min-height: 2.05rem !important;
-  padding: 0.28rem 0.38rem !important;
-  border-radius: 10px !important;
-  font-size: 0.95rem !important;
-  justify-content: center;
-  transform: none !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
-}
-.app.theme-mimimitr .panel-left .tool-buttons .tool-btn:hover:not(:disabled),
-body.theme-mimimitr .panel-left .tool-buttons .tool-btn:hover:not(:disabled),
-.app.theme-mimimitr .panel-left .tool-buttons .tool-btn:active:not(:disabled),
-body.theme-mimimitr .panel-left .tool-buttons .tool-btn:active:not(:disabled),
-.app.theme-mimimitr .panel-left .tool-buttons .tool-btn.active,
-body.theme-mimimitr .panel-left .tool-buttons .tool-btn.active {
-  transform: none !important;
-}
-
-/* mimimitr: компактный icon-only режим для основных инструментов (без эмодзи) */
-.app.theme-mimimitr #tool-brush-main #tool-brush-label,
-body.theme-mimimitr #tool-brush-main #tool-brush-label {
-  font-size: 0 !important;
-}
-.app.theme-mimimitr #tool-brush-main #tool-brush-label::before,
-body.theme-mimimitr #tool-brush-main #tool-brush-label::before {
-  content: "\270E"; /* pencil */
-  font-size: 0.92rem;
-  line-height: 1;
-}
-.app.theme-mimimitr #tool-brush-main .tool-dropdown-arrow,
-body.theme-mimimitr #tool-brush-main .tool-dropdown-arrow {
-  font-size: 0.58rem !important;
-  margin-left: 0.12rem !important;
-}
-
-.app.theme-mimimitr #tool-cut,
-body.theme-mimimitr #tool-cut,
-.app.theme-mimimitr #tool-eraser,
-body.theme-mimimitr #tool-eraser,
-.app.theme-mimimitr #tool-pipette,
-body.theme-mimimitr #tool-pipette {
-  font-size: 0 !important;
-}
-.app.theme-mimimitr #tool-fill,
-body.theme-mimimitr #tool-fill {
-  font-size: 0.92rem !important;
-  color: #2f1b4d !important;
-  letter-spacing: 0.01em;
-  border: 2px solid var(--mimi-btn-ring-orange) !important;
+/* mimimitr Compact: круглая панель — выбранный инструмент в центре, остальные по орбите (класс + --mimi-orbit-deg из app.js) */
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons {
+  display: block !important;
+  position: relative !important;
+  width: min(100%, 17.25rem) !important;
+  max-width: 17.25rem !important;
+  aspect-ratio: 1 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  margin-bottom: 0.45rem !important;
+  padding: 0.35rem !important;
+  box-sizing: border-box !important;
+  border-radius: 50% !important;
+  overflow: visible !important;
+  align-items: unset !important;
+  grid-template-columns: unset !important;
+  gap: 0 !important;
+  --mimi-radial-orbit-tile: 2.65rem;
+  --mimi-radial-center-tile: calc(var(--mimi-radial-orbit-tile) * 2);
+  --mimi-orbit-r: min(6rem, 40vw);
   background:
-    radial-gradient(130% 115% at 12% 8%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 42%),
-    linear-gradient(145deg, rgba(255, 248, 255, 0.9) 0%, rgba(236, 219, 255, 0.86) 28%, rgba(208, 183, 255, 0.8) 56%, rgba(227, 198, 255, 0.84) 76%, rgba(245, 230, 255, 0.9) 100%) !important;
-  border-color: var(--mimi-btn-ring-orange) !important;
-  -webkit-backdrop-filter: blur(9px) saturate(1.1) !important;
-  backdrop-filter: blur(9px) saturate(1.1) !important;
+    radial-gradient(92% 92% at 40% 36%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.1) 48%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(168deg, rgba(255, 252, 255, 0.98), rgba(238, 228, 255, 0.9), rgba(222, 244, 255, 0.92)) !important;
   box-shadow:
-    0 0 0 2px var(--mimi-btn-ring-lilac),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.52),
-    inset 0 -10px 18px rgba(164, 124, 225, 0.17),
-    0 4px 12px rgba(122, 86, 176, 0.26) !important;
+    inset 0 0 0 2px rgba(255, 255, 255, 0.72),
+    inset 0 -6px 14px rgba(162, 120, 220, 0.12),
+    0 0 0 1px rgba(162, 108, 255, 0.32),
+    0 10px 26px rgba(100, 75, 160, 0.16) !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons > .tool-wrap,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons > .tool-wrap {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  grid-column: unset !important;
+  margin: 0 !important;
+  transform: translate(-50%, -50%) rotate(var(--mimi-orbit-deg, 0deg)) translateY(calc(-1 * var(--mimi-orbit-r)))
+    rotate(calc(-1 * var(--mimi-orbit-deg, 0deg))) !important;
+  transform-origin: center center !important;
+  z-index: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 0.18rem !important;
+}
+/* Иначе display:flex выше перебивает глобальный .hidden — слот «Все области» остаётся на экране поверх «Прозрачность» */
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons > .tool-wrap.hidden,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons > .tool-wrap.hidden {
+  display: none !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons > .tool-wrap.mimi-radial-center,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons > .tool-wrap.mimi-radial-center {
+  z-index: 6 !important;
+  transform: translate(-50%, -50%) !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons > .tool-wrap.mimi-radial-center,
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons > .tool-wrap.mimi-radial-orbit,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons > .tool-wrap.mimi-radial-center,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons > .tool-wrap.mimi-radial-orbit {
+  pointer-events: auto !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center .tool-btn.tool-btn-tile,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center .tool-btn.tool-btn-tile {
+  width: var(--mimi-radial-center-tile) !important;
+  min-width: 0 !important;
+  max-width: var(--mimi-radial-center-tile) !important;
+  min-height: var(--mimi-radial-center-tile) !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-orbit .tool-btn.tool-btn-tile,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-orbit .tool-btn.tool-btn-tile {
+  width: var(--mimi-radial-orbit-tile) !important;
+  min-width: 0 !important;
+  max-width: var(--mimi-radial-orbit-tile) !important;
+  min-height: var(--mimi-radial-orbit-tile) !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center .tool-btn.tool-btn-tile .tool-tile-svg,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center .tool-btn.tool-btn-tile .tool-tile-svg {
+  width: calc(1.32rem * 2) !important;
+  height: calc(1.32rem * 2) !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-orbit .tool-btn.tool-btn-tile .tool-tile-svg,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-orbit .tool-btn.tool-btn-tile .tool-tile-svg {
+  width: 1.32rem !important;
+  height: 1.32rem !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center .tool-btn.tool-btn-tile .tool-shape-glyph,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center .tool-btn.tool-btn-tile .tool-shape-glyph {
+  font-size: calc(1.28rem * 2) !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-orbit .tool-btn.tool-btn-tile .tool-shape-glyph,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-orbit .tool-btn.tool-btn-tile .tool-shape-glyph {
+  font-size: 1.28rem !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center .tool-btn.tool-btn-tile.active,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center .tool-btn.tool-btn-tile.active {
+  filter: none !important;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.9),
+    0 0 20px rgba(255, 175, 110, 0.5),
+    0 4px 14px rgba(90, 55, 140, 0.22) !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center #tool-fill.tool-btn.active,
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center #tool-remove-bg.tool-btn.active,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center #tool-fill.tool-btn.active,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center #tool-remove-bg.tool-btn.active {
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.92),
+    0 0 22px rgba(255, 160, 200, 0.42),
+    0 4px 14px rgba(112, 78, 166, 0.2) !important;
+}
+/* Иначе левая колонка не скроллится: контент + орбита кнопок обрезаются editor-wrap (overflow:hidden) */
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left {
+  min-height: 0 !important;
+  overflow-x: visible !important;
+  overflow-y: auto !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-wrap-shape.mimi-radial-orbit,
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-wrap.tool-dropdown-wrap.mimi-radial-orbit:not(.tool-wrap-shape),
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-wrap-shape.mimi-radial-orbit,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-wrap.tool-dropdown-wrap.mimi-radial-orbit:not(.tool-wrap-shape) {
+  z-index: 4 !important;
+}
+
+/* mimimitr: «Инструменты» — квадратные цветные плитки с иконками (в духе блока звукозаписи) */
+.app.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile,
+body.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile {
+  width: min(100%, 2.92rem) !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  aspect-ratio: 1 !important;
+  padding: 0.22rem !important;
+  border-radius: 11px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: none !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  transform: none !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease,
+    filter 0.15s ease !important;
+  text-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: #2c1a3e !important;
+  box-sizing: border-box !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile .tool-tile-svg,
+body.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile .tool-tile-svg {
+  width: calc(1.32rem * var(--mimi-tools-density, 1)) !important;
+  height: calc(1.32rem * var(--mimi-tools-density, 1)) !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile .tool-shape-glyph,
+body.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile .tool-shape-glyph {
+  font-size: calc(1.28rem * var(--mimi-tools-density, 1)) !important;
+  line-height: 1 !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons #tool-shape-main.tool-btn-tile,
+body.theme-mimimitr .panel-left .tool-buttons #tool-shape-main.tool-btn-tile {
+  background:
+    radial-gradient(130% 120% at 18% 12%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(145deg, #f2e6ff 0%, #cbb4ff 52%, #9c87ff 100%) !important;
+  border: 2px solid #9a7dff !important;
+  box-shadow:
+    0 0 0 1px rgba(154, 125, 255, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 3px 10px rgba(120, 90, 200, 0.22) !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons #tool-brush-main.tool-btn-tile,
+body.theme-mimimitr .panel-left .tool-buttons #tool-brush-main.tool-btn-tile {
+  background:
+    radial-gradient(130% 120% at 18% 12%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(140deg, #d7fff3 0%, #8ffaf2 45%, #67d7ff 100%) !important;
+  border: 2px solid #35d6c7 !important;
+  box-shadow:
+    0 0 0 1px rgba(53, 214, 199, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 3px 11px rgba(80, 200, 220, 0.24) !important;
+}
+/* Заливка: тот же закатный градиент, что и у глобального #tool-fill — общий .tool-btn-tile в этой панели иначе «съедал» фон */
+.app.theme-mimimitr .panel-left .tool-buttons #tool-fill.tool-btn-tile,
+body.theme-mimimitr .panel-left .tool-buttons #tool-fill.tool-btn-tile {
+  color: #3b1249 !important;
+  background:
+    radial-gradient(130% 120% at 18% 12%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(130deg, #ffe08a 0%, #ffb36f 28%, #ff86d0 56%, #b68cff 78%, #86ceff 100%) !important;
+  border: 2px solid #e77cc7 !important;
+  box-shadow:
+    0 0 0 1px rgba(232, 114, 196, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 3px 11px rgba(112, 78, 166, 0.24) !important;
+  -webkit-backdrop-filter: blur(7px) saturate(1.08) !important;
+  backdrop-filter: blur(7px) saturate(1.08) !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons #tool-cut-main.tool-btn-tile,
+body.theme-mimimitr .panel-left .tool-buttons #tool-cut-main.tool-btn-tile {
+  background:
+    radial-gradient(130% 120% at 18% 12%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(142deg, #ffe8f8 0%, #ffb6e8 50%, #ff8ad6 100%) !important;
+  border: 2px solid #ff7aca !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 122, 202, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 3px 10px rgba(230, 120, 190, 0.22) !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons #tool-eraser.tool-btn-tile,
+body.theme-mimimitr .panel-left .tool-buttons #tool-eraser.tool-btn-tile {
+  background:
+    radial-gradient(130% 120% at 18% 12%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(145deg, #fff6d8 0%, #ffd88e 48%, #ffb15b 100%) !important;
+  border: 2px solid #ffb85f !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 184, 95, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 3px 10px rgba(255, 170, 100, 0.22) !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons #tool-pipette.tool-btn-tile,
+body.theme-mimimitr .panel-left .tool-buttons #tool-pipette.tool-btn-tile {
+  background:
+    radial-gradient(130% 120% at 18% 12%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(142deg, #dff2ff 0%, #9ed0ff 48%, #6da9ff 100%) !important;
+  border: 2px solid #67a1ff !important;
+  box-shadow:
+    0 0 0 1px rgba(103, 161, 255, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 3px 10px rgba(100, 160, 240, 0.22) !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons #tool-pick.tool-btn-tile,
+body.theme-mimimitr .panel-left .tool-buttons #tool-pick.tool-btn-tile {
+  background:
+    radial-gradient(130% 120% at 18% 12%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(145deg, #e0fff3 0%, #9cf0c7 48%, #5dd6a0 100%) !important;
+  border: 2px solid #58ce9a !important;
+  box-shadow:
+    0 0 0 1px rgba(88, 206, 154, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 3px 10px rgba(80, 200, 150, 0.22) !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons #btn-pick-scan-all.tool-btn-tile,
+body.theme-mimimitr .panel-left .tool-buttons #btn-pick-scan-all.tool-btn-tile {
+  background:
+    radial-gradient(130% 120% at 18% 12%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(145deg, #e8f4ff 0%, #a8d7ff 45%, #6eb8ff 100%) !important;
+  border: 2px solid #5aa8f0 !important;
+  box-shadow:
+    0 0 0 1px rgba(90, 168, 240, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 3px 10px rgba(90, 150, 220, 0.22) !important;
+}
+@keyframes mimi-pick-scan-attention {
+  0%,
+  100% {
+    outline: 3px solid rgba(251, 191, 36, 0.95);
+    outline-offset: 3px;
+    box-shadow:
+      0 0 0 6px rgba(251, 191, 36, 1),
+      0 0 36px rgba(251, 191, 36, 0.9),
+      0 0 80px rgba(120, 190, 255, 0.78),
+      0 0 128px rgba(120, 190, 255, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 4px 24px rgba(90, 150, 220, 0.5) !important;
+  }
+  50% {
+    outline: 4px solid rgba(255, 248, 220, 1);
+    outline-offset: 5px;
+    box-shadow:
+      0 0 0 8px rgba(255, 236, 180, 1),
+      0 0 52px rgba(251, 191, 36, 0.98),
+      0 0 108px rgba(251, 191, 36, 0.78),
+      0 0 168px rgba(90, 168, 240, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      0 6px 32px rgba(90, 168, 240, 0.58) !important;
+  }
+}
+.app.theme-mimimitr .panel-left .tool-buttons > .tool-wrap-pick-scan-slot.pick-scan-attention-wrap,
+body.theme-mimimitr .panel-left .tool-buttons > .tool-wrap-pick-scan-slot.pick-scan-attention-wrap {
+  z-index: 30 !important;
+  position: relative !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons #btn-pick-scan-all.tool-btn-tile.pick-scan-attention,
+body.theme-mimimitr .panel-left .tool-buttons #btn-pick-scan-all.tool-btn-tile.pick-scan-attention {
+  animation: mimi-pick-scan-attention 2.3s ease-in-out infinite !important;
+  border-color: rgba(255, 220, 120, 1) !important;
+  filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.85)) drop-shadow(0 0 48px rgba(96, 190, 255, 0.55)) !important;
+}
+
+/* Ultra (плотность Ultra): усиленный неон у плиток — только в этом режиме */
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-brush-main.tool-btn-tile,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-brush-main.tool-btn-tile {
+  box-shadow: 0 0 0 1px rgba(53, 214, 199, 0.65), 0 0 14px rgba(83, 239, 223, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.82) !important;
+}
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-shape-main.tool-btn-tile,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-shape-main.tool-btn-tile {
+  box-shadow: 0 0 0 1px rgba(154, 125, 255, 0.65), 0 0 14px rgba(167, 132, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+}
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-cut-main.tool-btn-tile,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-cut-main.tool-btn-tile {
+  box-shadow: 0 0 0 1px rgba(255, 122, 202, 0.6), 0 0 12px rgba(255, 138, 214, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+}
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-eraser.tool-btn-tile,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-eraser.tool-btn-tile {
+  box-shadow: 0 0 0 1px rgba(255, 184, 95, 0.62), 0 0 12px rgba(255, 177, 91, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+}
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-pipette.tool-btn-tile,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-pipette.tool-btn-tile {
+  box-shadow: 0 0 0 1px rgba(103, 161, 255, 0.62), 0 0 12px rgba(109, 169, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+}
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-pick.tool-btn-tile,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-pick.tool-btn-tile {
+  box-shadow: 0 0 0 1px rgba(88, 206, 154, 0.62), 0 0 12px rgba(93, 214, 160, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+}
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #btn-pick-scan-all.tool-btn-tile,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #btn-pick-scan-all.tool-btn-tile {
+  box-shadow: 0 0 0 1px rgba(90, 168, 240, 0.62), 0 0 12px rgba(120, 190, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+}
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #btn-pick-scan-all.tool-btn-tile.pick-scan-attention,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #btn-pick-scan-all.tool-btn-tile.pick-scan-attention {
+  animation: mimi-pick-scan-attention 2.3s ease-in-out infinite !important;
+  border-color: rgba(255, 220, 120, 1) !important;
+  filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.85)) drop-shadow(0 0 48px rgba(96, 190, 255, 0.55)) !important;
+}
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-fill.tool-btn-tile,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-left .tool-buttons #tool-fill.tool-btn-tile {
+  box-shadow:
+    0 0 0 2px rgba(232, 114, 196, 0.55),
+    0 0 16px rgba(255, 140, 210, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -8px 15px rgba(146, 122, 227, 0.18) !important;
+}
+
+.app.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile:hover:not(:disabled),
+body.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile:hover:not(:disabled),
+.app.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile:active:not(:disabled),
+body.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile:active:not(:disabled),
+.app.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile.active,
+body.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile.active {
+  transform: none !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile:hover:not(:disabled),
+body.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile:hover:not(:disabled) {
+  filter: brightness(1.07) saturate(1.05) !important;
+}
+/* Оранжевый «включён» — только вне круглой Compact-панели (там акцент = центр орбиты) */
+body.theme-mimimitr:not(.mimi-tools-compact-radial) .panel-left .tool-buttons .tool-btn.tool-btn-tile.active:not(#tool-fill):not(#tool-remove-bg),
+.app.theme-mimimitr:not(.mimi-tools-compact-radial) .panel-left .tool-buttons .tool-btn.tool-btn-tile.active:not(#tool-fill):not(#tool-remove-bg) {
+  background: linear-gradient(180deg, #e88768 0%, #cf6548 100%) !important;
+  border-color: rgba(255, 210, 170, 0.95) !important;
+  color: #fff !important;
+  filter: none !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.5),
+    0 0 0 4px rgba(162, 108, 255, 0.38),
+    inset 0 2px 5px rgba(255, 255, 255, 0.3),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.15),
+    0 2px 10px rgba(255, 120, 70, 0.26) !important;
+}
+.app.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile .tool-tile-chevron,
+body.theme-mimimitr .panel-left .tool-buttons .tool-btn.tool-btn-tile .tool-tile-chevron {
+  font-size: calc(0.52rem * var(--mimi-tools-density, 1)) !important;
+  opacity: 0.9 !important;
+  color: rgba(44, 26, 62, 0.88) !important;
+}
+body.theme-mimimitr:not(.mimi-tools-compact-radial) .panel-left .tool-buttons .tool-btn.tool-btn-tile.active:not(#tool-fill):not(#tool-remove-bg) .tool-tile-chevron,
+.app.theme-mimimitr:not(.mimi-tools-compact-radial) .panel-left .tool-buttons .tool-btn.tool-btn-tile.active:not(#tool-fill):not(#tool-remove-bg) .tool-tile-chevron {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+/* Заливка — прежний закатный градиент (включая hover и выбранное состояние) */
+.app.theme-mimimitr #tool-fill,
+body.theme-mimimitr #tool-fill,
+.app.theme-mimimitr #tool-fill:hover:not(:disabled),
+body.theme-mimimitr #tool-fill:hover:not(:disabled),
+.app.theme-mimimitr #tool-fill.tool-btn.active,
+body.theme-mimimitr #tool-fill.tool-btn.active {
+  color: #3b1249 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  border: 2px solid #e77cc7 !important;
+  background:
+    radial-gradient(120% 100% at 12% 8%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.12) 34%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(130deg, #ffe08a 0%, #ffb36f 28%, #ff86d0 56%, #b68cff 78%, #86ceff 100%) !important;
+  -webkit-backdrop-filter: blur(7px) saturate(1.08) !important;
+  backdrop-filter: blur(7px) saturate(1.08) !important;
+  box-shadow:
+    0 0 0 2px rgba(232, 114, 196, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -8px 15px rgba(146, 122, 227, 0.18),
+    0 3px 9px rgba(112, 78, 166, 0.22) !important;
+}
+.app.theme-mimimitr #tool-fill:hover:not(:disabled),
+body.theme-mimimitr #tool-fill:hover:not(:disabled),
+.app.theme-mimimitr #tool-fill.tool-btn.active,
+body.theme-mimimitr #tool-fill.tool-btn.active {
+  box-shadow:
+    0 0 0 2px rgba(162, 108, 255, 0.55),
+    0 0 0 3px rgba(255, 200, 230, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -8px 16px rgba(146, 122, 227, 0.2),
+    0 4px 12px rgba(112, 78, 166, 0.28) !important;
 }
 .app.theme-mimimitr #tool-fill::before,
 body.theme-mimimitr #tool-fill::before {
   content: none !important;
 }
+
+/* ULTRA: расширяем стиль на верх/право/низ, не только на левую панель */
+body.theme-mimimitr.mimi-tools-ultra-compact .header .toolbar,
+.app.theme-mimimitr.mimi-tools-ultra-compact .header .toolbar {
+  border-color: rgba(96, 230, 255, 0.86) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.58),
+    0 0 0 2px rgba(106, 180, 255, 0.4),
+    0 10px 24px rgba(74, 157, 245, 0.23) !important;
+  background: linear-gradient(135deg, rgba(232, 252, 255, 0.62), rgba(226, 236, 255, 0.58), rgba(243, 230, 255, 0.56)) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .toolbar button,
+.app.theme-mimimitr.mimi-tools-ultra-compact .toolbar button {
+  border-color: rgba(105, 210, 255, 0.9) !important;
+  box-shadow:
+    0 0 0 2px rgba(126, 193, 255, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.64),
+    0 2px 9px rgba(79, 130, 201, 0.24) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-right,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-right,
+body.theme-mimimitr.mimi-tools-ultra-compact .timeline-row,
+.app.theme-mimimitr.mimi-tools-ultra-compact .timeline-row,
+body.theme-mimimitr.mimi-tools-ultra-compact .audio-timeline-row,
+.app.theme-mimimitr.mimi-tools-ultra-compact .audio-timeline-row {
+  background:
+    radial-gradient(120% 90% at 12% 8%, rgba(215, 249, 255, 0.5) 0%, rgba(215, 249, 255, 0) 44%),
+    linear-gradient(160deg, rgba(244, 251, 255, 0.62), rgba(231, 237, 255, 0.58), rgba(240, 228, 255, 0.56)) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 6px 18px rgba(86, 149, 220, 0.2) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-right .control-group,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-right .control-group,
+body.theme-mimimitr.mimi-tools-ultra-compact .panel-right .correction-panel,
+.app.theme-mimimitr.mimi-tools-ultra-compact .panel-right .correction-panel,
+body.theme-mimimitr.mimi-tools-ultra-compact .timeline-sound-details,
+.app.theme-mimimitr.mimi-tools-ultra-compact .timeline-sound-details {
+  border-color: rgba(111, 212, 255, 0.68) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.58),
+    0 4px 13px rgba(93, 151, 224, 0.18) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .timeline-sound-details {
+  --sound-card-accent: color-mix(in srgb, #61ddff 70%, #b78cff 30%);
+}
 .app.theme-mimimitr #tool-remove-bg,
 body.theme-mimimitr #tool-remove-bg {
   position: relative !important;
   overflow: hidden !important;
+  text-align: center !important;
   /* Как у .panel .sound-mic-select: Nunito, 700, размер и цвет текста */
   font-family: "Nunito", "Segoe UI", sans-serif !important;
   font-size: 0.95rem !important;
   color: #2f2140 !important;
   font-weight: 700 !important;
-  letter-spacing: 0.14em !important;
+  letter-spacing: 0.05em !important;
   line-height: 1.06 !important;
-  /* Вертикальные отступы ~в 2 раза меньше, чем у соседних .tool-btn */
-  padding-top: 0.07rem !important;
-  padding-bottom: 0.07rem !important;
+  padding-top: 0.2rem !important;
+  padding-bottom: 0.2rem !important;
   padding-left: 0.42rem !important;
   padding-right: 0.42rem !important;
-  min-height: 1.66rem !important;
+  min-height: var(--mimi-tool-min-h) !important;
   text-shadow: none !important;
   -webkit-font-smoothing: antialiased !important;
   border: 2px solid var(--mimi-btn-ring-orange) !important;
@@ -3635,6 +4337,7 @@ body.theme-mimimitr #tool-remove-bg {
 body.theme-mimimitr #tool-remove-bg::before {
   content: "" !important;
   position: absolute;
+  z-index: 0;
   left: -18%;
   top: -58%;
   width: 72%;
@@ -3668,28 +4371,32 @@ body.theme-mimimitr #tool-remove-bg:hover:not(:disabled)::before,
 body.theme-mimimitr #tool-remove-bg.active::before {
   opacity: 1;
 }
-.app.theme-mimimitr #tool-cut::before,
-body.theme-mimimitr #tool-cut::before {
-  content: "\2702"; /* scissors */
-  font-size: 0.95rem;
+.app.theme-mimimitr #tool-remove-bg.tool-btn.active,
+body.theme-mimimitr #tool-remove-bg.tool-btn.active {
+  color: #2f2140 !important;
+  background:
+    radial-gradient(145% 125% at 12% 6%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.08) 40%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.34) 37%, rgba(255, 255, 255, 0) 64%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.48), rgba(236, 222, 255, 0.36) 42%, rgba(218, 195, 255, 0.33) 100%) !important;
+  border-color: rgba(255, 200, 140, 0.95) !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.55),
+    0 0 0 4px rgba(162, 108, 255, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.97),
+    inset 0 -10px 16px rgba(169, 130, 228, 0.2),
+    0 4px 12px rgba(91, 63, 136, 0.22) !important;
 }
-.app.theme-mimimitr #tool-eraser::before,
-body.theme-mimimitr #tool-eraser::before {
-  content: "\232B"; /* erase */
-  font-size: 0.9rem;
+.app.theme-mimimitr #tool-remove-bg.tool-btn-tile,
+body.theme-mimimitr #tool-remove-bg.tool-btn-tile {
+  padding: 0.22rem !important;
+  min-height: 0 !important;
+  letter-spacing: 0 !important;
+  line-height: 1 !important;
 }
-.app.theme-mimimitr #tool-pipette::before,
-body.theme-mimimitr #tool-pipette::before {
-  content: "\25C9"; /* target/picker proxy */
-  font-size: 0.95rem;
-}
-.app.theme-mimimitr #tool-pick::before,
-body.theme-mimimitr #tool-pick::before {
-  content: none !important;
-}
-.app.theme-mimimitr #tool-pick,
-body.theme-mimimitr #tool-pick {
-  font-size: 0.92rem !important;
+.app.theme-mimimitr #tool-remove-bg.tool-btn-tile .tool-tile-body,
+body.theme-mimimitr #tool-remove-bg.tool-btn-tile .tool-tile-body {
+  position: relative !important;
+  z-index: 1 !important;
 }
 
 /* Кнопка «Применить поворот»: иконка + подпись, акцент без лишнего scale на hover */
@@ -3739,8 +4446,8 @@ body.theme-mimimitr #btn-apply-rotate:active:not(:disabled) {
 }
 
 /* mimimitr: выбранные кнопки короче по горизонтали (в 1.3 раза) */
-.app.theme-mimimitr #btn-undo,
-body.theme-mimimitr #btn-undo,
+.app.theme-mimimitr .panel-left .undo-redo-row,
+body.theme-mimimitr .panel-left .undo-redo-row,
 .app.theme-mimimitr #btn-add-layer,
 body.theme-mimimitr #btn-add-layer,
 .app.theme-mimimitr #btn-apply-rotate,
@@ -3748,14 +4455,101 @@ body.theme-mimimitr #btn-apply-rotate,
 .app.theme-mimimitr #btn-load-audio,
 body.theme-mimimitr #btn-load-audio,
 .app.theme-mimimitr #btn-record-voice,
-body.theme-mimimitr #btn-record-voice,
-.app.theme-mimimitr #btn-export-video,
-body.theme-mimimitr #btn-export-video,
-.app.theme-mimimitr #btn-export-gif,
-body.theme-mimimitr #btn-export-gif {
+body.theme-mimimitr #btn-record-voice {
   width: 76.923% !important;
   max-width: 76.923% !important;
   min-width: 0 !important;
+}
+
+/* mimimitr: «Отменить / Вернуть» — хрусталь без жёстких рамок: мягкие грани и несколько бликов */
+.app.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn,
+body.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-weight: 800 !important;
+  color: #2c1a3e !important;
+  border-radius: 11px !important;
+  padding: 0.24rem 0.1rem !important;
+  font-size: calc(0.56rem * var(--mimi-tools-density, 1)) !important;
+  line-height: 1.1 !important;
+  transform: none !important;
+  letter-spacing: 0 !important;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.78),
+    0 0 1px rgba(255, 255, 255, 0.85),
+    0 0 12px rgba(186, 230, 253, 0.3),
+    0 0 16px rgba(196, 181, 253, 0.22) !important;
+  border: none !important;
+  box-shadow:
+    inset 0 1px 5px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 14px rgba(76, 29, 149, 0.08),
+    inset 3px 3px 14px rgba(255, 255, 255, 0.14),
+    inset -3px -3px 18px rgba(139, 92, 246, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 0 18px rgba(167, 139, 250, 0.2),
+    0 4px 24px rgba(120, 90, 200, 0.12),
+    0 10px 36px rgba(167, 139, 250, 0.08) !important;
+  background:
+    linear-gradient(118deg, transparent 36%, rgba(255, 255, 255, 0.38) 44%, rgba(196, 230, 255, 0.28) 50%, rgba(244, 200, 255, 0.18) 54%, transparent 62%),
+    linear-gradient(36deg, transparent 44%, rgba(255, 255, 255, 0.14) 56%, transparent 68%),
+    linear-gradient(158deg, transparent 58%, rgba(233, 213, 255, 0.14) 78%, transparent 92%),
+    radial-gradient(125% 110% at 16% 8%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.05) 38%, transparent 58%),
+    linear-gradient(148deg, rgba(186, 230, 253, 0.24) 0%, transparent 36%, rgba(233, 213, 255, 0.28) 100%),
+    linear-gradient(145deg, rgba(237, 233, 254, 0.68) 0%, rgba(196, 181, 253, 0.54) 48%, rgba(167, 139, 250, 0.5) 100%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.24) !important;
+  backdrop-filter: blur(14px) saturate(1.24) !important;
+  transition:
+    box-shadow 0.2s ease,
+    filter 0.2s ease,
+    transform 0.12s ease !important;
+}
+.app.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn::before,
+body.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn::before {
+  background: linear-gradient(
+    188deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(236, 254, 255, 0.35) 38%,
+    rgba(243, 232, 255, 0.14) 58%,
+    rgba(255, 255, 255, 0) 100%
+  ) !important;
+  opacity: 0.68 !important;
+  filter: blur(0.4px) !important;
+}
+.app.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn::after,
+body.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn::after {
+  background: radial-gradient(
+    ellipse 78% 68% at 72% 82%,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(196, 230, 255, 0.16) 32%,
+    rgba(233, 213, 255, 0.1) 48%,
+    transparent 68%
+  ) !important;
+  opacity: 0.78 !important;
+}
+.app.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn:hover:not(:disabled),
+body.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn:hover:not(:disabled) {
+  filter: brightness(1.05) saturate(1.14) !important;
+  box-shadow:
+    inset 0 1px 6px rgba(255, 255, 255, 0.8),
+    inset 0 -2px 14px rgba(76, 29, 149, 0.06),
+    inset 3px 3px 16px rgba(255, 255, 255, 0.18),
+    inset -3px -3px 18px rgba(139, 92, 246, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.38),
+    0 0 26px rgba(186, 230, 253, 0.28),
+    0 6px 30px rgba(167, 139, 250, 0.22),
+    0 12px 40px rgba(120, 90, 200, 0.08) !important;
+}
+.app.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn:active:not(:disabled),
+body.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn:active:not(:disabled) {
+  transform: scale(0.98) !important;
+}
+.app.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn:disabled,
+body.theme-mimimitr .panel-left .undo-redo-row .undo-redo-btn:disabled {
+  opacity: 0.44 !important;
+  cursor: not-allowed !important;
 }
 
 .app.theme-mimimitr #brush-color-swatch,
@@ -3812,10 +4606,10 @@ body.theme-mimimitr #fill-tool-extra:not(.hidden) {
   z-index: 10050 !important;
 }
 
-/* mimimitr: выбранная фигура на кнопке "Фигуры" — снова крупно и чётко */
-.app.theme-mimimitr #tool-shape-main #tool-shape-label,
-body.theme-mimimitr #tool-shape-main #tool-shape-label {
-  font-size: 1.2rem !important;
+/* mimimitr: глиф фигуры на плитке — крупно и читаемо */
+.app.theme-mimimitr #tool-shape-main .tool-shape-glyph,
+body.theme-mimimitr #tool-shape-main .tool-shape-glyph {
+  font-size: calc(1.28rem * var(--mimi-tools-density, 1)) !important;
   line-height: 1 !important;
   font-weight: 800 !important;
   display: inline-block;
@@ -3824,9 +4618,18 @@ body.theme-mimimitr #tool-shape-main #tool-shape-label {
     0 1px 0 rgba(255, 255, 255, 0.72),
     0 0 6px rgba(115, 77, 168, 0.22) !important;
 }
+/* Радиальный Compact: #tool-shape-main перебивает размер глифа выше — выравниваем с орбитой / ×2 в центре */
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-orbit #tool-shape-main .tool-shape-glyph,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-orbit #tool-shape-main .tool-shape-glyph {
+  font-size: 1.28rem !important;
+}
+body.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center #tool-shape-main .tool-shape-glyph,
+.app.theme-mimimitr.mimi-tools-compact-radial .panel-left .tool-buttons .tool-wrap.mimi-radial-center #tool-shape-main .tool-shape-glyph {
+  font-size: calc(1.28rem * 2) !important;
+}
 /*
- * Меню «Фигуры» над кнопкой «Отменить»: z-index на dropdown не помогает,
- * т.к. #btn-undo — сосед ПОСЛЕ .tool-buttons в DOM. Поднимаем весь блок инструментов.
+ * Меню «Фигуры» над строкой «Отменить / Вернуть»: z-index на dropdown не помогает,
+ * т.к. #undo-redo-row — сосед ПОСЛЕ .tool-buttons в DOM. Поднимаем весь блок инструментов.
  */
 .app.theme-mimimitr .panel-left > .tool-buttons,
 body.theme-mimimitr .panel-left > .tool-buttons {
@@ -3945,4 +4748,2922 @@ body.theme-mimimitr .hint-details.tolerance-hint > summary {
   word-break: normal !important;
   line-height: 1.2 !important;
   text-align: left !important;
+}
+
+/* --- FINAL FORCE: “Фон” collapse arrow одинаковая во всех темах --- */
+.background-actions {
+  gap: 0.15rem !important; /* ближе к кнопкам слева */
+}
+
+.background-actions .background-actions-collapse {
+  /* перебиваем любые theme-правила для .panel button */
+  width: 3.2rem !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  margin-left: -0.35rem !important; /* ближе к кнопкам */
+}
+
+/* “стекло” только при hover */
+.background-actions .background-actions-collapse::after {
+  opacity: 0 !important;
+}
+.background-actions .background-actions-collapse:hover::after {
+  opacity: 1 !important;
+}
+
+/* terra: гарантированно без фона/рамки до hover */
+.app.theme-terra .panel .background-actions .background-actions-collapse,
+body.theme-terra .panel .background-actions .background-actions-collapse,
+.app.theme-terra .panel .background-actions .background-actions-collapse:hover,
+body.theme-terra .panel .background-actions .background-actions-collapse:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* terra: на hover — именно стеклянный слой, без неон-кнопки темы */
+.app.theme-terra .panel .background-actions .background-actions-collapse:hover::after,
+body.theme-terra .panel .background-actions .background-actions-collapse:hover::after {
+  opacity: 1 !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04)) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.28) inset,
+    0 8px 18px rgba(12, 20, 44, 0.26) !important;
+}
+
+/* mimimitr: верх стрелки чуть темнее, чтобы не терялась */
+.app.theme-mimimitr .background-actions .background-actions-collapse::before,
+body.theme-mimimitr .background-actions .background-actions-collapse::before {
+  background:
+    conic-gradient(
+      from 35deg,
+      rgba(228, 162, 70, 0.95),
+      rgba(70, 180, 195, 0.96),
+      rgba(86, 96, 210, 0.97),
+      rgba(190, 88, 176, 0.96),
+      rgba(92, 192, 128, 0.95),
+      rgba(228, 162, 70, 0.95)
+    ) !important;
+  filter: contrast(1.12) saturate(1.08) brightness(0.92) !important;
+}
+
+/* mimimitr: кнопки блока "Фон" компактнее (ещё в ~1.3 раза ниже) */
+.app.theme-mimimitr .background-actions-main button,
+body.theme-mimimitr .background-actions-main button {
+  width: calc(100% / 1.2) !important;
+  max-width: calc(100% / 1.2) !important;
+  padding: 0.08rem 0.2rem !important;
+  min-height: 1.28rem !important;
+  height: auto !important;
+  line-height: 0.95 !important;
+  font-size: 0.5rem !important;
+  white-space: normal !important;
+  border-radius: 8px !important;
+}
+
+/* mimimitr: насыщенный блестящий фиолетовый текст в кнопках блока "Фон" */
+.app.theme-mimimitr .background-controls button,
+body.theme-mimimitr .background-controls button {
+  color: #6f1dff !important;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.62),
+    0 0 6px rgba(138, 92, 246, 0.45),
+    0 0 12px rgba(111, 29, 255, 0.26) !important;
+}
+
+/* mimimitr: единый тёмно-фиолетовый текст у кнопок и заголовков блоков (аудио — отдельно, как тулбар) */
+body.theme-mimimitr .toolbar button,
+body.theme-mimimitr .panel button,
+body.theme-mimimitr .panel select,
+body.theme-mimimitr .timeline-sound-details select,
+body.theme-mimimitr .modal-box button,
+.app.theme-mimimitr .toolbar button,
+.app.theme-mimimitr .panel button,
+.app.theme-mimimitr .panel select,
+.app.theme-mimimitr .timeline-sound-details select,
+.app.theme-mimimitr .modal-box button {
+  color: #5a139f !important;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0 5px rgba(139, 92, 246, 0.35) !important;
+}
+
+/* Пункты выпадающих меню (кисть / фигуры): без сиреневого свечения и «пухлых» рамок */
+body.theme-mimimitr .panel .tool-dropdown .tool-dropdown-item,
+.app.theme-mimimitr .panel .tool-dropdown .tool-dropdown-item {
+  color: #291934 !important;
+  -webkit-text-fill-color: #291934 !important;
+  text-shadow: none !important;
+  font-weight: 600 !important;
+  transform: none !important;
+}
+body.theme-mimimitr .panel .tool-dropdown .tool-dropdown-item:hover:not(:disabled),
+.app.theme-mimimitr .panel .tool-dropdown .tool-dropdown-item:hover:not(:disabled) {
+  color: #1a0f22 !important;
+  -webkit-text-fill-color: #1a0f22 !important;
+  background: rgba(124, 58, 237, 0.1) !important;
+  transform: none !important;
+}
+body.theme-mimimitr .panel .tool-dropdown .tool-dropdown-item.active,
+.app.theme-mimimitr .panel .tool-dropdown .tool-dropdown-item.active {
+  color: #3b0f6b !important;
+  -webkit-text-fill-color: #3b0f6b !important;
+  font-weight: 700 !important;
+  background: rgba(124, 58, 237, 0.15) !important;
+}
+/* Контур / заливка — отдельно, чтобы не глушить .active (бирюзовый текст из base) */
+body.theme-mimimitr .panel .tool-dropdown .shape-fill-btn,
+.app.theme-mimimitr .panel .tool-dropdown .shape-fill-btn {
+  text-shadow: none !important;
+  transform: none !important;
+  font-weight: 600 !important;
+  border: 1px solid rgba(100, 65, 140, 0.3) !important;
+  background: rgba(255, 253, 248, 0.95) !important;
+  color: #291934 !important;
+  -webkit-text-fill-color: #291934 !important;
+}
+body.theme-mimimitr .panel .tool-dropdown .shape-fill-btn:hover:not(:disabled),
+.app.theme-mimimitr .panel .tool-dropdown .shape-fill-btn:hover:not(:disabled) {
+  border-color: rgba(124, 58, 237, 0.45) !important;
+}
+body.theme-mimimitr .panel .tool-dropdown .shape-fill-btn.active,
+.app.theme-mimimitr .panel .tool-dropdown .shape-fill-btn.active {
+  color: #22d3ee !important;
+  -webkit-text-fill-color: #22d3ee !important;
+  border: 2px solid #5b21b6 !important;
+  background: linear-gradient(180deg, #5b27c7, #4c1d95) !important;
+  font-weight: 700 !important;
+}
+body.theme-mimimitr .panel .tool-dropdown .shape-kind-variant-btn,
+.app.theme-mimimitr .panel .tool-dropdown .shape-kind-variant-btn {
+  color: #291934 !important;
+  -webkit-text-fill-color: #291934 !important;
+  text-shadow: none !important;
+  border: 1px solid rgba(100, 65, 140, 0.28) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  transform: none !important;
+}
+body.theme-mimimitr .panel .tool-dropdown .shape-kind-variant-btn:hover:not(:disabled),
+.app.theme-mimimitr .panel .tool-dropdown .shape-kind-variant-btn:hover:not(:disabled) {
+  border-color: rgba(124, 58, 237, 0.42) !important;
+  background: #ffffff !important;
+}
+body.theme-mimimitr .panel .tool-dropdown .shape-kind-variant-btn.active,
+.app.theme-mimimitr .panel .tool-dropdown .shape-kind-variant-btn.active {
+  border-color: rgba(124, 58, 237, 0.55) !important;
+  background: rgba(237, 233, 254, 0.98) !important;
+}
+body.theme-mimimitr .panel .tool-dropdown,
+.app.theme-mimimitr .panel .tool-dropdown {
+  background: #fffdf8 !important;
+  border: 1px solid rgba(88, 62, 118, 0.24) !important;
+  box-shadow: 0 12px 36px rgba(35, 18, 58, 0.14) !important;
+}
+
+body.theme-mimimitr .panel h3,
+body.theme-mimimitr .timeline-row h2,
+body.theme-mimimitr .audio-timeline-row h3,
+body.theme-mimimitr .timeline-sound-summary,
+body.theme-mimimitr .background-summary,
+body.theme-mimimitr .correction-color-replace-summary,
+.app.theme-mimimitr .panel h3,
+.app.theme-mimimitr .timeline-row h2,
+.app.theme-mimimitr .audio-timeline-row h3,
+.app.theme-mimimitr .timeline-sound-summary,
+.app.theme-mimimitr .background-summary,
+.app.theme-mimimitr .correction-color-replace-summary {
+  color: #4b0f8f !important;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.68),
+    0 0 4px rgba(168, 85, 247, 0.28) !important;
+}
+
+/* Подпись «Звук»: без тёмной плашки — тонкий обводочный контраст + мягкое свечение (mimimitr) */
+body.theme-mimimitr .timeline-sound-summary .timeline-sound-summary-text,
+.app.theme-mimimitr .timeline-sound-summary .timeline-sound-summary-text {
+  display: inline-block;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0.5px rgba(75, 15, 100, 0.42);
+  paint-order: stroke fill;
+  background-image: linear-gradient(
+    125deg,
+    #fce7ff 0%,
+    #f0abfc 22%,
+    #e879f9 40%,
+    #c026d3 58%,
+    #9333ea 78%,
+    #6b21a8 100%
+  ) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 0 8px rgba(192, 38, 211, 0.4))
+    drop-shadow(0 0 3px rgba(255, 255, 255, 0.35)) !important;
+}
+
+/* ULTRA FORCE: mimimitr — кнопки блока "Фон" (шрифт/паддинги) */
+body.theme-mimimitr .panel .background-actions-main > button,
+.app.theme-mimimitr .panel .background-actions-main > button,
+body.theme-mimimitr .background-controls .background-actions-main > button,
+.app.theme-mimimitr .background-controls .background-actions-main > button {
+  font-size: 0.46rem !important;
+  line-height: 0.9 !important;
+  padding: 0.05rem 0.14rem !important;
+  min-height: 1.18rem !important;
+  height: auto !important;
+  white-space: normal !important;
+  border-radius: 8px !important;
+}
+
+/* ULTRA FORCE: mimimitr — селектор микрофона */
+body.theme-mimimitr #audio-input-select.sound-mic-select,
+.app.theme-mimimitr #audio-input-select.sound-mic-select,
+body.theme-mimimitr .panel #audio-input-select.sound-mic-select,
+.app.theme-mimimitr .panel #audio-input-select.sound-mic-select,
+body.theme-mimimitr .timeline-sound-details #audio-input-select.sound-mic-select,
+.app.theme-mimimitr .timeline-sound-details #audio-input-select.sound-mic-select {
+  color: #6f1dff !important;
+  -webkit-text-fill-color: #6f1dff !important;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0 5px rgba(139, 92, 246, 0.34) !important;
+}
+
+body.theme-mimimitr #audio-input-select.sound-mic-select option,
+.app.theme-mimimitr #audio-input-select.sound-mic-select option {
+  color: #6f1dff !important;
+  background: linear-gradient(180deg, rgba(255, 248, 240, 0.98), rgba(238, 225, 255, 0.98)) !important;
+}
+
+/* Статус "Фон задан для кадра": аккуратная текстовая кнопка без плашки */
+.background-status-btn,
+.background-status-btn:hover,
+.background-status-btn:active,
+.background-status-btn:focus,
+body.theme-mimimitr .background-status-btn,
+body.theme-mimimitr .background-status-btn:hover,
+body.theme-terra .background-status-btn,
+body.theme-terra .background-status-btn:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  padding: 0.1rem 0 0 !important;
+  text-decoration: none !important;
+}
+
+/* Разрешаем мягкий hover-индикатор у текстовой кнопки статуса */
+.background-status-btn:hover,
+body.theme-mimimitr .background-status-btn:hover,
+body.theme-terra .background-status-btn:hover {
+  text-decoration: underline !important;
+}
+
+/* mimimitr: заметная "выпуклость" у кнопки-надписи статуса фона */
+body.theme-mimimitr .background-status-btn,
+.app.theme-mimimitr .background-status-btn {
+  color: #5a139f !important;
+  font-weight: 700 !important;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.78),
+    0 2px 2px rgba(58, 20, 96, 0.22),
+    0 0 6px rgba(124, 58, 237, 0.28) !important;
+}
+
+body.theme-mimimitr .background-status-btn:hover,
+.app.theme-mimimitr .background-status-btn:hover {
+  color: #6f1dff !important;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.86),
+    0 2px 3px rgba(55, 16, 92, 0.26),
+    0 0 8px rgba(111, 29, 255, 0.38) !important;
+}
+
+/* terra: неоново-фиолетовый акцент подсказки непрозрачности кисти */
+body.theme-terra .opacity-scope-hint {
+  color: color-mix(in srgb, #d8ccff 76%, #9d4edd 24%) !important;
+  text-shadow: 0 0 10px rgba(157, 78, 221, 0.22) !important;
+}
+
+body.theme-terra #btn-open-bg-from-brush-hint {
+  color: #b26cff !important;
+  background: linear-gradient(180deg, rgba(178, 108, 255, 0.18), rgba(109, 46, 230, 0.08)) !important;
+}
+
+body.theme-terra .opacity-scope-hint.attention-pulse {
+  animation: brush-opacity-hint-pulse-terra 1.5s ease-in-out 2 !important;
+}
+
+body.theme-terra .opacity-scope-hint.attention-pulse .hint-link-btn {
+  animation: brush-opacity-link-glow-terra 1.5s ease-in-out 2 !important;
+}
+
+@keyframes brush-opacity-hint-pulse-terra {
+  0%, 100% {
+    opacity: 0.92;
+    text-shadow: 0 0 6px rgba(178, 108, 255, 0.2);
+    box-shadow: none;
+    background: transparent;
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 16px rgba(178, 108, 255, 0.7), 0 0 24px rgba(125, 60, 255, 0.4);
+    box-shadow: 0 0 0 1px rgba(178, 108, 255, 0.36) inset, 0 0 20px rgba(125, 60, 255, 0.35);
+    background: linear-gradient(90deg, rgba(178, 108, 255, 0.2), rgba(125, 60, 255, 0.14), rgba(178, 108, 255, 0.2));
+  }
+}
+
+/* mimimitr: живая и заметная подсказка под непрозрачностью кисти */
+body.theme-mimimitr .opacity-scope-hint {
+  color: #7421cf !important;
+  font-weight: 600 !important;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.82),
+    0 0 10px rgba(156, 39, 255, 0.22) !important;
+}
+
+body.theme-mimimitr .opacity-scope-hint.is-visible {
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.2), rgba(232, 121, 249, 0.16), rgba(168, 85, 247, 0.2)) !important;
+  border-radius: 0.46rem !important;
+  padding: 0.08rem 0.12rem !important;
+  box-shadow:
+    0 0 0 1px rgba(168, 85, 247, 0.32) inset,
+    0 0 18px rgba(168, 85, 247, 0.34),
+    0 0 26px rgba(232, 121, 249, 0.2) !important;
+}
+
+body.theme-mimimitr #btn-open-bg-from-brush-hint {
+  min-height: 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0.02rem 0.2rem !important;
+  margin-left: 0.12rem !important;
+  border-radius: 0.45rem !important;
+  border: 1px solid rgba(168, 85, 247, 0.46) !important;
+  color: #7a2be2 !important;
+  font-weight: 700 !important;
+  background: linear-gradient(180deg, rgba(233, 213, 255, 0.56), rgba(196, 181, 253, 0.2)) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.42) inset,
+    0 0 10px rgba(168, 85, 247, 0.26) !important;
+  transform: none !important;
+}
+
+body.theme-mimimitr #btn-open-bg-from-brush-hint:hover,
+body.theme-mimimitr #btn-open-bg-from-brush-hint:active {
+  color: #6b21c8 !important;
+  background: linear-gradient(180deg, rgba(233, 213, 255, 0.68), rgba(196, 181, 253, 0.28)) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.5) inset,
+    0 0 14px rgba(168, 85, 247, 0.36) !important;
+  transform: none !important;
+}
+
+body.theme-mimimitr .opacity-scope-hint.attention-pulse {
+  animation: brush-opacity-hint-pulse-mimi 1.65s ease-in-out 2 !important;
+}
+
+body.theme-mimimitr .opacity-scope-hint.attention-pulse .hint-link-btn {
+  animation: brush-opacity-link-glow-mimi 1.65s ease-in-out 2 !important;
+}
+
+@keyframes brush-opacity-hint-pulse-mimi {
+  0%, 100% {
+    opacity: 0.9;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78), 0 0 6px rgba(168, 85, 247, 0.2);
+    box-shadow: none;
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.86), 0 0 14px rgba(168, 85, 247, 0.5), 0 0 22px rgba(236, 72, 153, 0.2);
+    box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.24) inset, 0 0 16px rgba(168, 85, 247, 0.28);
+  }
+}
+
+@keyframes brush-opacity-link-glow-mimi {
+  0%, 100% { color: #7a2be2; text-shadow: none; }
+  50% { color: #5b21b6; text-shadow: 0 0 12px rgba(168, 85, 247, 0.8), 0 0 20px rgba(236, 72, 153, 0.35); }
+}
+
+/* terra: делаем ссылку более голубой, чтобы не сливалась */
+body.theme-terra #btn-open-bg-from-brush-hint {
+  color: #7dd3fc !important;
+  border-color: rgba(125, 211, 252, 0.34) !important;
+  background: linear-gradient(180deg, rgba(125, 211, 252, 0.22), rgba(56, 189, 248, 0.1)) !important;
+}
+
+/* universal dark / neutral + strict dark: ссылка как в terra */
+body.theme-universal-warm #btn-open-bg-from-brush-hint,
+body.theme-universal-neutral #btn-open-bg-from-brush-hint,
+body.theme-strict-dark #btn-open-bg-from-brush-hint {
+  color: #7dd3fc !important;
+  border-color: rgba(125, 211, 252, 0.34) !important;
+  background: linear-gradient(180deg, rgba(125, 211, 252, 0.22), rgba(56, 189, 248, 0.1)) !important;
+}
+
+@keyframes brush-opacity-link-glow-terra {
+  0%, 100% { color: #7dd3fc; text-shadow: none; }
+  50% { color: #bae6fd; text-shadow: 0 0 14px rgba(125, 211, 252, 0.92), 0 0 24px rgba(96, 165, 250, 0.46); }
+}
+
+/* ========== Блок «Объекты» (правая панель): тематические кнопки и select ========== */
+/* стрелка выпадающего списка (общий слой поверх градиента фона) */
+body.theme-mimimitr .object-library-select,
+.app.theme-mimimitr .object-library-select {
+  /* тёмное системное меню + явные option — иначе Win даёт светлый список с низким контрастом */
+  color-scheme: dark only !important;
+  min-height: 1.44rem !important;
+  padding: 0.14rem 1.72rem 0.14rem 0.36rem !important;
+  font-size: 0.62rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  border-radius: 14px !important;
+  color: #5a139f !important;
+  -webkit-text-fill-color: #5a139f !important;
+  border: 2px solid color-mix(in srgb, #ec4899 42%, #a855f7 58%) !important;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(237, 222, 255, 0.72) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Cpath stroke='%237c3aed' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: 0 0, right 0.38rem center !important;
+  background-size: auto, 0.72rem !important;
+  background-color: transparent !important;
+  box-shadow:
+    0 0 0 2px rgba(168, 85, 247, 0.18) inset,
+    0 2px 10px rgba(124, 58, 237, 0.14) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+body.theme-mimimitr .object-library-select:focus,
+.app.theme-mimimitr .object-library-select:focus {
+  border-color: rgba(236, 72, 153, 0.65) !important;
+  box-shadow:
+    0 0 0 2px rgba(168, 85, 247, 0.22) inset,
+    0 0 0 3px rgba(236, 72, 153, 0.2),
+    0 4px 14px rgba(124, 58, 237, 0.2) !important;
+}
+
+body.theme-mimimitr .object-library-select option,
+.app.theme-mimimitr .object-library-select option {
+  background: #2d1b4e !important;
+  color: #f5f0ff !important;
+  font-weight: 700;
+  padding: 0.35rem 0.5rem !important;
+  border-radius: 8px !important;
+}
+
+body.theme-mimimitr .object-library-select option:checked,
+.app.theme-mimimitr .object-library-select option:checked,
+body.theme-mimimitr .object-library-select option:hover,
+.app.theme-mimimitr .object-library-select option:hover {
+  background: #4c1d95 !important;
+  color: #ffffff !important;
+}
+
+body.theme-mimimitr .object-library-controls .object-library-actions button,
+.app.theme-mimimitr .object-library-controls .object-library-actions button {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0.1rem 0.26rem !important;
+  min-height: 1.38rem !important;
+  height: auto !important;
+  font-size: 0.54rem !important;
+  font-weight: 800 !important;
+  line-height: 1.08 !important;
+  border-radius: 12px !important;
+  white-space: normal !important;
+  text-align: center !important;
+  color: #5a139f !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72), 0 0 6px rgba(168, 85, 247, 0.28) !important;
+  border: 2px solid color-mix(in srgb, #f97316 40%, #a855f7 60%) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(233, 213, 255, 0.58)) !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.45) inset,
+    0 2px 0 rgba(0, 0, 0, 0.05) !important;
+  transform: none !important;
+}
+
+body.theme-mimimitr .object-library-controls .object-library-actions button:hover:not(:disabled),
+.app.theme-mimimitr .object-library-controls .object-library-actions button:hover:not(:disabled) {
+  transform: none !important;
+  filter: brightness(1.04) saturate(1.06) !important;
+}
+
+body.theme-mimimitr .object-library-controls .object-library-actions button:active:not(:disabled),
+.app.theme-mimimitr .object-library-controls .object-library-actions button:active:not(:disabled) {
+  transform: translateY(1px) !important;
+}
+
+/* «Объекты»: mimimitr Compact (плотность Compact) — CTA крупнее (~×1.3), нежные светло-сиреневые металлики */
+body.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn,
+.app.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn {
+  padding: 0.16rem 0.42rem !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  height: auto !important;
+  font-size: 0.86rem !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  border-radius: 11px !important;
+  border-style: solid !important;
+  border-width: 2px !important;
+  white-space: normal !important;
+  text-align: center !important;
+  transform: none !important;
+  /* Сильнее «капля»: верхний блик, низ в тени + двойная светлая/сиреневая рамка */
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.92),
+    inset 0 -4px 12px rgba(124, 58, 237, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 0 0 2px rgba(255, 255, 255, 0.82),
+    0 0 0 4px color-mix(in srgb, #ddd6fe 82%, #fdba74 18%),
+    0 5px 14px rgba(91, 33, 182, 0.14),
+    0 3px 0 rgba(167, 139, 250, 0.08) !important;
+}
+
+body.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn:hover:not(:disabled),
+.app.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn:hover:not(:disabled) {
+  filter: brightness(1.05) saturate(1.04) !important;
+  transform: none !important;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.95),
+    inset 0 -4px 10px rgba(124, 58, 237, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 0 0 2px rgba(255, 255, 255, 0.9),
+    0 0 0 5px color-mix(in srgb, #ede9fe 70%, #f9a8d4 30%),
+    0 7px 18px rgba(91, 33, 182, 0.16),
+    0 4px 0 rgba(167, 139, 250, 0.1) !important;
+}
+
+body.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn:active:not(:disabled),
+.app.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn:active:not(:disabled) {
+  transform: translateY(2px) !important;
+  filter: brightness(0.97) !important;
+  box-shadow:
+    inset 0 3px 10px rgba(91, 33, 182, 0.18),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.65),
+    inset 0 0 0 1px rgba(167, 139, 250, 0.2),
+    0 0 0 2px rgba(255, 255, 255, 0.65),
+    0 0 0 3px color-mix(in srgb, #c4b5fd 50%, transparent),
+    0 2px 6px rgba(91, 33, 182, 0.12) !important;
+}
+
+body.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--add,
+.app.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--add {
+  color: #0f3d32 !important;
+  -webkit-text-fill-color: #0f3d32 !important;
+  border-color: color-mix(in srgb, #a7f3d0 38%, #c4b5fd 52%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.99) 0%,
+    rgba(236, 253, 245, 0.96) 18%,
+    rgba(209, 250, 229, 0.75) 40%,
+    rgba(196, 181, 253, 0.42) 62%,
+    rgba(167, 139, 250, 0.38) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 2px rgba(15, 61, 50, 0.12) !important;
+}
+
+body.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--insert,
+.app.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--insert {
+  color: #172554 !important;
+  -webkit-text-fill-color: #172554 !important;
+  border-color: color-mix(in srgb, #bfdbfe 42%, #c4b5fd 48%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.99) 0%,
+    rgba(239, 246, 255, 0.96) 18%,
+    rgba(219, 234, 254, 0.78) 40%,
+    rgba(199, 210, 254, 0.55) 62%,
+    rgba(167, 139, 250, 0.42) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 2px rgba(23, 37, 84, 0.14) !important;
+}
+
+body.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--pose-add,
+.app.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--pose-add {
+  color: #713f12 !important;
+  -webkit-text-fill-color: #713f12 !important;
+  border-color: color-mix(in srgb, #fde68a 40%, #d8b4fe 48%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(254, 249, 231, 0.96) 16%,
+    rgba(253, 230, 138, 0.55) 38%,
+    rgba(233, 213, 255, 0.55) 58%,
+    rgba(192, 132, 252, 0.35) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(113, 63, 18, 0.12) !important;
+}
+
+body.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--pose-remove,
+.app.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--pose-remove {
+  color: #831843 !important;
+  -webkit-text-fill-color: #831843 !important;
+  border-color: color-mix(in srgb, #fbcfe8 45%, #c4b5fd 42%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.99) 0%,
+    rgba(253, 242, 248, 0.95) 18%,
+    rgba(251, 207, 232, 0.62) 42%,
+    rgba(233, 213, 255, 0.5) 65%,
+    rgba(192, 132, 252, 0.32) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(131, 24, 67, 0.12) !important;
+}
+
+body.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--dup,
+.app.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--dup {
+  color: #4c1d95 !important;
+  -webkit-text-fill-color: #4c1d95 !important;
+  border-color: color-mix(in srgb, #ddd6fe 48%, #a78bfa 40%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.99) 0%,
+    rgba(245, 243, 255, 0.98) 14%,
+    rgba(237, 233, 254, 0.88) 38%,
+    rgba(196, 181, 253, 0.65) 62%,
+    rgba(167, 139, 250, 0.48) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 2px rgba(76, 29, 149, 0.14) !important;
+}
+
+body.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--del,
+.app.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--del {
+  color: #701a35 !important;
+  -webkit-text-fill-color: #701a35 !important;
+  border-color: color-mix(in srgb, #fecdd3 42%, #d8b4fe 38%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(254, 242, 242, 0.95) 16%,
+    rgba(254, 205, 211, 0.62) 38%,
+    rgba(233, 213, 255, 0.48) 62%,
+    rgba(192, 132, 252, 0.35) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(112, 26, 53, 0.12) !important;
+}
+
+body.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--lib-remove,
+.app.theme-mimimitr:not(.mimi-tools-ultra-compact) .object-library-controls .object-library-actions button.object-tool-btn--lib-remove {
+  color: #7c2d12 !important;
+  -webkit-text-fill-color: #7c2d12 !important;
+  border-color: color-mix(in srgb, #fed7aa 40%, #d8b4fe 48%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.99) 0%,
+    rgba(255, 247, 237, 0.96) 16%,
+    rgba(254, 215, 170, 0.55) 38%,
+    rgba(233, 213, 255, 0.48) 60%,
+    rgba(196, 181, 253, 0.38) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(124, 45, 18, 0.12) !important;
+}
+
+/* «Объекты»: mimimitr Ultra (плотность Ultra) — прежний яркий металлик и размер CTA */
+body.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn,
+.app.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn {
+  padding: 0.12rem 0.32rem !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  height: auto !important;
+  font-size: 0.66rem !important;
+  font-weight: 800 !important;
+  line-height: 1.18 !important;
+  border-radius: 10px !important;
+  border-width: 2px !important;
+  white-space: normal !important;
+  text-align: center !important;
+  transform: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    inset 0 -2px 5px rgba(80, 30, 120, 0.14),
+    0 2px 4px rgba(80, 40, 140, 0.12) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn:hover:not(:disabled),
+.app.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn:hover:not(:disabled) {
+  filter: brightness(1.06) saturate(1.08) !important;
+  transform: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -2px 4px rgba(80, 30, 120, 0.12),
+    0 3px 8px rgba(124, 58, 237, 0.22) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn:active:not(:disabled),
+.app.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn:active:not(:disabled) {
+  transform: translateY(1px) !important;
+  filter: brightness(0.96) !important;
+  box-shadow:
+    inset 0 2px 5px rgba(60, 20, 90, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--add,
+.app.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--add {
+  color: #064e3b !important;
+  -webkit-text-fill-color: #064e3b !important;
+  border-color: color-mix(in srgb, #34d399 55%, #5b4032 28%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(167, 243, 208, 0.92) 18%,
+    rgba(52, 211, 153, 0.88) 42%,
+    rgba(5, 150, 105, 0.92) 68%,
+    rgba(6, 78, 59, 0.95) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 8px rgba(52, 211, 153, 0.35) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--insert,
+.app.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--insert {
+  color: #082f5c !important;
+  -webkit-text-fill-color: #082f5c !important;
+  border-color: color-mix(in srgb, #38bdf8 58%, #7c3aed 22%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(186, 230, 253, 0.92) 20%,
+    rgba(56, 189, 248, 0.88) 44%,
+    rgba(2, 132, 199, 0.9) 70%,
+    rgba(12, 74, 110, 0.94) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58), 0 0 8px rgba(56, 189, 248, 0.32) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--pose-add,
+.app.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--pose-add {
+  color: #713f12 !important;
+  -webkit-text-fill-color: #713f12 !important;
+  border-color: color-mix(in srgb, #fbbf24 52%, #c2410c 26%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(254, 243, 199, 0.94) 18%,
+    rgba(251, 191, 36, 0.88) 42%,
+    rgba(217, 119, 6, 0.9) 68%,
+    rgba(120, 53, 15, 0.92) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 8px rgba(251, 191, 36, 0.28) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--pose-remove,
+.app.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--pose-remove {
+  color: #881337 !important;
+  -webkit-text-fill-color: #881337 !important;
+  border-color: color-mix(in srgb, #fb7185 48%, #9f1239 32%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(254, 205, 211, 0.92) 20%,
+    rgba(251, 113, 133, 0.85) 44%,
+    rgba(225, 29, 72, 0.88) 70%,
+    rgba(136, 19, 55, 0.92) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.52), 0 0 8px rgba(251, 113, 133, 0.28) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--dup,
+.app.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--dup {
+  color: #4c1d95 !important;
+  -webkit-text-fill-color: #4c1d95 !important;
+  border-color: color-mix(in srgb, #c084fc 48%, #6d28d9 32%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(237, 233, 254, 0.94) 18%,
+    rgba(192, 132, 252, 0.86) 44%,
+    rgba(109, 40, 217, 0.9) 70%,
+    rgba(76, 29, 149, 0.94) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58), 0 0 10px rgba(192, 132, 252, 0.35) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--del,
+.app.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--del {
+  color: #fef2f2 !important;
+  -webkit-text-fill-color: #fef2f2 !important;
+  border-color: color-mix(in srgb, #f87171 45%, #7f1d1d 35%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(254, 226, 226, 0.95) 0%,
+    rgba(252, 165, 165, 0.9) 22%,
+    rgba(239, 68, 68, 0.92) 48%,
+    rgba(185, 28, 28, 0.94) 72%,
+    rgba(69, 10, 10, 0.96) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.22), 0 0 10px rgba(248, 113, 113, 0.35) !important;
+}
+
+body.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--lib-remove,
+.app.theme-mimimitr.mimi-tools-ultra-compact .object-library-controls .object-library-actions button.object-tool-btn--lib-remove {
+  color: #5c2e0e !important;
+  -webkit-text-fill-color: #5c2e0e !important;
+  border-color: color-mix(in srgb, #fb923c 50%, #78350f 32%) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(254, 215, 170, 0.93) 18%,
+    rgba(251, 146, 60, 0.9) 44%,
+    rgba(234, 88, 12, 0.9) 68%,
+    rgba(124, 45, 18, 0.94) 100%
+  ) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 8px rgba(251, 146, 60, 0.28) !important;
+}
+
+body.theme-mimimitr .object-library-controls input[type="text"],
+body.theme-mimimitr .object-library-controls input[type="number"]:not(.object-transform-input),
+.app.theme-mimimitr .object-library-controls input[type="text"],
+.app.theme-mimimitr .object-library-controls input[type="number"]:not(.object-transform-input) {
+  border-radius: 12px !important;
+  border: 2px solid rgba(168, 85, 247, 0.35) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(237, 233, 254, 0.65)) !important;
+  color: #5a139f !important;
+  font-weight: 700 !important;
+  font-size: 0.62rem !important;
+  padding: 0.14rem 0.36rem !important;
+}
+
+body.theme-mimimitr .object-library-details .object-frame-label-block,
+.app.theme-mimimitr .object-library-details .object-frame-label-block {
+  border: 1px solid color-mix(in srgb, #ec4899 38%, #a855f7 58%) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(233, 213, 255, 0.07)) !important;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.09) !important;
+}
+
+body.theme-mimimitr .object-library-details .object-frame-label-caption,
+.app.theme-mimimitr .object-library-details .object-frame-label-caption {
+  color: #5a139f !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 6px rgba(167, 139, 250, 0.22) !important;
+}
+
+/* Одинаковая высота поля и кнопки: ряд тянется по высоте общего min-height */
+body.theme-mimimitr .object-library-details .object-frame-label-row,
+.app.theme-mimimitr .object-library-details .object-frame-label-row {
+  align-items: stretch !important;
+}
+
+body.theme-mimimitr .object-library-details .object-frame-label-row #object-key-label-input,
+.app.theme-mimimitr .object-library-details .object-frame-label-row #object-key-label-input {
+  align-self: stretch !important;
+  box-sizing: border-box !important;
+  min-height: 2.45rem !important;
+  height: auto !important;
+  padding: 0.3rem 0.42rem !important;
+  font-size: 0.72rem !important;
+  line-height: 1.15 !important;
+  font-weight: 700 !important;
+  cursor: text !important;
+  caret-color: #7c3aed !important;
+  /* Читается как поле ввода, а не как плашка: светлый «лист», лёгкая ямка, пунктир — «сюда пишите» */
+  background: linear-gradient(180deg, #ffffff 0%, #faf7ff 55%, #f3ecff 100%) !important;
+  border: 2px dashed color-mix(in srgb, #a855f7 55%, #c4b5fd 45%) !important;
+  border-radius: 10px !important;
+  box-shadow:
+    inset 0 2px 5px rgba(91, 33, 182, 0.07),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.65) !important;
+  color: #4c1d95 !important;
+  -webkit-text-fill-color: #4c1d95 !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease !important;
+}
+
+body.theme-mimimitr .object-library-details .object-frame-label-row #object-key-label-input::placeholder,
+.app.theme-mimimitr .object-library-details .object-frame-label-row #object-key-label-input::placeholder {
+  color: rgba(76, 29, 149, 0.42) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  -webkit-text-fill-color: rgba(76, 29, 149, 0.42) !important;
+}
+
+body.theme-mimimitr .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled),
+.app.theme-mimimitr .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled) {
+  border-color: color-mix(in srgb, #9333ea 65%, #c4b5fd 35%) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfaff 50%, #f5efff 100%) !important;
+  box-shadow:
+    inset 0 2px 6px rgba(91, 33, 182, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.92),
+    0 0 0 1px rgba(167, 139, 250, 0.22) !important;
+}
+
+body.theme-mimimitr .object-library-details .object-frame-label-row #object-key-label-input:focus,
+body.theme-mimimitr .object-library-details .object-frame-label-row #object-key-label-input:focus-visible,
+.app.theme-mimimitr .object-library-details .object-frame-label-row #object-key-label-input:focus,
+.app.theme-mimimitr .object-library-details .object-frame-label-row #object-key-label-input:focus-visible {
+  outline: none !important;
+  border-style: solid !important;
+  border-color: rgba(124, 58, 237, 0.72) !important;
+  background: #ffffff !important;
+  box-shadow:
+    inset 0 1px 3px rgba(91, 33, 182, 0.06),
+    0 0 0 2px rgba(255, 255, 255, 0.95),
+    0 0 0 4px rgba(167, 139, 250, 0.45) !important;
+}
+
+body.theme-mimimitr .object-library-details .object-frame-label-block .btn-frame-label-save,
+.app.theme-mimimitr .object-library-details .object-frame-label-block .btn-frame-label-save,
+body.theme-mimimitr .object-library-details .object-frame-label-block button.btn-frame-label-save,
+.app.theme-mimimitr .object-library-details .object-frame-label-block button.btn-frame-label-save {
+  padding: 0.3rem 0.7rem !important;
+  min-height: 2.45rem !important;
+  height: auto !important;
+  max-height: none !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  white-space: normal !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: stretch !important;
+  border-radius: 10px !important;
+  border: 2px solid color-mix(in srgb, #f97316 35%, #a855f7 58%) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(233, 213, 255, 0.52)) !important;
+  color: #5a139f !important;
+  -webkit-text-fill-color: #5a139f !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.42) inset,
+    0 1px 0 rgba(0, 0, 0, 0.04) !important;
+  transform: none !important;
+}
+
+body.theme-mimimitr .object-library-details .object-frame-label-block .btn-frame-label-save:hover:not(:disabled),
+.app.theme-mimimitr .object-library-details .object-frame-label-block .btn-frame-label-save:hover:not(:disabled) {
+  filter: brightness(1.04) saturate(1.05) !important;
+  transform: none !important;
+}
+
+body.theme-mimimitr .object-library-details .object-frame-label-block .btn-frame-label-save:active:not(:disabled),
+.app.theme-mimimitr .object-library-details .object-frame-label-block .btn-frame-label-save:active:not(:disabled) {
+  transform: translateY(1px) !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .audio-name,
+.app.theme-mimimitr .object-library-details .object-library-controls .audio-name {
+  color: #6b21a8 !important;
+  font-weight: 700 !important;
+  opacity: 0.88;
+}
+
+body.theme-mimimitr .object-library-details .object-position-details,
+.app.theme-mimimitr .object-library-details .object-position-details {
+  border: 1px solid color-mix(in srgb, #ec4899 42%, #a855f7 58%) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(233, 213, 255, 0.08)) !important;
+  box-shadow: 0 2px 10px rgba(124, 58, 237, 0.1) !important;
+}
+
+body.theme-mimimitr .object-library-details .object-position-summary,
+.app.theme-mimimitr .object-library-details .object-position-summary {
+  font-size: 0.74rem !important;
+  font-weight: 900 !important;
+  padding: 0.32rem 0.45rem !important;
+  color: #4b0f8f !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75), 0 0 6px rgba(168, 85, 247, 0.22) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(233, 213, 255, 0.35)) !important;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.35) !important;
+}
+
+/* Mimimitr: сетка X/Y/%/° — те же высоты/отступы/степпер, что terra (различаются только цвета) */
+body.theme-mimimitr .object-library-details .object-position-details > .object-transform-compact,
+.app.theme-mimimitr .object-library-details .object-position-details > .object-transform-compact {
+  margin-left: 0.2rem !important;
+  margin-right: 0.2rem !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-cell,
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-cell {
+  column-gap: 0.26rem !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact,
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact {
+  padding: 0.28rem 0.3rem !important;
+  gap: 0.24rem 0.26rem !important;
+  border-radius: 11px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.55), rgba(233, 213, 255, 0.38)) !important;
+  border: 1px solid color-mix(in srgb, #ec4899 35%, #a855f7 65%) !important;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.1) !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-label,
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-label {
+  font-size: 0.74rem !important;
+  color: #7c3aed !important;
+  letter-spacing: 0.06em !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-field,
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-field {
+  /* Как terra: иначе узкая «капсула» + overflow:hidden обрезали ▲ и ▼ */
+  height: 2.05rem !important;
+  min-height: 0 !important;
+  max-height: 2.05rem !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  gap: 0 !important;
+  align-items: stretch !important;
+  border-radius: 0.55rem !important;
+  border: 1px solid rgba(168, 85, 247, 0.38) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(243, 232, 255, 0.88)) !important;
+  box-shadow: none !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-field:focus-within,
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-field:focus-within {
+  border-color: #c084fc !important;
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.18) !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-input,
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-input {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  padding: 0.14rem 3px !important;
+  font-size: 0.74rem !important;
+  line-height: 1.1 !important;
+  color: #5a139f !important;
+  font-weight: 800 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Степпер: глобальный body.theme-mimimitr button задаёт «пухлые» кнопки — сброс только здесь */
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn,
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  transform: none !important;
+  font-weight: 700 !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-stepper,
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-stepper {
+  flex: 0 0 15px !important;
+  width: 15px !important;
+  min-width: 15px !important;
+  max-width: 15px !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  align-self: stretch !important;
+  margin-left: 0 !important;
+  position: relative !important;
+  z-index: 1 !important;
+  border-left: 1px solid rgba(168, 85, 247, 0.15) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(233, 213, 255, 0.55) 50%,
+    rgba(196, 181, 253, 0.5) 100%
+  ) !important;
+  box-shadow: none !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn,
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  color: #7c3aed !important;
+  font-size: 7px !important;
+  line-height: 1 !important;
+  overflow: hidden !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-step-up,
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-step-up {
+  border-bottom: 1px solid rgba(168, 85, 247, 0.14) !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn:hover:not(:disabled),
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn:hover:not(:disabled) {
+  background: rgba(244, 114, 182, 0.18) !important;
+  color: #86198f !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+body.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn:active:not(:disabled),
+.app.theme-mimimitr .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn:active:not(:disabled) {
+  background: rgba(167, 139, 250, 0.35) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* terra — стекло + тёплый текст, как у выпадающего «Тема» */
+body.theme-terra .object-library-select,
+.app.theme-terra .object-library-select {
+  color-scheme: dark only !important;
+  min-height: 1.38rem !important;
+  padding: 0.2rem 1.82rem 0.2rem 0.48rem !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  border-radius: 1.12em !important;
+  color: #fff9e6 !important;
+  -webkit-text-fill-color: #fff9e6 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+  border: 2px solid rgba(200, 175, 255, 0.42) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  backdrop-filter: blur(12px) saturate(1.35);
+  background-image:
+    linear-gradient(
+      165deg,
+      rgba(120, 90, 220, 0.38) 0%,
+      rgba(36, 32, 72, 0.62) 42%,
+      rgba(18, 16, 40, 0.72) 100%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Cpath stroke='%23fde68a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: 0 0, right 0.42rem center !important;
+  background-size: auto, 0.75rem !important;
+  background-color: transparent !important;
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.32),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+    0 0 20px rgba(168, 85, 247, 0.18) !important;
+}
+
+body.theme-terra .object-library-select:focus,
+.app.theme-terra .object-library-select:focus {
+  border-color: rgba(125, 220, 255, 0.65) !important;
+  box-shadow:
+    0 0 0 3px rgba(168, 85, 247, 0.28),
+    0 4px 22px rgba(0, 0, 0, 0.34) !important;
+}
+
+body.theme-terra .object-library-select option,
+.app.theme-terra .object-library-select option {
+  background: #1c1740 !important;
+  color: #fff7d6 !important;
+  font-weight: 700;
+  padding: 0.35rem 0.5rem !important;
+  border-radius: 8px !important;
+}
+
+body.theme-terra .object-library-select option:checked,
+.app.theme-terra .object-library-select option:checked,
+body.theme-terra .object-library-select option:hover,
+.app.theme-terra .object-library-select option:hover {
+  background: #312069 !important;
+  color: #fffef5 !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button,
+.app.theme-terra .object-library-controls .object-library-actions button {
+  padding: 0.22rem 0.42rem !important;
+  min-height: 1.36rem !important;
+  height: auto !important;
+  font-size: 0.7rem !important;
+  font-weight: 800 !important;
+  line-height: 1.12 !important;
+  border-radius: 1.05em !important;
+  text-align: center !important;
+  color: #fff9e6 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+  border: 2px solid rgba(200, 175, 255, 0.45) !important;
+  background: linear-gradient(
+    165deg,
+    rgba(130, 95, 230, 0.42) 0%,
+    rgba(40, 36, 82, 0.68) 55%,
+    rgba(22, 18, 48, 0.78) 100%
+  ) !important;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 0 18px rgba(168, 85, 247, 0.2) !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button:hover:not(:disabled),
+.app.theme-terra .object-library-controls .object-library-actions button:hover:not(:disabled) {
+  border-color: rgba(255, 214, 140, 0.55) !important;
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.34),
+    0 0 26px rgba(168, 85, 247, 0.28) !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button.object-tool-btn,
+.app.theme-terra .object-library-controls .object-library-actions button.object-tool-btn {
+  padding: 0.12rem 0.34rem !important;
+  min-height: 0 !important;
+  height: auto !important;
+  font-size: 0.66rem !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  border-radius: 1.02em !important;
+  text-align: center !important;
+  white-space: normal !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.28),
+    0 2px 5px rgba(0, 0, 0, 0.35),
+    0 0 14px rgba(120, 200, 255, 0.12) !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button.object-tool-btn:hover:not(:disabled),
+.app.theme-terra .object-library-controls .object-library-actions button.object-tool-btn:hover:not(:disabled) {
+  filter: brightness(1.08) saturate(1.06) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -3px 7px rgba(0, 0, 0, 0.24),
+    0 3px 10px rgba(0, 0, 0, 0.38),
+    0 0 20px rgba(253, 224, 140, 0.18) !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button.object-tool-btn:active:not(:disabled),
+.app.theme-terra .object-library-controls .object-library-actions button.object-tool-btn:active:not(:disabled) {
+  transform: translateY(1px) !important;
+  filter: brightness(0.94) !important;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.4),
+    inset 0 -1px 0 rgba(255, 230, 180, 0.15) !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--add,
+.app.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--add {
+  color: #d1fae5 !important;
+  -webkit-text-fill-color: #d1fae5 !important;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(187, 247, 208, 0.55) 0%,
+    rgba(34, 197, 94, 0.42) 32%,
+    rgba(21, 128, 61, 0.55) 58%,
+    rgba(20, 83, 45, 0.72) 100%
+  ) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 12px rgba(110, 231, 183, 0.35) !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--insert,
+.app.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--insert {
+  color: #e0f2fe !important;
+  -webkit-text-fill-color: #e0f2fe !important;
+  border-color: rgba(125, 211, 252, 0.55) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(186, 230, 253, 0.48) 0%,
+    rgba(14, 165, 233, 0.42) 32%,
+    rgba(3, 105, 161, 0.56) 60%,
+    rgba(12, 74, 110, 0.78) 100%
+  ) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 12px rgba(125, 211, 252, 0.32) !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--pose-add,
+.app.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--pose-add {
+  color: #fffbeb !important;
+  -webkit-text-fill-color: #fffbeb !important;
+  border-color: rgba(253, 224, 140, 0.58) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(254, 243, 199, 0.48) 0%,
+    rgba(245, 158, 11, 0.46) 34%,
+    rgba(180, 83, 9, 0.58) 62%,
+    rgba(120, 53, 15, 0.78) 100%
+  ) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 14px rgba(251, 191, 36, 0.35) !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--pose-remove,
+.app.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--pose-remove {
+  color: #ffe4e6 !important;
+  -webkit-text-fill-color: #ffe4e6 !important;
+  border-color: rgba(251, 113, 133, 0.52) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 228, 230, 0.42) 0%,
+    rgba(244, 63, 94, 0.45) 34%,
+    rgba(190, 18, 60, 0.58) 62%,
+    rgba(76, 5, 25, 0.8) 100%
+  ) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 12px rgba(251, 113, 133, 0.3) !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--dup,
+.app.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--dup {
+  color: #f3e8ff !important;
+  -webkit-text-fill-color: #f3e8ff !important;
+  border-color: rgba(196, 181, 253, 0.55) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(233, 213, 255, 0.42) 0%,
+    rgba(139, 92, 246, 0.48) 34%,
+    rgba(91, 33, 182, 0.58) 62%,
+    rgba(49, 32, 105, 0.82) 100%
+  ) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 14px rgba(167, 139, 250, 0.38) !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--del,
+.app.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--del {
+  color: #fef2f2 !important;
+  -webkit-text-fill-color: #fef2f2 !important;
+  border-color: rgba(248, 113, 113, 0.58) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(254, 202, 202, 0.42) 0%,
+    rgba(239, 68, 68, 0.5) 32%,
+    rgba(185, 28, 28, 0.62) 62%,
+    rgba(69, 10, 10, 0.85) 100%
+  ) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 14px rgba(248, 113, 113, 0.35) !important;
+}
+
+body.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--lib-remove,
+.app.theme-terra .object-library-controls .object-library-actions button.object-tool-btn--lib-remove {
+  color: #ffedd5 !important;
+  -webkit-text-fill-color: #ffedd5 !important;
+  border-color: rgba(251, 146, 60, 0.52) !important;
+  background: linear-gradient(
+    168deg,
+    rgba(254, 237, 214, 0.38) 0%,
+    rgba(234, 88, 12, 0.45) 32%,
+    rgba(154, 52, 18, 0.58) 62%,
+    rgba(67, 20, 7, 0.82) 100%
+  ) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 12px rgba(251, 146, 60, 0.32) !important;
+}
+
+body.theme-terra .object-library-controls input[type="text"],
+body.theme-terra .object-library-controls input[type="number"]:not(.object-transform-input),
+.app.theme-terra .object-library-controls input[type="text"],
+.app.theme-terra .object-library-controls input[type="number"]:not(.object-transform-input) {
+  border-radius: 1.05em !important;
+  border: 2px solid rgba(200, 175, 255, 0.38) !important;
+  background: linear-gradient(
+    165deg,
+    rgba(120, 90, 220, 0.25) 0%,
+    rgba(28, 24, 56, 0.72) 100%
+  ) !important;
+  color: #fff9e6 !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+}
+
+body.theme-terra .object-library-details .object-frame-label-block,
+.app.theme-terra .object-library-details .object-frame-label-block {
+  border: 1px solid rgba(200, 175, 255, 0.42) !important;
+  background: linear-gradient(165deg, rgba(90, 70, 160, 0.18), rgba(22, 18, 48, 0.48)) !important;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.26) !important;
+}
+
+body.theme-terra .object-library-details .object-frame-label-caption,
+.app.theme-terra .object-library-details .object-frame-label-caption {
+  color: #fff9e6 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.theme-terra .object-library-details .object-frame-label-block .btn-frame-label-save,
+.app.theme-terra .object-library-details .object-frame-label-block .btn-frame-label-save {
+  padding: 0.14rem 0.46rem !important;
+  min-height: calc(2 * 0.58rem * 1.15 + 0.28rem) !important;
+  font-size: 0.58rem !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  white-space: normal !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 1.02em !important;
+  border: 2px solid rgba(200, 175, 255, 0.5) !important;
+  background: linear-gradient(
+    165deg,
+    rgba(130, 95, 230, 0.52) 0%,
+    rgba(40, 36, 82, 0.75) 100%
+  ) !important;
+  color: #fff9e6 !important;
+  -webkit-text-fill-color: #fff9e6 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+    0 2px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+body.theme-terra .object-library-details .object-frame-label-block .btn-frame-label-save:hover:not(:disabled),
+.app.theme-terra .object-library-details .object-frame-label-block .btn-frame-label-save:hover:not(:disabled) {
+  border-color: rgba(255, 214, 140, 0.55) !important;
+  filter: brightness(1.08) !important;
+}
+
+body.theme-terra .object-library-details .object-frame-label-block .btn-frame-label-save:active:not(:disabled),
+.app.theme-terra .object-library-details .object-frame-label-block .btn-frame-label-save:active:not(:disabled) {
+  transform: translateY(1px) !important;
+}
+
+/* «Название кадра»: поле ввода — не как общий градиентный инпут блока «Объекты» (иначе «мертвая надпись») */
+body.theme-terra .object-library-details .object-frame-label-row #object-key-label-input,
+.app.theme-terra .object-library-details .object-frame-label-row #object-key-label-input {
+  cursor: text !important;
+  caret-color: #fde68a !important;
+  border-radius: 10px !important;
+  border: 2px dashed rgba(200, 175, 255, 0.55) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(22, 18, 48, 0.88) 100%
+  ) !important;
+  color: #fff9e6 !important;
+  -webkit-text-fill-color: #fff9e6 !important;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease !important;
+}
+
+body.theme-terra .object-library-details .object-frame-label-row #object-key-label-input::placeholder,
+.app.theme-terra .object-library-details .object-frame-label-row #object-key-label-input::placeholder {
+  color: rgba(255, 249, 230, 0.48) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  -webkit-text-fill-color: rgba(255, 249, 230, 0.48) !important;
+}
+
+body.theme-terra .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled),
+.app.theme-terra .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled) {
+  border-color: rgba(253, 230, 138, 0.55) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(28, 24, 56, 0.9) 100%
+  ) !important;
+  box-shadow:
+    inset 0 2px 7px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 0 0 1px rgba(167, 139, 250, 0.25) !important;
+}
+
+body.theme-terra .object-library-details .object-frame-label-row #object-key-label-input:focus,
+body.theme-terra .object-library-details .object-frame-label-row #object-key-label-input:focus-visible,
+.app.theme-terra .object-library-details .object-frame-label-row #object-key-label-input:focus,
+.app.theme-terra .object-library-details .object-frame-label-row #object-key-label-input:focus-visible {
+  outline: none !important;
+  border-style: solid !important;
+  border-color: rgba(253, 230, 138, 0.65) !important;
+  background: rgba(18, 14, 40, 0.92) !important;
+  box-shadow:
+    inset 0 1px 4px rgba(0, 0, 0, 0.4),
+    0 0 0 2px rgba(255, 255, 255, 0.2),
+    0 0 0 4px rgba(124, 58, 237, 0.38) !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .audio-name,
+.app.theme-terra .object-library-details .object-library-controls .audio-name {
+  color: #fde68a !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.theme-terra .object-library-details .object-position-details,
+.app.theme-terra .object-library-details .object-position-details {
+  border: 1px solid rgba(200, 175, 255, 0.4) !important;
+  background: linear-gradient(165deg, rgba(90, 70, 160, 0.22), rgba(22, 18, 48, 0.5)) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
+}
+
+body.theme-terra .object-library-details .object-position-summary,
+.app.theme-terra .object-library-details .object-position-summary {
+  font-size: 0.74rem !important;
+  font-weight: 900 !important;
+  padding: 0.32rem 0.45rem !important;
+  color: #fff9e6 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+  background: linear-gradient(165deg, rgba(120, 90, 220, 0.35), rgba(32, 28, 64, 0.75)) !important;
+  border-bottom: 1px solid rgba(200, 175, 255, 0.32) !important;
+}
+
+body.theme-terra .object-library-details .object-position-details > .object-transform-compact,
+.app.theme-terra .object-library-details .object-position-details > .object-transform-compact {
+  margin-left: 0.2rem !important;
+  margin-right: 0.2rem !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-cell,
+.app.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-cell {
+  column-gap: 0.26rem !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .object-transform-compact,
+.app.theme-terra .object-library-details .object-library-controls .object-transform-compact {
+  padding: 0.28rem 0.3rem !important;
+  gap: 0.24rem 0.26rem !important;
+  border-radius: 1rem !important;
+  background: linear-gradient(
+    165deg,
+    rgba(120, 90, 220, 0.28) 0%,
+    rgba(30, 26, 58, 0.55) 100%
+  ) !important;
+  border: 1px solid rgba(200, 175, 255, 0.35) !important;
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-label,
+.app.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-label {
+  font-size: 0.74rem !important;
+  color: #fde68a !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-field,
+.app.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-field {
+  min-height: 2.05rem !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  border-radius: 0.55rem !important;
+  border: 1px solid rgba(200, 175, 255, 0.42) !important;
+  background: linear-gradient(180deg, rgba(50, 44, 92, 0.85), rgba(22, 18, 44, 0.92)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 220, 0.06) !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-field:focus-within,
+.app.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-field:focus-within {
+  border-color: rgba(125, 220, 255, 0.65) !important;
+  box-shadow:
+    0 0 0 2px rgba(168, 85, 247, 0.3),
+    inset 0 1px 0 rgba(255, 250, 220, 0.08) !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-input,
+.app.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-input {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  padding: 0.14rem 1px !important;
+  font-size: 0.74rem !important;
+  color: #fff9e6 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-stepper,
+.app.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-stepper {
+  flex: 0 0 15px !important;
+  width: 15px !important;
+  min-width: 15px !important;
+  max-width: 15px !important;
+  border-left: 1px solid rgba(253, 230, 138, 0.28) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(120, 90, 220, 0.42) 0%,
+    rgba(40, 36, 78, 0.82) 48%,
+    rgba(22, 18, 46, 0.9) 100%
+  ) !important;
+  box-shadow: none !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn,
+.app.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn {
+  color: #fde68a !important;
+  font-size: 6px !important;
+  line-height: 1 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-step-up,
+.app.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-step-up {
+  border-bottom-color: rgba(200, 175, 255, 0.38) !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn:hover:not(:disabled),
+.app.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn:hover:not(:disabled) {
+  background: rgba(168, 85, 247, 0.28) !important;
+  color: #fffef5 !important;
+}
+
+body.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn:active:not(:disabled),
+.app.theme-terra .object-library-details .object-library-controls .object-transform-compact .object-transform-step-btn:active:not(:disabled) {
+  background: rgba(125, 220, 255, 0.18) !important;
+}
+
+/* Универсальная тёплая */
+body.theme-universal-warm .object-library-select,
+.app.theme-universal-warm .object-library-select {
+  color-scheme: dark only !important;
+  min-height: 1.36rem !important;
+  padding: 0.26rem 1.78rem 0.26rem 0.46rem !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  border-radius: 14px !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border)) !important;
+  background-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface2) 88%, var(--accent) 12%), var(--surface2)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Cpath stroke='%23c9a227' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: 0 0, right 0.42rem center !important;
+  background-size: auto, 0.75rem !important;
+  background-color: transparent !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset !important;
+}
+
+body.theme-universal-warm .object-library-select option,
+.app.theme-universal-warm .object-library-select option {
+  background: #2a231c !important;
+  color: #f5efe6 !important;
+  font-weight: 600;
+  padding: 0.35rem 0.5rem !important;
+  border-radius: 8px !important;
+}
+
+body.theme-universal-warm .object-library-select option:checked,
+body.theme-universal-warm .object-library-select option:hover,
+.app.theme-universal-warm .object-library-select option:checked,
+.app.theme-universal-warm .object-library-select option:hover {
+  background: #3d3428 !important;
+  color: #fff8f0 !important;
+}
+
+body.theme-universal-warm .object-library-controls .object-library-actions button,
+.app.theme-universal-warm .object-library-controls .object-library-actions button {
+  font-weight: 700 !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface2) 86%, var(--accent) 14%), var(--surface2)) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28) !important;
+}
+
+body.theme-universal-warm .object-library-controls input[type="text"],
+body.theme-universal-warm .object-library-controls input[type="number"],
+.app.theme-universal-warm .object-library-controls input[type="text"],
+.app.theme-universal-warm .object-library-controls input[type="number"] {
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)) !important;
+}
+
+body.theme-universal-warm .object-library-details .object-frame-label-row #object-key-label-input,
+.app.theme-universal-warm .object-library-details .object-frame-label-row #object-key-label-input {
+  cursor: text !important;
+  caret-color: color-mix(in srgb, var(--accent) 80%, #fff 20%) !important;
+  border-radius: 9px !important;
+  border: 2px dashed color-mix(in srgb, var(--accent) 58%, var(--border)) !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface2) 70%, #ffffff 30%),
+    color-mix(in srgb, var(--surface2) 94%, #000 6%)
+  ) !important;
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease !important;
+}
+
+body.theme-universal-warm .object-library-details .object-frame-label-row #object-key-label-input::placeholder,
+.app.theme-universal-warm .object-library-details .object-frame-label-row #object-key-label-input::placeholder {
+  color: color-mix(in srgb, var(--text) 45%, transparent) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--text) 45%, transparent) !important;
+}
+
+body.theme-universal-warm .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled),
+.app.theme-universal-warm .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 72%, var(--border)) !important;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.26),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent) !important;
+}
+
+body.theme-universal-warm .object-library-details .object-frame-label-row #object-key-label-input:focus,
+body.theme-universal-warm .object-library-details .object-frame-label-row #object-key-label-input:focus-visible,
+.app.theme-universal-warm .object-library-details .object-frame-label-row #object-key-label-input:focus,
+.app.theme-universal-warm .object-library-details .object-frame-label-row #object-key-label-input:focus-visible {
+  outline: none !important;
+  border-style: solid !important;
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--border)) !important;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.18),
+    0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent) !important;
+}
+
+/* Универсальная нейтральная */
+body.theme-universal-neutral .object-library-select,
+.app.theme-universal-neutral .object-library-select {
+  color-scheme: dark only !important;
+  min-height: 1.36rem !important;
+  padding: 0.26rem 1.78rem 0.26rem 0.46rem !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  border-radius: 14px !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border)) !important;
+  background-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface2) 90%, var(--accent) 10%), var(--surface2)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Cpath stroke='%236b9bd1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: 0 0, right 0.42rem center !important;
+  background-size: auto, 0.75rem !important;
+  background-color: transparent !important;
+}
+
+body.theme-universal-neutral .object-library-select option,
+.app.theme-universal-neutral .object-library-select option {
+  background: #252a32 !important;
+  color: #e8ecf5 !important;
+  font-weight: 600;
+  padding: 0.35rem 0.5rem !important;
+  border-radius: 8px !important;
+}
+
+body.theme-universal-neutral .object-library-select option:checked,
+body.theme-universal-neutral .object-library-select option:hover,
+.app.theme-universal-neutral .object-library-select option:checked,
+.app.theme-universal-neutral .object-library-select option:hover {
+  background: #343c48 !important;
+  color: #ffffff !important;
+}
+
+body.theme-universal-neutral .object-library-controls .object-library-actions button,
+.app.theme-universal-neutral .object-library-controls .object-library-actions button {
+  font-weight: 700 !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border)) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface2) 88%, var(--accent) 12%), var(--surface2)) !important;
+}
+
+body.theme-universal-neutral .object-library-details .object-frame-label-row #object-key-label-input,
+.app.theme-universal-neutral .object-library-details .object-frame-label-row #object-key-label-input {
+  cursor: text !important;
+  caret-color: color-mix(in srgb, var(--accent) 85%, #a5c8ff 15%) !important;
+  border-radius: 9px !important;
+  border: 2px dashed color-mix(in srgb, var(--accent) 52%, var(--border)) !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface2) 68%, #ffffff 32%),
+    color-mix(in srgb, var(--surface2) 94%, #000 6%)
+  ) !important;
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.26),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease !important;
+}
+
+body.theme-universal-neutral .object-library-details .object-frame-label-row #object-key-label-input::placeholder,
+.app.theme-universal-neutral .object-library-details .object-frame-label-row #object-key-label-input::placeholder {
+  color: color-mix(in srgb, var(--text) 44%, transparent) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--text) 44%, transparent) !important;
+}
+
+body.theme-universal-neutral .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled),
+.app.theme-universal-neutral .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 68%, var(--border)) !important;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+
+body.theme-universal-neutral .object-library-details .object-frame-label-row #object-key-label-input:focus,
+body.theme-universal-neutral .object-library-details .object-frame-label-row #object-key-label-input:focus-visible,
+.app.theme-universal-neutral .object-library-details .object-frame-label-row #object-key-label-input:focus,
+.app.theme-universal-neutral .object-library-details .object-frame-label-row #object-key-label-input:focus-visible {
+  outline: none !important;
+  border-style: solid !important;
+  border-color: color-mix(in srgb, var(--accent) 58%, var(--border)) !important;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.2),
+    0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent) !important;
+}
+
+/* Строгая тёмная */
+body.theme-strict-dark .object-library-select,
+.app.theme-strict-dark .object-library-select {
+  color-scheme: dark only !important;
+  min-height: 1.34rem !important;
+  padding: 0.24rem 1.75rem 0.24rem 0.44rem !important;
+  font-size: 0.74rem !important;
+  font-weight: 600 !important;
+  border-radius: 14px !important;
+  letter-spacing: 0.01em !important;
+  border: 1px solid var(--border) !important;
+  background-image:
+    linear-gradient(180deg, var(--surface2), color-mix(in srgb, var(--surface2) 85%, #000 15%)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Cpath stroke='%235c7cfa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: 0 0, right 0.4rem center !important;
+  background-size: auto, 0.72rem !important;
+  background-color: transparent !important;
+}
+
+body.theme-strict-dark .object-library-select option,
+.app.theme-strict-dark .object-library-select option {
+  background: #1a1a1f !important;
+  color: #e8e8ed !important;
+  font-weight: 600;
+  padding: 0.35rem 0.5rem !important;
+  border-radius: 8px !important;
+}
+
+body.theme-strict-dark .object-library-select option:checked,
+body.theme-strict-dark .object-library-select option:hover,
+.app.theme-strict-dark .object-library-select option:checked,
+.app.theme-strict-dark .object-library-select option:hover {
+  background: #2e3350 !important;
+  color: #ffffff !important;
+}
+
+body.theme-strict-dark .object-library-select:focus,
+.app.theme-strict-dark .object-library-select:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent) !important;
+}
+
+body.theme-strict-dark .object-library-controls .object-library-actions button,
+.app.theme-strict-dark .object-library-controls .object-library-actions button {
+  font-weight: 600 !important;
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--border) !important;
+  background: linear-gradient(180deg, var(--surface2), color-mix(in srgb, var(--surface2) 88%, #000 12%)) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.theme-strict-dark .object-library-controls .object-library-actions button:hover:not(:disabled),
+.app.theme-strict-dark .object-library-controls .object-library-actions button:hover:not(:disabled) {
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+/* Строгая светлая */
+body.theme-strict-light .object-library-select,
+.app.theme-strict-light .object-library-select {
+  min-height: 1.34rem !important;
+  color-scheme: light only !important;
+  padding: 0.24rem 1.75rem 0.24rem 0.44rem !important;
+  font-size: 0.74rem !important;
+  font-weight: 600 !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  background-image:
+    linear-gradient(180deg, #ffffff, var(--surface2)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Cpath stroke='%233d5afe' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: 0 0, right 0.4rem center !important;
+  background-size: auto, 0.72rem !important;
+  background-color: transparent !important;
+}
+
+body.theme-strict-light .object-library-select option,
+.app.theme-strict-light .object-library-select option {
+  background: #ffffff !important;
+  color: #1a1a1c !important;
+  font-weight: 600;
+  padding: 0.35rem 0.5rem !important;
+  border-radius: 8px !important;
+}
+
+body.theme-strict-light .object-library-select option:checked,
+body.theme-strict-light .object-library-select option:hover,
+.app.theme-strict-light .object-library-select option:checked,
+.app.theme-strict-light .object-library-select option:hover {
+  background: #eef2ff !important;
+  color: #1e3a5f !important;
+}
+
+body.theme-strict-light .object-library-controls .object-library-actions button,
+.app.theme-strict-light .object-library-controls .object-library-actions button {
+  font-weight: 600 !important;
+  border: 1px solid var(--border) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), var(--surface2)) !important;
+}
+
+body.theme-strict-light .object-library-controls input[type="text"],
+body.theme-strict-light .object-library-controls input[type="number"],
+.app.theme-strict-light .object-library-controls input[type="text"],
+.app.theme-strict-light .object-library-controls input[type="number"] {
+  background: #ffffff !important;
+  border: 1px solid var(--border) !important;
+}
+
+body.theme-strict-dark .object-library-details .object-frame-label-row #object-key-label-input,
+.app.theme-strict-dark .object-library-details .object-frame-label-row #object-key-label-input {
+  cursor: text !important;
+  caret-color: var(--accent) !important;
+  border-radius: 8px !important;
+  border: 2px dashed color-mix(in srgb, var(--accent) 48%, var(--border)) !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface2) 74%, #ffffff 26%),
+    color-mix(in srgb, var(--surface2) 96%, #000 4%)
+  ) !important;
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease !important;
+}
+
+body.theme-strict-dark .object-library-details .object-frame-label-row #object-key-label-input::placeholder,
+.app.theme-strict-dark .object-library-details .object-frame-label-row #object-key-label-input::placeholder {
+  color: color-mix(in srgb, var(--text) 46%, transparent) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--text) 46%, transparent) !important;
+}
+
+body.theme-strict-dark .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled),
+.app.theme-strict-dark .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--border)) !important;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent) !important;
+}
+
+body.theme-strict-dark .object-library-details .object-frame-label-row #object-key-label-input:focus,
+body.theme-strict-dark .object-library-details .object-frame-label-row #object-key-label-input:focus-visible,
+.app.theme-strict-dark .object-library-details .object-frame-label-row #object-key-label-input:focus,
+.app.theme-strict-dark .object-library-details .object-frame-label-row #object-key-label-input:focus-visible {
+  outline: none !important;
+  border-style: solid !important;
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--border)) !important;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.22),
+    0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent) !important;
+}
+
+body.theme-strict-light .object-library-details .object-frame-label-row #object-key-label-input,
+.app.theme-strict-light .object-library-details .object-frame-label-row #object-key-label-input {
+  cursor: text !important;
+  caret-color: color-mix(in srgb, var(--accent) 75%, #1e3a8a 25%) !important;
+  border-radius: 8px !important;
+  border: 2px dashed color-mix(in srgb, var(--accent) 40%, var(--border)) !important;
+  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--surface2) 92%, #ffffff 8%) 100%) !important;
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(15, 23, 42, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.95) !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease !important;
+}
+
+body.theme-strict-light .object-library-details .object-frame-label-row #object-key-label-input::placeholder,
+.app.theme-strict-light .object-library-details .object-frame-label-row #object-key-label-input::placeholder {
+  color: color-mix(in srgb, var(--text) 42%, transparent) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--text) 42%, transparent) !important;
+}
+
+body.theme-strict-light .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled),
+.app.theme-strict-light .object-library-details .object-frame-label-row #object-key-label-input:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border)) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  box-shadow:
+    inset 0 2px 5px rgba(15, 23, 42, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 1),
+    0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+
+body.theme-strict-light .object-library-details .object-frame-label-row #object-key-label-input:focus,
+body.theme-strict-light .object-library-details .object-frame-label-row #object-key-label-input:focus-visible,
+.app.theme-strict-light .object-library-details .object-frame-label-row #object-key-label-input:focus,
+.app.theme-strict-light .object-library-details .object-frame-label-row #object-key-label-input:focus-visible {
+  outline: none !important;
+  border-style: solid !important;
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border)) !important;
+  background: #ffffff !important;
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.06),
+    0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent) !important;
+}
+
+/* Mimimitr: кнопка «Сохранить» у названия кадра — максимальная специфичность (#app + id кнопки), чтобы не глушились глобальными правилами темы и flex-рядом */
+body.theme-mimimitr #app.theme-mimimitr #btn-frame-label-save.btn-frame-label-save {
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  width: auto !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding: 0.3rem 0.7rem !important;
+  min-height: 2.45rem !important;
+  height: auto !important;
+  max-height: none !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  white-space: normal !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  border-radius: 10px !important;
+  border: 2px solid color-mix(in srgb, #f97316 35%, #a855f7 58%) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(233, 213, 255, 0.52)) !important;
+  color: #5a139f !important;
+  -webkit-text-fill-color: #5a139f !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.42) inset,
+    0 1px 0 rgba(0, 0, 0, 0.04) !important;
+  transform: none !important;
+}
+
+body.theme-mimimitr #app.theme-mimimitr #btn-frame-label-save.btn-frame-label-save:hover:not(:disabled) {
+  filter: brightness(1.04) saturate(1.05) !important;
+  transform: none !important;
+}
+
+body.theme-mimimitr #app.theme-mimimitr #btn-frame-label-save.btn-frame-label-save:active:not(:disabled) {
+  transform: translateY(1px) !important;
+}
+
+body.theme-mimimitr #app.theme-mimimitr .object-frame-label-row #object-key-label-input {
+  align-self: stretch !important;
+  box-sizing: border-box !important;
+  min-height: 2.45rem !important;
+  height: auto !important;
+  padding: 0.3rem 0.42rem !important;
+  font-size: 0.72rem !important;
+  line-height: 1.15 !important;
+  font-weight: 700 !important;
+  cursor: text !important;
+  caret-color: #7c3aed !important;
+  background: linear-gradient(180deg, #ffffff 0%, #faf7ff 55%, #f3ecff 100%) !important;
+  border: 2px dashed color-mix(in srgb, #a855f7 55%, #c4b5fd 45%) !important;
+  border-radius: 10px !important;
+  box-shadow:
+    inset 0 2px 5px rgba(91, 33, 182, 0.07),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.65) !important;
+  color: #4c1d95 !important;
+  -webkit-text-fill-color: #4c1d95 !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease !important;
+}
+
+body.theme-mimimitr #app.theme-mimimitr .object-frame-label-row #object-key-label-input::placeholder {
+  color: rgba(76, 29, 149, 0.42) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  -webkit-text-fill-color: rgba(76, 29, 149, 0.42) !important;
+}
+
+body.theme-mimimitr #app.theme-mimimitr .object-frame-label-row #object-key-label-input:hover:not(:disabled) {
+  border-color: color-mix(in srgb, #9333ea 65%, #c4b5fd 35%) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfaff 50%, #f5efff 100%) !important;
+  box-shadow:
+    inset 0 2px 6px rgba(91, 33, 182, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.92),
+    0 0 0 1px rgba(167, 139, 250, 0.22) !important;
+}
+
+body.theme-mimimitr #app.theme-mimimitr .object-frame-label-row #object-key-label-input:focus,
+body.theme-mimimitr #app.theme-mimimitr .object-frame-label-row #object-key-label-input:focus-visible {
+  outline: none !important;
+  border-style: solid !important;
+  border-color: rgba(124, 58, 237, 0.72) !important;
+  background: #ffffff !important;
+  box-shadow:
+    inset 0 1px 3px rgba(91, 33, 182, 0.06),
+    0 0 0 2px rgba(255, 255, 255, 0.95),
+    0 0 0 4px rgba(167, 139, 250, 0.45) !important;
+}
+
+/* Оглавление кадров: кнопка и всплывающая панель (как «игрушечные» кнопки темы) */
+body.theme-mimimitr .btn-frame-toc,
+.app.theme-mimimitr .btn-frame-toc {
+  border: 2px solid var(--mimi-btn-ring-orange) !important;
+  border-radius: 2em !important;
+  padding: 0.26rem 0.62rem 0.26rem 0.48rem !important;
+  font-weight: 800 !important;
+  color: #5a139f !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 236, 224, 0.92)) !important;
+  box-shadow:
+    0 0 0 2px var(--mimi-btn-ring-lilac),
+    0 3px 0 rgba(0, 0, 0, 0.07),
+    0 5px 14px rgba(91, 33, 182, 0.12) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
+}
+
+body.theme-mimimitr .btn-frame-toc:hover,
+.app.theme-mimimitr .btn-frame-toc:hover {
+  filter: brightness(1.03) saturate(1.04) !important;
+  box-shadow:
+    0 0 0 2px var(--mimi-btn-ring-lilac),
+    0 4px 0 rgba(0, 0, 0, 0.06),
+    0 8px 20px rgba(156, 98, 255, 0.22) !important;
+}
+
+body.theme-mimimitr .btn-frame-toc:active,
+.app.theme-mimimitr .btn-frame-toc:active {
+  transform: translateY(1px) scale(0.99) !important;
+}
+
+body.theme-mimimitr .frame-toc-backdrop,
+.app.theme-mimimitr .frame-toc-backdrop {
+  background: rgba(45, 30, 52, 0.34) !important;
+  backdrop-filter: blur(10px) saturate(1.02) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.02) !important;
+}
+
+body.theme-mimimitr .frame-toc-panel,
+.app.theme-mimimitr .frame-toc-panel {
+  border: 1px solid rgba(100, 70, 140, 0.35) !important;
+  background: #fffefb !important;
+  color: #291934 !important;
+  font-family: var(--font), "Segoe UI", sans-serif !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.65) inset,
+    0 14px 40px rgba(45, 25, 75, 0.12) !important;
+}
+
+body.theme-mimimitr .frame-toc-panel-header,
+.app.theme-mimimitr .frame-toc-panel-header {
+  border-bottom: 1px solid rgba(100, 70, 140, 0.14) !important;
+  background: #fff9f4 !important;
+}
+
+body.theme-mimimitr .frame-toc-title,
+.app.theme-mimimitr .frame-toc-title {
+  color: #291934 !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+  -webkit-text-fill-color: #291934 !important;
+}
+
+body.theme-mimimitr .frame-toc-close,
+.app.theme-mimimitr .frame-toc-close {
+  color: #5b4570 !important;
+  border-radius: 9px !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-width: 1.815rem !important;
+  transform: none !important;
+  background: transparent !important;
+}
+body.theme-mimimitr .frame-toc-close:hover,
+.app.theme-mimimitr .frame-toc-close:hover {
+  color: #291934 !important;
+  background: rgba(124, 58, 237, 0.1) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+body.theme-mimimitr .frame-toc-close::after,
+.app.theme-mimimitr .frame-toc-close::after {
+  opacity: 0.85 !important;
+}
+
+body.theme-mimimitr .frame-toc-hint,
+.app.theme-mimimitr .frame-toc-hint {
+  color: #4d3d5c !important;
+  opacity: 1 !important;
+  font-weight: 500 !important;
+  text-shadow: none !important;
+}
+
+body.theme-mimimitr .frame-toc-search,
+.app.theme-mimimitr .frame-toc-search {
+  border-radius: 8px !important;
+  border: 1px solid rgba(100, 70, 120, 0.28) !important;
+  background: #ffffff !important;
+  color: #291934 !important;
+  -webkit-text-fill-color: #291934 !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+}
+body.theme-mimimitr .frame-toc-search::placeholder,
+.app.theme-mimimitr .frame-toc-search::placeholder {
+  color: rgba(41, 25, 52, 0.45) !important;
+  -webkit-text-fill-color: rgba(41, 25, 52, 0.45) !important;
+}
+
+body.theme-mimimitr .frame-toc-item,
+.app.theme-mimimitr .frame-toc-item {
+  color: #291934 !important;
+  -webkit-text-fill-color: #291934 !important;
+  text-shadow: none !important;
+  font-weight: 500 !important;
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 0.31rem 0.46rem !important;
+  transform: none !important;
+  background: transparent !important;
+}
+body.theme-mimimitr .frame-toc-item:hover,
+.app.theme-mimimitr .frame-toc-item:hover,
+body.theme-mimimitr .frame-toc-item.frame-toc-item--sync-hover,
+.app.theme-mimimitr .frame-toc-item.frame-toc-item--sync-hover {
+  background: rgba(124, 58, 237, 0.09) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+body.theme-mimimitr .frame-toc-item.frame-toc-item--active,
+.app.theme-mimimitr .frame-toc-item.frame-toc-item--active {
+  color: #3b0f68 !important;
+  -webkit-text-fill-color: #3b0f68 !important;
+  font-weight: 700 !important;
+  background: rgba(124, 58, 237, 0.12) !important;
+  box-shadow: inset 0 0 0 1px rgba(124, 58, 237, 0.35) !important;
+}
+body.theme-mimimitr .frame-toc-num,
+.app.theme-mimimitr .frame-toc-num {
+  color: #5b4a6a !important;
+  opacity: 1 !important;
+}
+body.theme-mimimitr .frame-toc-label,
+.app.theme-mimimitr .frame-toc-label {
+  color: inherit !important;
+}
+body.theme-mimimitr .frame-toc-label.frame-toc-label--empty,
+.app.theme-mimimitr .frame-toc-label.frame-toc-label--empty {
+  color: #6e5f7d !important;
+  -webkit-text-fill-color: #6e5f7d !important;
+}
+body.theme-mimimitr .frame-toc-list li.frame-toc-empty,
+.app.theme-mimimitr .frame-toc-list li.frame-toc-empty {
+  color: #6e5f7d !important;
+  font-style: italic !important;
+  text-shadow: none !important;
+}
+
+body.theme-terra .btn-frame-toc,
+.app.theme-terra .btn-frame-toc {
+  border: 2px solid rgba(200, 175, 255, 0.55) !important;
+  border-radius: 1.1em !important;
+  font-weight: 800 !important;
+  color: #fff9e6 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+  background: linear-gradient(
+    165deg,
+    rgba(130, 95, 230, 0.55) 0%,
+    rgba(36, 30, 72, 0.92) 100%
+  ) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+    0 2px 10px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.theme-terra .btn-frame-toc:hover,
+.app.theme-terra .btn-frame-toc:hover {
+  border-color: rgba(255, 214, 140, 0.55) !important;
+  filter: brightness(1.08) !important;
+}
+
+body.theme-terra .frame-toc-backdrop,
+.app.theme-terra .frame-toc-backdrop {
+  background: rgba(6, 4, 18, 0.5) !important;
+  backdrop-filter: blur(10px) saturate(1.06) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.06) !important;
+}
+
+body.theme-terra .frame-toc-panel,
+.app.theme-terra .frame-toc-panel {
+  border: 1px solid rgba(200, 175, 255, 0.38) !important;
+  background: linear-gradient(
+    165deg,
+    rgba(56, 44, 108, 0.97) 0%,
+    rgba(16, 13, 36, 0.99) 100%
+  ) !important;
+  color: #fff9e6 !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 14px 40px rgba(0, 0, 0, 0.42) !important;
+}
+
+body.theme-terra .frame-toc-panel-header,
+.app.theme-terra .frame-toc-panel-header {
+  border-bottom-color: rgba(200, 175, 255, 0.22) !important;
+  background: rgba(36, 28, 72, 0.55) !important;
+}
+
+body.theme-terra .frame-toc-title,
+.app.theme-terra .frame-toc-title {
+  color: #fff9e6 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.theme-terra .frame-toc-close,
+.app.theme-terra .frame-toc-close {
+  color: rgba(255, 249, 230, 0.75) !important;
+}
+
+body.theme-terra .frame-toc-close:hover,
+.app.theme-terra .frame-toc-close:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #fff9e6 !important;
+}
+
+body.theme-terra .frame-toc-hint,
+.app.theme-terra .frame-toc-hint {
+  color: rgba(253, 230, 138, 0.88) !important;
+}
+
+body.theme-terra .frame-toc-search,
+.app.theme-terra .frame-toc-search {
+  border-radius: 8px !important;
+  border: 1px solid rgba(200, 175, 255, 0.38) !important;
+  background: rgba(22, 18, 48, 0.75) !important;
+  color: #fff9e6 !important;
+}
+
+body.theme-terra .frame-toc-search::placeholder,
+.app.theme-terra .frame-toc-search::placeholder {
+  color: rgba(255, 249, 230, 0.45) !important;
+}
+
+body.theme-terra .frame-toc-item,
+.app.theme-terra .frame-toc-item {
+  background: transparent !important;
+  color: #fff9e6 !important;
+}
+
+body.theme-terra .frame-toc-item:hover,
+.app.theme-terra .frame-toc-item:hover,
+body.theme-terra .frame-toc-item.frame-toc-item--sync-hover,
+.app.theme-terra .frame-toc-item.frame-toc-item--sync-hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.theme-terra .frame-toc-item.frame-toc-item--active,
+.app.theme-terra .frame-toc-item.frame-toc-item--active {
+  background: rgba(124, 58, 237, 0.34) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 214, 140, 0.42) !important;
+}
+
+body.theme-terra .frame-toc-list li.frame-toc-empty,
+.app.theme-terra .frame-toc-list li.frame-toc-empty {
+  color: rgba(253, 230, 138, 0.75) !important;
+}
+
+/* ========== mimimitr: модалка звукозаписи (плотный тёмный металл + контраст) ========== */
+body.theme-mimimitr .voice-rec-modal-box,
+.app.theme-mimimitr .voice-rec-modal-box {
+  border: 4px solid rgba(190, 150, 255, 0.95);
+  background:
+    linear-gradient(
+      165deg,
+      #2a1f38 0%,
+      #1e1528 18%,
+      #241a32 38%,
+      #1a1222 58%,
+      #2c2038 78%,
+      #22182c 100%
+    ),
+    linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0) 38%,
+      rgba(0, 0, 0, 0.22) 62%,
+      rgba(255, 255, 255, 0.08) 100%
+    ),
+    radial-gradient(120% 90% at 18% 12%, rgba(200, 170, 255, 0.22), transparent 52%),
+    radial-gradient(90% 70% at 88% 92%, rgba(120, 210, 255, 0.12), transparent 48%);
+  background-blend-mode: normal, soft-light, normal, normal;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+    0 0 0 3px rgba(40, 28, 58, 0.95) inset,
+    0 0 0 8px rgba(150, 110, 220, 0.35),
+    0 18px 44px rgba(0, 0, 0, 0.55),
+    0 0 48px rgba(120, 80, 200, 0.28);
+}
+
+body.theme-mimimitr .voice-rec-modal-box .modal-title,
+.app.theme-mimimitr .voice-rec-modal-box .modal-title {
+  color: #f5e8ff;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(200, 160, 255, 0.45);
+}
+
+body.theme-mimimitr .voice-rec-modal-box .modal-subtitle,
+body.theme-mimimitr .voice-rec-hotkeys,
+body.theme-mimimitr .voice-rec-format-label,
+.app.theme-mimimitr .voice-rec-modal-box .modal-subtitle,
+.app.theme-mimimitr .voice-rec-hotkeys,
+.app.theme-mimimitr .voice-rec-format-label {
+  color: rgba(220, 205, 245, 0.88);
+}
+
+body.theme-mimimitr .voice-rec-help-details > summary,
+.app.theme-mimimitr .voice-rec-help-details > summary {
+  color: #f8f1ff;
+  text-shadow: 0 0 8px rgba(190, 150, 255, 0.24);
+}
+
+body.theme-mimimitr #voice-rec-modal .voice-rec-help-details > summary#voice-rec-modal-subtitle,
+.app.theme-mimimitr #voice-rec-modal .voice-rec-help-details > summary#voice-rec-modal-subtitle {
+  display: inline-block !important;
+  padding: 0.24rem 0.5rem !important;
+  border-radius: 10px !important;
+  background: linear-gradient(140deg, rgba(190, 145, 255, 0.34), rgba(142, 112, 216, 0.3)) !important;
+  border: 1px solid rgba(209, 178, 255, 0.5) !important;
+  color: #fff4ff !important;
+  text-shadow: none !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+}
+
+body.theme-mimimitr .voice-rec-help-details > summary:hover,
+.app.theme-mimimitr .voice-rec-help-details > summary:hover {
+  color: #ffffff;
+}
+
+body.theme-mimimitr .voice-rec-help-body,
+.app.theme-mimimitr .voice-rec-help-body {
+  color: rgba(223, 210, 245, 0.92);
+  border-color: rgba(150, 120, 200, 0.55);
+  background: linear-gradient(180deg, rgba(42, 31, 58, 0.92), rgba(32, 24, 47, 0.94));
+}
+
+body.theme-mimimitr .voice-rec-help-body a,
+.app.theme-mimimitr .voice-rec-help-body a {
+  color: #bce9ff;
+}
+
+body.theme-mimimitr .voice-rec-help-body a:hover,
+.app.theme-mimimitr .voice-rec-help-body a:hover {
+  color: #def3ff;
+}
+
+body.theme-mimimitr .voice-rec-status,
+.app.theme-mimimitr .voice-rec-status {
+  background: linear-gradient(180deg, rgba(45, 34, 62, 0.92), rgba(32, 24, 48, 0.94));
+  border-color: rgba(160, 130, 220, 0.55);
+  color: rgba(235, 220, 255, 0.92);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* Чтобы плашка уже при открытии модалки выглядела "живой", а не обычной */
+body.theme-mimimitr .voice-rec-status.is-ready,
+.app.theme-mimimitr .voice-rec-status.is-ready {
+  border-color: rgba(120, 206, 255, 0.9) !important;
+  color: #ffffff !important;
+  font-weight: 800;
+  background:
+    linear-gradient(132deg, rgba(129, 186, 255, 0.92), rgba(154, 132, 255, 0.9)) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.28) inset,
+    0 0 18px rgba(125, 182, 255, 0.4),
+    0 0 28px rgba(146, 112, 255, 0.24) !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.theme-mimimitr .voice-rec-status.is-live,
+.app.theme-mimimitr .voice-rec-status.is-live {
+  border-color: rgba(255, 96, 138, 0.96) !important;
+  color: #ffffff !important;
+  font-weight: 900;
+  background:
+    linear-gradient(132deg, rgba(255, 97, 143, 0.96), rgba(255, 61, 103, 0.94)) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.26) inset,
+    0 0 18px rgba(255, 73, 121, 0.48),
+    0 0 32px rgba(255, 73, 121, 0.36) !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4) !important;
+}
+
+body.theme-mimimitr .voice-rec-status.is-paused,
+.app.theme-mimimitr .voice-rec-status.is-paused {
+  border-color: rgba(255, 200, 90, 0.96) !important;
+  color: #3f2a10 !important;
+  font-weight: 900;
+  background:
+    linear-gradient(132deg, rgba(255, 230, 160, 0.97), rgba(255, 190, 106, 0.95)) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.28) inset,
+    0 0 18px rgba(255, 185, 88, 0.46),
+    0 0 30px rgba(255, 156, 74, 0.28) !important;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+}
+
+body.theme-mimimitr .voice-rec-status.is-error,
+.app.theme-mimimitr .voice-rec-status.is-error {
+  border-color: rgba(255, 103, 103, 0.98) !important;
+  color: #ffffff !important;
+  font-weight: 900;
+  background:
+    linear-gradient(132deg, rgba(255, 109, 109, 0.97), rgba(240, 64, 64, 0.95)) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22) inset,
+    0 0 18px rgba(255, 104, 104, 0.46),
+    0 0 30px rgba(255, 82, 82, 0.3) !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4) !important;
+}
+
+body.theme-mimimitr .voice-rec-format-select,
+.app.theme-mimimitr .voice-rec-format-select {
+  border-color: rgba(150, 120, 200, 0.65);
+  background: linear-gradient(180deg, rgba(52, 40, 72, 0.95), rgba(38, 28, 54, 0.98));
+  color: rgba(238, 228, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35) inset;
+}
+
+body.theme-mimimitr .voice-rec-format-select option,
+.app.theme-mimimitr .voice-rec-format-select option {
+  color: #efe7ff !important;
+  background: #1f162d !important;
+}
+
+body.theme-mimimitr .voice-rec-format-select option:checked,
+.app.theme-mimimitr .voice-rec-format-select option:checked {
+  color: #ffffff !important;
+  background: #3a2854 !important;
+}
+
+/* .audio-track-nav-btn — стиль как у .toolbar, см. MIMIMITR_AUDIO_AS_TOOLBAR */
+
+body.theme-mimimitr .audio-track-pan-indicator,
+.app.theme-mimimitr .audio-track-pan-indicator {
+  color: #6d5393;
+  border-color: rgba(182, 149, 222, 0.72);
+  background: linear-gradient(180deg, rgba(248, 240, 255, 0.98), rgba(234, 220, 248, 0.96));
+}
+
+body.theme-mimimitr .voice-rec-time,
+.app.theme-mimimitr .voice-rec-time {
+  color: #f0e4ff;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.65),
+    0 0 16px rgba(180, 140, 255, 0.45);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  width: 100%;
+}
+
+@keyframes mimimitr-voice-time-pulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.02);
+    filter: brightness(1.08);
+  }
+}
+
+@keyframes mimimitr-rec-dot-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(186, 119, 255, 0.95) inset,
+      0 0 14px rgba(255, 45, 98, 0.86),
+      0 0 26px rgba(181, 109, 255, 0.52),
+      0 0 34px rgba(255, 45, 98, 0.38);
+    opacity: 1;
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(204, 136, 255, 1) inset,
+      0 0 18px rgba(255, 45, 98, 1),
+      0 0 34px rgba(193, 120, 255, 0.74),
+      0 0 42px rgba(255, 45, 98, 0.5);
+    opacity: 0.82;
+  }
+}
+
+body.theme-mimimitr #voice-rec-modal.is-recording .voice-rec-time,
+.app.theme-mimimitr #voice-rec-modal.is-recording .voice-rec-time {
+  animation: mimimitr-voice-time-pulse 1.15s ease-in-out infinite;
+}
+
+body.theme-mimimitr #voice-rec-modal.is-recording .voice-rec-time::before,
+.app.theme-mimimitr #voice-rec-modal.is-recording .voice-rec-time::before {
+  content: "";
+  width: 1.36rem;
+  height: 1.36rem;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 28%, #ffd9e6 0%, #ff3f79 42%, #d70847 100%);
+  animation: mimimitr-rec-dot-glow 1.05s ease-in-out infinite;
+  flex: 0 0 auto;
+}
+
+body.theme-mimimitr .voice-rec-btn,
+.app.theme-mimimitr .voice-rec-btn {
+  border-color: rgba(217, 192, 237, 0.85);
+  background: linear-gradient(180deg, rgba(255, 252, 255, 0.95), rgba(247, 237, 255, 0.9));
+  color: #5a456f;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+}
+
+body.theme-mimimitr .voice-rec-btn-primary,
+.app.theme-mimimitr .voice-rec-btn-primary {
+  border-color: rgba(245, 141, 180, 0.75);
+  background: linear-gradient(180deg, rgba(255, 176, 205, 0.92), rgba(246, 141, 188, 0.9));
+  color: #fff;
+}
+
+body.theme-mimimitr .voice-rec-btn-accent,
+.app.theme-mimimitr .voice-rec-btn-accent {
+  border-color: rgba(128, 211, 188, 0.8);
+  background: linear-gradient(180deg, rgba(154, 228, 207, 0.92), rgba(107, 202, 179, 0.9));
+  color: #fff;
+}
+
+/* Во время активной записи: Запись — полупрозрачно-бирюзовая; Пауза/Стоп — яркие */
+body.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-start,
+.app.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-start {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(70, 209, 214, 0.9);
+  background:
+    linear-gradient(180deg, rgba(182, 247, 246, 0.66), rgba(91, 214, 218, 0.58)),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.1) 42%, rgba(255, 255, 255, 0) 56%);
+  color: #1c4d58;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.62) inset,
+    0 0 16px rgba(73, 216, 224, 0.44),
+    0 0 26px rgba(73, 216, 224, 0.22);
+}
+
+body.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-pause,
+body.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-stop,
+.app.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-pause,
+.app.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-stop {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(255, 173, 80, 0.96);
+  background:
+    linear-gradient(180deg, rgba(255, 241, 205, 0.96), rgba(255, 196, 124, 0.95)),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0) 55%);
+  color: #5a2f12;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset,
+    0 0 18px rgba(255, 173, 80, 0.46),
+    0 0 26px rgba(255, 125, 95, 0.3);
+}
+
+body.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-stop,
+.app.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-stop {
+  border-color: rgba(255, 123, 151, 0.96);
+  background: linear-gradient(180deg, rgba(255, 190, 210, 0.98), rgba(255, 135, 165, 0.95));
+  color: #611f37;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.62) inset,
+    0 0 18px rgba(255, 123, 151, 0.5),
+    0 0 26px rgba(255, 123, 151, 0.34);
+}
+
+/* Во время записи у «Применить» убрать цветную заливку */
+body.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-apply,
+.app.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-apply {
+  border-color: rgba(199, 174, 224, 0.82);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(250, 243, 255, 0.78));
+  color: #5a456f;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.68) inset;
+}
+
+@keyframes mimimitr-voice-btn-shine {
+  0% {
+    transform: translateX(-140%) skewX(-16deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  55% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translateX(180%) skewX(-16deg);
+    opacity: 0;
+  }
+}
+
+body.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-start::after,
+body.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-pause::after,
+body.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-stop::after,
+.app.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-start::after,
+.app.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-pause::after,
+.app.theme-mimimitr #voice-rec-modal.is-recording #btn-voice-rec-stop::after {
+  content: "";
+  position: absolute;
+  top: -12%;
+  bottom: -12%;
+  left: 0;
+  width: 46%;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.75) 45%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: mimimitr-voice-btn-shine 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Яркая плашка "Запись остановлена..." именно для mimimitr */
+body.theme-mimimitr .voice-rec-status.is-done,
+.app.theme-mimimitr .voice-rec-status.is-done {
+  border-color: rgba(52, 211, 153, 0.98) !important;
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  font-size: 0.94rem !important;
+  letter-spacing: 0.012em;
+  background:
+    linear-gradient(132deg, rgba(0, 219, 190, 0.99), rgba(34, 197, 94, 0.97)) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.26) inset,
+    0 0 24px rgba(34, 197, 94, 0.48),
+    0 0 32px rgba(20, 184, 166, 0.34),
+    0 0 0 2px rgba(0, 230, 193, 0.34) !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* mimimitr: аудиоблок — иконки (глобальный «пухлый» button больше не перебивает — см. :not выше) */
+body.theme-mimimitr .audio-timeline-row .audio-track-mute-btn,
+.app.theme-mimimitr .audio-timeline-row .audio-track-mute-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-mute-icon,
+.app.theme-mimimitr .audio-timeline-row .audio-mute-icon {
+  width: 23px !important;
+  height: 23px !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-track-preview-btn,
+.app.theme-mimimitr .audio-timeline-row .audio-track-preview-btn {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-track-preview-icon,
+.app.theme-mimimitr .audio-timeline-row .audio-track-preview-icon {
+  width: 19px !important;
+  height: 19px !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-track-preview-btn:disabled,
+.app.theme-mimimitr .audio-timeline-row .audio-track-preview-btn:disabled {
+  opacity: 0.42 !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-clip-actions .audio-clip-tool-btn,
+.app.theme-mimimitr .audio-timeline-row .audio-clip-actions .audio-clip-tool-btn {
+  width: 2.75rem !important;
+  height: 2.75rem !important;
+  min-width: 2.75rem !important;
+  min-height: 2.75rem !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-clip-actions .audio-clip-tool-icon,
+.app.theme-mimimitr .audio-timeline-row .audio-clip-actions .audio-clip-tool-icon {
+  width: 1.65rem !important;
+  height: 1.65rem !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-track-nav-btn,
+.app.theme-mimimitr .audio-timeline-row .audio-track-nav-btn {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-nav-icon,
+.app.theme-mimimitr .audio-timeline-row .audio-nav-icon {
+  width: 17px !important;
+  height: 17px !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-track-nav-btn:disabled,
+.app.theme-mimimitr .audio-timeline-row .audio-track-nav-btn:disabled {
+  opacity: 0.38 !important;
+}
+body.theme-mimimitr .audio-timeline-row .btn-add-track-icon,
+.app.theme-mimimitr .audio-timeline-row .btn-add-track-icon {
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-track-action-icon,
+.app.theme-mimimitr .audio-timeline-row .audio-track-action-icon {
+  width: 1.12rem !important;
+  height: 1.12rem !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-track-delete-icon,
+.app.theme-mimimitr .audio-timeline-row .audio-track-delete-icon {
+  width: 1.28rem !important;
+  height: 1.28rem !important;
+}
+
+/* Селекты и поля слева у дорожки + индикатор — тот же металл */
+body.theme-mimimitr .audio-timeline-row .audio-track-start-frame-select,
+.app.theme-mimimitr .audio-timeline-row .audio-track-start-frame-select,
+body.theme-mimimitr .audio-timeline-row .audio-track-speed-input,
+.app.theme-mimimitr .audio-timeline-row .audio-track-speed-input {
+  padding: 0.12rem 0.42rem !important;
+  min-height: 1.28rem !important;
+  font-size: 0.7rem !important;
+  font-weight: 800 !important;
+  color: #3b234e !important;
+  border: 2px solid rgba(255, 188, 140, 0.94) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #fffefb 0%, #e8e0f8 45%, #d4c4ec 100%) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 5px rgba(55, 35, 95, 0.14),
+    0 0 0 2px rgba(162, 108, 255, 0.32),
+    0 2px 6px rgba(80, 50, 130, 0.12) !important;
+}
+body.theme-mimimitr .audio-timeline-row .audio-track-pan-indicator,
+.app.theme-mimimitr .audio-timeline-row .audio-track-pan-indicator {
+  font-weight: 900 !important;
+  font-size: 0.62rem !important;
+  color: #3b234e !important;
+  border: 2px solid rgba(255, 188, 140, 0.85) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(175deg, #fffefb 0%, #e4daf6 55%, #cfc0e8 100%) !important;
+  box-shadow:
+    inset 0 1px 3px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 4px rgba(60, 40, 100, 0.12),
+    0 0 0 1px rgba(162, 108, 255, 0.28) !important;
+}
+
+/* Карточка «Звук»: выпадающая шапка и выбор микрофона */
+body.theme-mimimitr .timeline-sound-details > .timeline-sound-summary,
+.app.theme-mimimitr .timeline-sound-details > .timeline-sound-summary {
+  list-style: none !important;
+  padding: 0.28rem 0.65rem !important;
+  font-weight: 800 !important;
+  color: #3b234e !important;
+  border: 2px solid rgba(255, 188, 140, 0.94) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(168deg, #fffefb 0%, #ebe2ff 50%, #d8c8f0 100%) !important;
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, 0.82),
+    inset 0 -3px 6px rgba(55, 35, 95, 0.12),
+    0 0 0 2px rgba(162, 108, 255, 0.35),
+    0 3px 10px rgba(90, 55, 140, 0.12) !important;
+}
+body.theme-mimimitr .timeline-sound-details #audio-input-select.sound-mic-select,
+.app.theme-mimimitr .timeline-sound-details #audio-input-select.sound-mic-select {
+  padding: 0.22rem 0.5rem !important;
+  min-height: 1.38rem !important;
+  font-size: 0.74rem !important;
+  font-weight: 800 !important;
+  color: #3b234e !important;
+  border: 2px solid rgba(255, 188, 140, 0.94) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #fffefb 0%, #e8e0f8 50%, #d4c4ec 100%) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.88),
+    inset 0 -3px 5px rgba(55, 35, 95, 0.12),
+    0 0 0 2px rgba(162, 108, 255, 0.3),
+    0 2px 6px rgba(80, 50, 130, 0.1) !important;
+}
+body.theme-mimimitr .timeline-sound-details .sound-toolbar-btn-icon,
+.app.theme-mimimitr .timeline-sound-details .sound-toolbar-btn-icon {
+  width: 1.28rem !important;
+  height: 1.28rem !important;
+  flex-shrink: 0 !important;
 }
