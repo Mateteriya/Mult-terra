@@ -848,7 +848,9 @@ body.theme-mimimitr .tool-dropdown-item {
   font-size: 0.82rem !important;
   border-radius: 10px !important;
 }
-body.theme-mimimitr .shape-fill-btn {
+/* Не трогаем Ж/К, ◧◫◨ и компактную «Обводку» в меню «Текст» — размеры в styles.css / блоке в конце файла */
+body.theme-mimimitr .shape-fill-btn:not(.text-style-toggle):not(.text-align-btn):not(.text-outline-toggle-label),
+.app.theme-mimimitr .shape-fill-btn:not(.text-style-toggle):not(.text-align-btn):not(.text-outline-toggle-label) {
   padding: 0.3rem 0.55rem !important;
   font-size: 0.78rem !important;
   border-radius: 999px !important;
@@ -4647,6 +4649,14 @@ body.theme-mimimitr .panel-left .tool-wrap-shape .tool-dropdown {
   z-index: 8100 !important;
 }
 
+/* mimimitr: выпадашка «Текст» строго под плиткой, по центру (общий стиль — вправо для terra и др.). */
+body.theme-mimimitr .tool-wrap-text .tool-dropdown,
+.app.theme-mimimitr .tool-wrap-text .tool-dropdown {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+}
+
 /* mimimitr: финальный контраст для подписей в автосейве и палитре (поверх всех правил) */
 body.theme-mimimitr #autosave-restore-modal .modal-subtitle,
 .app.theme-mimimitr #autosave-restore-modal .modal-subtitle,
@@ -7666,4 +7676,56 @@ body.theme-mimimitr .timeline-sound-details .sound-toolbar-btn-icon,
   width: 1.28rem !important;
   height: 1.28rem !important;
   flex-shrink: 0 !important;
+}
+
+/* Меню «Текст»: одна строка Ж К ◧ ◫ ◨ — компакт, конец каскада */
+#text-submenu .text-submenu-format-row.shape-fill-mode {
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+#text-submenu .text-submenu-format-row-tools .shape-fill-btn.text-style-toggle,
+#text-submenu .text-submenu-format-row-tools .shape-fill-btn.text-align-btn {
+  flex: 0 0 1.65rem !important;
+  width: 1.65rem !important;
+  max-width: 1.65rem !important;
+  min-width: 1.65rem !important;
+  padding: 0.06rem 0.08rem !important;
+  font-size: 0.7rem !important;
+  line-height: 1 !important;
+  min-height: 1.32rem !important;
+  max-height: 1.65rem;
+  border-radius: 6px !important;
+  box-sizing: border-box !important;
+}
+#text-submenu .text-submenu-format-row-tools .shape-fill-btn.text-style-toggle strong,
+#text-submenu .text-submenu-format-row-tools .shape-fill-btn.text-style-toggle em {
+  font-size: 0.92em !important;
+  line-height: 1 !important;
+}
+#text-submenu .text-submenu-format-row-tools .shape-fill-btn.text-style-toggle::after,
+#text-submenu .text-submenu-format-row-tools .shape-fill-btn.text-align-btn::after {
+  inset: -2px !important;
+  border-radius: 7px !important;
+}
+#text-submenu .text-submenu-outline-stack {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0.24rem !important;
+}
+#text-submenu .text-submenu-outline-stack .text-outline-toggle-label.shape-fill-btn.cut-mode-btn {
+  padding: 0.12rem 0.26rem !important;
+  font-size: 0.74rem !important;
+  line-height: 1.15 !important;
+  border-radius: 8px !important;
+  width: auto !important;
+  max-width: 5rem !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+#text-submenu .text-submenu-outline-stack .text-outline-color-compact input[type="color"] {
+  width: 2.26rem !important;
+  height: 1.63rem !important;
+  border-radius: 5px !important;
 }

@@ -9,7 +9,8 @@
   const canvas = document.getElementById('canvas');
   const ctx = (function () {
     try {
-      return canvas.getContext('2d', { alpha: false, desynchronized: true });
+      /* Без desynchronized: иначе при частом composite во время перетаскивания текста на части GPU возможны «рваные» кадры и хвосты/фантомы. */
+      return canvas.getContext('2d', { alpha: false });
     } catch (e0) {
       return canvas.getContext('2d');
     }
@@ -296,6 +297,8 @@
   let textEditingActive = false;
   let textEditAnchorX = 0;
   let textEditAnchorY = 0;
+  /** Отступ окна ввода вправо от точки вставки (экранные px), чтобы не перекрывать превью текста на холсте. */
+  const TEXT_EDIT_OVERLAY_GAP_RIGHT_PX = 192;
   /** Пользователь сдвинул окно ввода текста — не привязывать left/top к якорю на холсте. */
   let textEditOverlayUserDragged = false;
   let textEditDragActive = false;
@@ -5149,7 +5152,12 @@
     const c2 = document.createElement('canvas');
     c2.width = canvasEl.width;
     c2.height = canvasEl.height;
-    c2.getContext('2d').drawImage(canvasEl, 0, 0);
+    const cx = getLayerCanvasContext(c2);
+    if (!cx) return c2;
+    try {
+      cx.imageSmoothingEnabled = false;
+    } catch (eCl) {}
+    cx.drawImage(canvasEl, 0, 0);
     return c2;
   }
 
@@ -5889,9 +5897,12 @@
         py = cy + R * Math.sin(a);
         tang = a - Math.PI / 2;
       }
+      const outlineLw = ent.outline ? Math.max(2, Math.round(size * 0.14)) : 0;
+      const oHalf = ent.outline ? Math.ceil(outlineLw / 2) : 0;
+      const oBump = ent.outline ? Math.round(size * 0.12) + oHalf : 0;
       const cw = ch.trim() ? tctx.measureText(ch).width : size * 0.35;
-      const hw = cw / 2 + padChar + (ent.outline ? Math.round(size * 0.12) : 0);
-      const hh = size * 0.65 + padChar;
+      const hw = cw / 2 + padChar + oBump;
+      const hh = size * 0.65 + padChar + oHalf;
       const co = Math.cos(tang);
       const si = Math.sin(tang);
       [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]].forEach(function (pt) {
@@ -5903,7 +5914,10 @@
         maxY = Math.max(maxY, ry);
       });
     }
-    const extra = ent.outline ? Math.max(2, Math.round(size * 0.1)) : 2;
+    const outlineLw0 = ent.outline ? Math.max(2, Math.round(size * 0.14)) : 0;
+    const extra = ent.outline
+      ? Math.max(5, Math.ceil(outlineLw0 / 2) + 6 + Math.round(size * 0.06))
+      : 2;
     return {
       left: Math.floor(minX - extra),
       top: Math.floor(minY - extra),
@@ -5955,8 +5969,11 @@
       const dydx = amp * (twoPiC / wLine) * Math.cos(phase);
       const tang = Math.atan2(dydx, 1);
       pos += cw;
-      const hw = cw / 2 + padChar + (ent.outline ? Math.round(size * 0.12) : 0);
-      const hh = size * 0.65 + padChar;
+      const outlineLw = ent.outline ? Math.max(2, Math.round(size * 0.14)) : 0;
+      const oHalf = ent.outline ? Math.ceil(outlineLw / 2) : 0;
+      const oBump = ent.outline ? Math.round(size * 0.12) + oHalf : 0;
+      const hw = cw / 2 + padChar + oBump;
+      const hh = size * 0.65 + padChar + oHalf;
       const co = Math.cos(tang);
       const si = Math.sin(tang);
       [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]].forEach(function (pt) {
@@ -5968,7 +5985,10 @@
         maxY = Math.max(maxY, ry);
       });
     }
-    const extra = ent.outline ? Math.max(2, Math.round(size * 0.1)) : 2;
+    const outlineLw0 = ent.outline ? Math.max(2, Math.round(size * 0.14)) : 0;
+    const extra = ent.outline
+      ? Math.max(5, Math.ceil(outlineLw0 / 2) + 6 + Math.round(size * 0.06))
+      : 2;
     return {
       left: Math.floor(minX - extra),
       top: Math.floor(minY - extra),
@@ -6018,14 +6038,20 @@
       const px = lx + sCenter;
       const py = ay + amp * Math.sin(phase);
       pos += cw;
-      const hw = cw / 2 + padChar + (ent.outline ? Math.round(size * 0.12) : 0);
-      const hh = size * 0.65 + padChar;
+      const outlineLw = ent.outline ? Math.max(2, Math.round(size * 0.14)) : 0;
+      const oHalf = ent.outline ? Math.ceil(outlineLw / 2) : 0;
+      const oBump = ent.outline ? Math.round(size * 0.12) + oHalf : 0;
+      const hw = cw / 2 + padChar + oBump;
+      const hh = size * 0.65 + padChar + oHalf;
       minX = Math.min(minX, px - hw);
       maxX = Math.max(maxX, px + hw);
       minY = Math.min(minY, py - hh);
       maxY = Math.max(maxY, py + hh);
     }
-    const extra = ent.outline ? Math.max(2, Math.round(size * 0.1)) : 2;
+    const outlineLw0 = ent.outline ? Math.max(2, Math.round(size * 0.14)) : 0;
+    const extra = ent.outline
+      ? Math.max(5, Math.ceil(outlineLw0 / 2) + 6 + Math.round(size * 0.06))
+      : 2;
     return {
       left: Math.floor(minX - extra),
       top: Math.floor(minY - extra),
@@ -6378,8 +6404,23 @@
   /** Убирает со слоя только пиксели в форме надписи (альфа маски), не трогая рисунок под «коробом» границ. */
   function eraseCanvasTextShapeFromLayer(dctx, ent) {
     if (!dctx || !ent || !String(ent.raw || '').trim()) return;
+    const cwD = dctx.canvas.width;
+    const chD = dctx.canvas.height;
+    const box = measureCanvasTextBounds(ent);
+    if (!box || box.width <= 0 || box.height <= 0) return;
+    const sz = Math.max(8, Math.min(200, Number(ent.size) || 28));
+    const outlineLw = ent.outline ? Math.max(2, Math.round(sz * 0.14)) : 0;
+    let pad = (ent.outline ? 5 + Math.ceil(outlineLw / 2) + 3 : 3) + (clamp01(ent.opacity, 1) < 0.998 ? 1 : 0);
+    let l = Math.max(0, Math.floor(box.left - pad));
+    let t = Math.max(0, Math.floor(box.top - pad));
+    let r = Math.min(cwD, Math.ceil(box.left + box.width + pad));
+    let b = Math.min(chD, Math.ceil(box.top + box.height + pad));
+    if (r <= l || b <= t) return;
     const sc = ensureTextEraseMaskScratch();
     const sctx = sc.getContext('2d');
+    try {
+      sctx.imageSmoothingEnabled = true;
+    } catch (eSm) {}
     sctx.save();
     sctx.setTransform(1, 0, 0, 1, 0, 0);
     sctx.globalAlpha = 1;
@@ -6393,13 +6434,17 @@
     drawCanvasTextLayout(sctx, maskEnt);
     sctx.restore();
     dctx.save();
+    dctx.beginPath();
+    dctx.rect(l, t, r - l, b - t);
+    dctx.clip();
     dctx.globalAlpha = 1;
     dctx.globalCompositeOperation = 'destination-out';
-    let spread = ent.outline ? 3 : 2;
-    if (clamp01(ent.opacity, 1) < 0.998) spread += 1;
-    for (let dy = -spread; dy <= spread; dy++) {
-      for (let dx = -spread; dx <= spread; dx++) {
-        dctx.drawImage(sc, dx, dy);
+    dctx.drawImage(sc, 0, 0);
+    if (ent.outline) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx !== 0 || dy !== 0) dctx.drawImage(sc, dx, dy);
+        }
       }
     }
     dctx.restore();
@@ -7002,12 +7047,14 @@
     if (!textEditOverlay || !canvas || !textEditingActive) return;
     const r = canvas.getBoundingClientRect();
     const scaleY = r.height / canvas.height;
-    const width = Math.min(680, Math.max(300, r.width * 0.58));
+    const width = Math.round(Math.min(520, Math.max(260, r.width * 0.46)) / 1.18);
     textEditOverlay.style.position = 'fixed';
-    textEditOverlay.style.width = Math.round(width) + 'px';
+    textEditOverlay.style.width = width + 'px';
     if (!textEditOverlayUserDragged) {
-      const left = r.left + (textEditAnchorX / canvas.width) * r.width;
-      const top = r.top + (textEditAnchorY / canvas.height) * r.height;
+      const ax = r.left + (textEditAnchorX / canvas.width) * r.width;
+      const ay = r.top + (textEditAnchorY / canvas.height) * r.height;
+      const left = ax + TEXT_EDIT_OVERLAY_GAP_RIGHT_PX;
+      const top = ay;
       textEditOverlay.style.left = Math.round(left) + 'px';
       textEditOverlay.style.top = Math.round(top) + 'px';
     }
@@ -7305,10 +7352,10 @@
     opts = opts || {};
     const st = canvasTextDragState;
     if (!st || tool !== 'text') return;
-    canvasTextDragState = null;
     removeCanvasTextDragDocListener(st);
     hideTextMoveEditFab();
     isDrawing = false;
+    flushCompositeToMain();
     const ok = st.frameIdx === currentFrameIndex && st.layerIdx === currentLayerIndex;
     const fr = frames[st.frameIdx];
     const list = ok && fr && fr.layers[st.layerIdx] ? fr.layers[st.layerIdx].canvasTexts : null;
@@ -7322,9 +7369,10 @@
       if (dctx) paintCanvasTextMoveDragIntoCtx(dctx, st.layerBackupCanvas, te, st.anchor0X, st.anchor0Y);
     }
     dismissCanvasTextMoveLayerBackup(st);
+    canvasTextDragState = null;
     if (st.dragging && ok && te) {
       saveLayerCanvasesToFrame();
-      compositeToMain();
+      flushCompositeToMain();
       updateTimelineThumbForFrame(currentFrameIndex);
       scheduleSaveProject();
       if (opts.openEditor) {
@@ -7337,7 +7385,7 @@
     if (!st.dragging && ok && te) {
       showTextEditorAt(te.anchorX, te.anchorY, { replaceIndex: st.textIdx, entry: te });
     } else {
-      compositeToMain();
+      flushCompositeToMain();
     }
   }
 

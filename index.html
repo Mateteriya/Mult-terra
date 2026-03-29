@@ -164,8 +164,7 @@
           <span class="tool-wrap tool-wrap-text tool-dropdown-wrap" data-mimi-radial-key="text">
             <span class="tool-text-anchor tool-dropdown-wrap">
               <button type="button" id="tool-text-main" class="tool-btn tool-btn-tile" title="Текст на слой — настройки в меню, цвет как у кисти" aria-label="Текст"><span class="tool-tile-body"><svg class="tool-tile-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 5h14M9 5v14M15 5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tool-tile-chevron" aria-hidden="true">▾</span></button>
-            </span>
-            <span id="text-submenu-dock" class="text-submenu-dock">
+              <span id="text-submenu-dock" class="text-submenu-dock">
               <div class="tool-dropdown tool-dropdown-shapes" id="text-submenu" aria-label="Параметры текста">
                 <div class="text-submenu-top">
                   <label class="text-submenu-stack" for="text-font-family"><span class="text-submenu-stack-label">Шрифт</span>
@@ -186,14 +185,24 @@
                     <input type="range" id="text-letter-spacing" min="-4" max="24" value="0" step="1" title="Дополнительный интервал между буквами (логические px)">
                   </label>
                 </div>
-                <div class="shape-fill-mode text-submenu-two-cols" role="group" aria-label="Начертание">
-                  <button type="button" class="shape-fill-btn text-style-toggle" id="text-style-bold" title="Жирный" aria-pressed="false"><strong>Ж</strong></button>
-                  <button type="button" class="shape-fill-btn text-style-toggle" id="text-style-italic" title="Курсив" aria-pressed="false"><em>К</em></button>
-                </div>
-                <div class="shape-fill-mode text-submenu-three-cols" role="group" aria-label="Выравнивание">
-                  <button type="button" class="shape-fill-btn text-align-btn active" data-text-align="left" title="По левому краю" aria-pressed="true">◧</button>
-                  <button type="button" class="shape-fill-btn text-align-btn" data-text-align="center" title="По центру" aria-pressed="false">◫</button>
-                  <button type="button" class="shape-fill-btn text-align-btn" data-text-align="right" title="По правому краю" aria-pressed="false">◨</button>
+                <div class="shape-fill-mode text-submenu-format-row" role="group" aria-label="Начертание, выравнивание и обводка">
+                  <div class="text-submenu-format-row-tools">
+                    <button type="button" class="shape-fill-btn text-style-toggle" id="text-style-bold" title="Жирный" aria-pressed="false"><strong>Ж</strong></button>
+                    <button type="button" class="shape-fill-btn text-style-toggle" id="text-style-italic" title="Курсив" aria-pressed="false"><em>К</em></button>
+                    <button type="button" class="shape-fill-btn text-align-btn active" data-text-align="left" title="По левому краю" aria-pressed="true">◧</button>
+                    <button type="button" class="shape-fill-btn text-align-btn" data-text-align="center" title="По центру" aria-pressed="false">◫</button>
+                    <button type="button" class="shape-fill-btn text-align-btn" data-text-align="right" title="По правому краю" aria-pressed="false">◨</button>
+                  </div>
+                  <div class="text-submenu-outline-stack">
+                    <label class="shape-fill-btn cut-mode-btn text-outline-toggle-label" title="Обводка контура букв">
+                      <input type="checkbox" id="text-outline-enable" class="text-outline-checkbox-hidden" />
+                      <span class="cut-mode-label">Обводка</span>
+                    </label>
+                    <label class="text-outline-color-compact hidden" id="text-outline-color-wrap">
+                      <span class="sr-only">Цвет контура</span>
+                      <input type="color" id="text-outline-color" value="#1e1b4b" title="Цвет обводки" />
+                    </label>
+                  </div>
                 </div>
                 <div class="shape-fill-mode text-submenu-path-block" id="text-path-block" aria-label="Форма текста">
                   <label class="text-submenu-stack" for="text-path-mode"><span class="text-submenu-stack-label">Форма текста</span>
@@ -215,15 +224,6 @@
                     <input type="range" id="text-path-rotate-deg" min="-90" max="90" value="0" step="1" title="Поворот всего блока вокруг точки клика">
                   </label>
                 </div>
-                <div class="shape-fill-mode text-submenu-outline-block" id="text-outline-block">
-                  <label class="shape-fill-btn cut-mode-btn text-outline-toggle-label" title="Обводка контура букв">
-                    <input type="checkbox" id="text-outline-enable" class="text-outline-checkbox-hidden" />
-                    <span class="cut-mode-label">Обводка</span>
-                  </label>
-                  <label class="text-submenu-color-field hidden" id="text-outline-color-wrap"><span class="text-submenu-stack-label">Цвет контура</span>
-                    <input type="color" id="text-outline-color" value="#1e1b4b" title="Цвет обводки" />
-                  </label>
-                </div>
                 <div class="shape-fill-mode text-submenu-recent-block">
                   <div class="text-recent-heading">Недавние фразы</div>
                   <div id="text-recent-list" class="text-recent-list" role="list"></div>
@@ -231,6 +231,7 @@
                 </div>
                 <p class="text-submenu-hint">Новый текст — клик по пустому месту. По готовой надписи: <strong>короткий клик</strong> — правка, <strong>потянуть</strong> — сдвинуть. <strong>Ctrl+Enter</strong> — вставить, <strong>Esc</strong> — отмена. «Дуга» и «Волна» склеивают строки в одну.</p>
               </div>
+              </span>
             </span>
           </span>
           <span class="tool-wrap tool-wrap-remove-bg" data-mimi-radial-key="removeBg">
@@ -723,7 +724,7 @@
       <span class="text-edit-drag-label">Перетащить</span>
     </div>
     <div id="text-edit-submenu-mount" class="text-edit-submenu-mount" aria-label="Параметры текста в окне"></div>
-    <textarea id="text-edit-textarea" class="text-edit-textarea" rows="3" spellcheck="true" placeholder="Введите текст…"></textarea>
+    <textarea id="text-edit-textarea" class="text-edit-textarea" rows="2" spellcheck="true" placeholder="Введите текст…"></textarea>
     <div class="text-edit-toolbar">
       <button type="button" id="text-edit-delete" class="text-edit-btn text-edit-btn-danger hidden" title="Убрать этот текст с текущего слоя" aria-hidden="true">Удалить с слоя</button>
       <div class="text-edit-toolbar-right">
